@@ -53,7 +53,7 @@ export function firstPerson(text) {
   return t;
 }
 
-const WORD_STOP = new Set('i im am a an the and or to of in on for with my me is are was at by it this that called just very also really so'.split(' '));
+const WORD_STOP = new Set('i im am a an the and or to of in on for with my me is are was at by it this that called just very also really so over than some more most much like'.split(' '));
 const words = (t) => new Set(String(t).toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, ' ').split(' ')
   .flatMap((w) => /[\u4e00-\u9fff]/.test(w) ? [...w].slice(0, -1).map((c, k) => c + w[k + 1]) : [w.replace(/(?:ing|es|s)$/, '')])
   .filter((w) => w.length > 1 && !WORD_STOP.has(w)));
@@ -64,7 +64,19 @@ export function nearDuplicate(a, b, threshold = 0.5) {
   if (!x.size || !y.size) return false;
   let both = 0;
   for (const w of x) if (y.has(w)) both++;
-  return both / (x.size + y.size - both) >= threshold;
+  if (both / (x.size + y.size - both) >= threshold) return true;
+  // One line is mostly inside the other ("I prefer TypeScript over JavaScript" vs "I prefer TypeScript and small PRs").
+  const small = Math.min(x.size, y.size);
+  return small >= 3 && both / small >= 0.66;
+}
+
+const RELATIVE = /\b(?:last|this|next) (?:week|month|year|summer|winter|spring|autumn|fall)\b|\b(?:yesterday|recently|just now|a few (?:days|weeks|months) ago)\b|上个?月|上周|去年|今年|明年|下个?月|最近|刚刚|前几天/i;
+
+/** Lines like "I moved here last month" get the date they were said, so they stay meaningful later. */
+export function dated(text, at) {
+  if (!at || !RELATIVE.test(text)) return text;
+  const ym = String(at).slice(0, 7);
+  return /[\u4e00-\u9fff]/.test(text) ? `${text.replace(/[。.]$/, '')}（${ym} 说的）` : `${text.replace(/\.$/, '')} (said ${ym}).`;
 }
 
 /** Drop near-duplicates, keeping the longer (more informative) line. Input order is kept. */
@@ -122,7 +134,7 @@ export function buildProfile(state, { clientId = null, lang = null, perSection =
     let block = '';
     const kept = [];
     for (const i of list) {
-      const line = `- ${firstPerson(i.text.replace(/\s+/g, ' '))}\n`;
+      const line = `- ${dated(firstPerson(i.text.replace(/\s+/g, ' ')), i.observedAt)}\n`;
       if (text.length + head.length + block.length + line.length > maxChars) break;
       block += line;
       kept.push({ id: i.id, text: i.text });

@@ -134,3 +134,12 @@ test('profile reads naturally: first person, no near-duplicates, follow-ups keep
   assert.match(s[0].text, /Spanish.*practice every morning/);
   assert.equal(extractStatements('I practice every morning.').length, 1, 'alone it is still kept');
 });
+
+test('relative times get a date; mostly-contained lines count as duplicates', async () => {
+  const { dated, nearDuplicate } = await import('../src/core/profile.mjs');
+  assert.equal(dated('I moved to Denver last month.', '2026-11-20T00:00:00Z'), 'I moved to Denver last month (said 2026-11).');
+  assert.equal(dated('我上个月搬到了上海。', '2026-11-20T00:00:00Z'), '我上个月搬到了上海（2026-11 说的）');
+  assert.equal(dated('I live in Denver.', '2026-11-20T00:00:00Z'), 'I live in Denver.');
+  assert.ok(nearDuplicate('I prefer TypeScript over JavaScript.', 'I prefer TypeScript and small, well-tested pull requests.'));
+  assert.ok(!nearDuplicate("I'm vegetarian.", "I'm good at TypeScript and React."));
+});
