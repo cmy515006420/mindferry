@@ -84,7 +84,7 @@ function stripCodexBlock(text) {
 const CLI = {
   'claude-code': {
     cli: 'claude',
-    add: (c) => ['mcp', 'add', '--scope', 'user', ...(c.env ? ['-e', `MINDFERRY_DATA_DIR=${c.env.MINDFERRY_DATA_DIR}`] : []), SERVER_NAME, '--', c.command, ...c.args],
+    add: (c) => ['mcp', 'add', '--scope', 'user', SERVER_NAME, ...(c.env ? ['-e', `MINDFERRY_DATA_DIR=${c.env.MINDFERRY_DATA_DIR}`] : []), '--', c.command, ...c.args],
     remove: () => ['mcp', 'remove', '--scope', 'user', SERVER_NAME],
   },
 };

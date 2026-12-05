@@ -145,3 +145,25 @@ test('CLI: forget / restore / lock / pause / rule / conflicts work on facts by i
   assert.match(run('forget', id, '--for-good').stdout, /for good/);
   assert.equal(new Hub(dir).read().items.length, 0);
 });
+
+test('delete for good also covers AI replies, later imports of the same words, and kept wipe copies', async () => {
+  const dir = tmpDir();
+  const hub = new Hub(dir);
+  const chat = (n) => ({ client: 'chatgpt', messages: [
+    { role: 'user', text: 'I drink too much on weekends. I like hiking.', at: '2026-01-0' + n + 'T10:00:00Z', conv: 'c' + n },
+    { role: 'assistant', text: 'Since you drink too much on weekends, maybe plan dry Saturdays.', at: '2026-01-0' + n + 'T10:01:00Z', conv: 'c' + n },
+  ] });
+  await hub.ingest('chatgpt', chat(1));
+  await hub.sync();
+  const item = hub.read().items.find((i) => /drink/.test(i.text));
+  assert.ok(item);
+  await hub.forgetForGood(item.id);
+  const archive = readFileSync(join(dir, 'archive.jsonl'), 'utf8');
+  assert.doesNotMatch(archive, /drink too much/i);
+  assert.match(archive, /hiking/);
+  // The same sentence in a new chat is not archived and not learned again.
+  await hub.ingest('chatgpt', chat(2));
+  await hub.sync();
+  assert.doesNotMatch(readFileSync(join(dir, 'archive.jsonl'), 'utf8'), /I drink too much/i);
+  assert.ok(!hub.read().items.some((i) => /drink/.test(i.text)));
+});

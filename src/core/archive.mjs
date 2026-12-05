@@ -99,7 +99,8 @@ export class Archive {
    */
   redact(phrases) {
     const list = phrases.map((p) => String(p).trim()).filter((p) => p.length >= 4)
-      .flatMap((p) => [p, p.replace(/[.。!！]$/, ''), p.replace(/^(?:我|I(?:'m| am)?\s)/i, '').trim()])
+      .map((p) => p.replace(/[\s.。!！?？;；,，]+$/u, ''))
+      .flatMap((p) => [p, p.replace(/^(?:我|I(?:'m| am)?\s)/i, '').trim()])
       .filter((p, i, all) => p.length >= 4 && all.indexOf(p) === i)
       .sort((a, b) => b.length - a.length);
     if (!list.length || !existsSync(this.file)) return 0;

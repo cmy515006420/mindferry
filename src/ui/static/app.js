@@ -26,7 +26,7 @@ const I18N = {
     copyCard: '复制给它', viewCard: '它看到的内容', connectBtn: '一键接入', pause: '暂停分享', resume: '恢复分享', logBtn: '取用记录',
     importOrPaste: '导入 / 粘贴',
     presetLabel: { summary: '只给摘要', custom: '自定义', everything: '全部' },
-    privacyNote: (d) => `数据只存在这台电脑上，MindFerry 不联网（具体位置见「设置」页）。健康、财务、证件号、他人隐私、联系方式和拿不准的，默认不分享；证件号、银行卡号、密钥在保存前就已打码，任何设置都不会分享。`,
+    privacyNote: (d) => `数据只存在这台电脑上，MindFerry 自己不联网（具体位置见「设置」页；只有你在「接入」页亲手打开「网页连接」时例外）。健康、财务、证件号、他人隐私、联系方式和拿不准的，默认不分享；证件号、银行卡号、密钥在保存前就已打码，任何设置都不会分享。`,
     memFacts: '整理出的信息', memChats: '原始对话', search: '搜索…', stActive: '当前有效', stSuperseded: '已被新说法替代', stAll: '全部',
     colText: '内容', colCategory: '类别', colSens: '敏感度', colFrom: '来源', noItems: '还没有信息。先回首页拖入聊天记录，或点「先用示例数据看看」。',
     chatsHint: '搜索你导入过的全部对话（包括 AI 的回复）。只有你设为「全部」的 AI 才能搜到这里。', open: '打开', noChats: '没有找到。',
@@ -39,7 +39,7 @@ const I18N = {
     confirmEverything: (n) => `确定把全部信息（包括敏感信息和原始对话）开放给 ${n} 吗？证件号和密钥仍然不会给。`,
     ruleCats: '允许分享的类别', ruleMax: '最高敏感度', ruleUncertain: '也分享「拿不准」的', ruleOthers: '接收来自其他 AI 的信息', ruleArchive: '允许搜索原始对话',
     ruleChars: '卡片字数上限', ruleLang: '卡片语言', langAuto: '自动', save: '保存', saved: '已保存', preview: '预览它会看到什么',
-    localTitle: '装在电脑上的 AI', connectIntro: '点「一键接入」，MindFerry 会把自己登记到这个应用里（会先备份原设置，随时可以断开）。接好后重启那个应用，它就能自动读取和保存你的信息。',
+    localTitle: '装在电脑上的 AI', connectIntro: '点「一键接入」，MindFerry 会把自己登记到这个应用里（会先备份原设置，随时可以断开）。接好后重启那个应用，它就能来看你允许它看的信息，也能把新学到的告诉 MindFerry。',
     disconnect: '断开', reconnect: '重新接入', demoNoConnect: '现在是演示模式，不能接入（演示数据关掉就没了）。关掉演示后，直接运行 mindferry 再来接入。', manual: '手动配置（给懂技术的人）', syncHint: '同步只在你这台电脑里整理，不会发给任何人。导入新聊天记录时会顺手整理一次；想现在整理就点这个按钮。', bigText: '大字', normalText: '标准字号', closeMsg: '关闭',
     restartHow: { 'claude-code': '重启方法：在 Claude Code 的窗口里输入 /exit 按回车退出，再输入 claude 按回车，开一个新对话。', codex: '重启方法：如果是 Codex 命令行窗口，在窗口里同时按 control 和 C（按两次）退出，再输入 codex 按回车；如果是 Codex 桌面应用，完全退出（Mac 按 command+Q）再重新打开。', 'gemini-cli': '重启方法：在 Gemini CLI 的窗口里输入 /quit 按回车退出，再输入 gemini 按回车。', 'claude-desktop': '重启方法：完全退出 Claude 桌面版（Mac 按 command+Q），再重新打开。', cursor: '重启方法：完全退出 Cursor（Mac 按 command+Q），再重新打开。', default: '重启方法：完全退出这个应用再重新打开。' }, connectedOk: (n) => `已登记到 ${n}。`, disconnectedOk: (n) => `已断开 ${n}。`,
     lastSeen: (t) => `上次来取：${t}`,
@@ -96,7 +96,7 @@ const I18N = {
     copyCard: 'Copy for it', viewCard: 'What it sees', connectBtn: 'Connect', pause: 'Pause sharing', resume: 'Resume sharing', logBtn: 'Access log',
     importOrPaste: 'Import / paste',
     presetLabel: { summary: 'Summary', custom: 'Custom', everything: 'Everything' },
-    privacyNote: (d) => `Your data stays on this computer (the exact folder is on the Settings page); MindFerry never goes online. Health, finance, ID numbers, other people, contact details and anything uncertain are not shared by default; ID/card numbers and keys are masked before saving and are never shared.`,
+    privacyNote: (d) => `Your data stays on this computer (the exact folder is on the Settings page); MindFerry doesn't go online by itself (the only exception is the web connection, if you turn it on in Connect). Health, finance, ID numbers, other people, contact details and anything uncertain are not shared by default; ID/card numbers and keys are masked before saving and are never shared.`,
     memFacts: 'Facts', memChats: 'Conversations', search: 'Search…', stActive: 'Current', stSuperseded: 'Replaced by newer', stAll: 'All',
     colText: 'Fact', colCategory: 'Category', colSens: 'Sensitivity', colFrom: 'From', noItems: 'Nothing yet. Drop in a chat export on Home, or try the sample data.',
     chatsHint: 'Search everything you imported (AI replies included). Only AIs you set to "Everything" can search this.', open: 'Open', noChats: 'No results.',
@@ -109,7 +109,7 @@ const I18N = {
     confirmEverything: (n) => `Give ${n} everything, including sensitive facts and your past conversations? ID numbers and keys are still never shared.`,
     ruleCats: 'Categories to share', ruleMax: 'Max sensitivity', ruleUncertain: 'Also share "uncertain" facts', ruleOthers: 'Accept facts from other AIs', ruleArchive: 'May search past conversations',
     ruleChars: 'Card length limit', ruleLang: 'Card language', langAuto: 'Auto', save: 'Save', saved: 'Saved', preview: 'Preview what it sees',
-    localTitle: 'AI apps on your computer', connectIntro: 'Click "Connect" and MindFerry registers itself in that app (your previous settings are backed up; disconnect any time). Restart the app afterwards and it will read and save your facts automatically.',
+    localTitle: 'AI apps on your computer', connectIntro: 'Click "Connect" and MindFerry registers itself in that app (your previous settings are backed up; disconnect any time). Restart the app afterwards; it can then read what you allow it to see and tell MindFerry what it learns.',
     disconnect: 'Disconnect', reconnect: 'Reconnect', demoNoConnect: 'This is demo mode, so connecting is off (the demo data disappears when it closes). Close the demo, run mindferry normally, then connect.', manual: 'Manual setup (for technical users)', syncHint: 'Syncing only tidies things up on this computer; nothing is sent anywhere. Importing new chats syncs by itself; click to sync right now.', bigText: 'Larger text', normalText: 'Normal text', closeMsg: 'Close',
     restartHow: { 'claude-code': 'To restart: in the terminal running Claude Code type /exit, then run claude again for a new session.', codex: 'To restart: in the Codex terminal window press Ctrl+C twice, then type codex and press Enter. If you use the Codex desktop app, quit it completely (⌘Q on a Mac) and open it again.', 'gemini-cli': 'To restart: type /quit in Gemini CLI, then run gemini again.', 'claude-desktop': 'To restart: quit Claude Desktop completely (⌘Q on a Mac) and open it again.', cursor: 'To restart: quit Cursor completely (⌘Q on a Mac) and open it again.', default: 'To restart: quit the app completely and open it again.' }, connectedOk: (n) => `Registered in ${n}.`, disconnectedOk: (n) => `${n} disconnected.`,
     lastSeen: (t) => `Last visit: ${t}`,
@@ -157,7 +157,7 @@ Object.assign(I18N.zh, {
   genCopy: '复制', genDownload: '存成文件', genNew: '新', genSelectAll: '全选', genSelectNone: '全不选',
   reason: { health: '健康信息', finance: '财务信息', others: '涉及他人', contact: '联系方式', sensitive: '比较私密', uncertain: '拿不准', locked: '你锁定了', secret: '号码/密钥，永不分享' },
   holdNote: '默认没勾，因为：',
-  doneTitle: '同步好啦', doneLine: (r) => `新增 ${r.added} 条${r.updated ? `，更新 ${r.updated} 条` : ''} · ${r.ais} 个 AI 会收到 · ${r.kept} 条私密信息留在本机`,
+  doneTitle: '同步好啦', doneLine: (r) => `新增 ${r.added} 条${r.updated ? `，更新 ${r.updated} 条` : ''} · 可以给 ${r.ais} 个 AI（还没发出去）· ${r.kept} 条私密信息只留在本机`,
   doneNothing: '没有新内容，一切都是最新的。', doneProfile: '看看「关于我」', doneUndo: '撤回这次同步', undone: (n) => `已撤回，移除了 ${n} 条。`, doneClose: '好的',
   toTrash: (n) => `最近删除（${n} 条）→`,
   trashTitle: '最近删除', trashEmpty: '没有删除过的信息。', restore: '恢复', restored: '已恢复。',
@@ -178,7 +178,7 @@ Object.assign(I18N.en, {
   genCopy: 'Copy', genDownload: 'Save as a file', genNew: 'new', genSelectAll: 'All', genSelectNone: 'None',
   reason: { health: 'health', finance: 'money', others: 'about someone else', contact: 'contact details', sensitive: 'private', uncertain: 'not sure', locked: 'you locked it', secret: 'a number or key: never shared' },
   holdNote: 'Not ticked: ',
-  doneTitle: 'All synced', doneLine: (r) => `${r.added} new${r.updated ? `, ${r.updated} updated` : ''} · ${r.ais} AI${r.ais === 1 ? '' : 's'} will get them · ${r.kept} private fact${r.kept === 1 ? '' : 's'} kept on this computer`,
+  doneTitle: 'All synced', doneLine: (r) => `${r.added} new${r.updated ? `, ${r.updated} updated` : ''} · ready for ${r.ais} AI${r.ais === 1 ? '' : 's'} (nothing sent yet) · ${r.kept} private fact${r.kept === 1 ? '' : 's'} kept on this computer`,
   doneNothing: 'Nothing new. Everything is up to date.', doneProfile: 'See "About me"', doneUndo: 'Undo this sync', undone: (n) => `Undone: ${n} fact${n === 1 ? '' : 's'} removed.`, doneClose: 'OK',
   toTrash: (n) => `Recently deleted (${n}) →`,
   trashTitle: 'Recently deleted', trashEmpty: 'Nothing deleted.', restore: 'Restore', restored: 'Restored.',
@@ -213,8 +213,9 @@ Object.assign(I18N.zh, {
     'claude-web': ['设置 → 连接器 → 添加自定义连接器', '名字填 MindFerry，粘贴上面的地址', '在对话的工具菜单里打开它'],
     default: ['在这个 AI 的设置里找「连接器」「MCP」或「应用」', '添加一个新的，粘贴上面的地址，不需要登录', '在对话里打开它，说一句「先读我的档案」'],
   },
+  pasteBusy: '正在整理…',
   smartTitle: '更聪明的整理（可选）',
-  smartSub: '默认只用内置规则，所有东西都不离开这台电脑。下面两种更聪明的方式都要你自己打开。',
+  smartSub: '默认只用内置规则，所有东西都不离开这台电脑。下面更聪明的方式都要你自己打开。',
   smartLocal: (k, m) => `找到了这台电脑上的 ${k} 模型「${m}」。`, smartTidy: '用我电脑上的模型整理一遍', smartTidying: '正在整理，可能要几分钟……',
   smartTidied: (r) => `整理完了：看了 ${r.messages} 条消息，找到 ${r.facts} 条新信息。`,
   smartEmbedOnly: '找到了本地模型程序，但里面的模型只能做搜索、不能聊天，所以没法整理。装一个能聊天的模型后再来。',
@@ -223,7 +224,7 @@ Object.assign(I18N.zh, {
   smartOrgWarn: '注意：被选中的 AI 会读到你的原始聊天记录（不只是档案），每次读取都会记在「谁拿了什么」里。',
   watchTitle: '自动导入下载的聊天记录', watchSub: '打开后，你从 AI 网站下载的聊天导出文件一到「下载」文件夹，就会自动导入并同步。',
   advCli: '命令行（在终端里用）', advApi: '本地接口和适配器',
-  advApiSub: '网页连接用的是标准 MCP（HTTP）。想给新的 AI 写导入器，看 docs/en/ADAPTERS.md。',
+  advApiSub: '网页连接用的是标准 MCP（HTTP）。想给新的 AI 写导入器，看适配器开发文档：',
   nsProfile: '下一步：把「关于我」交给一个 AI，它马上就认识你。', nsProfileBtn: '去复制',
   nsConnect: '下一步：连接一个电脑上的 AI 应用，它就能自己读你的档案。', nsConnectBtn: '去连接',
   nsSync: '有一阵子没同步了，同步一下吧。', nsSyncBtn: '同步',
@@ -252,8 +253,9 @@ Object.assign(I18N.en, {
     'claude-web': ['Settings → Connectors → Add custom connector', 'Name it MindFerry and paste the address above', 'Turn it on from the tools menu in a chat'],
     default: ['In the AI’s settings, look for Connectors, MCP or Apps', 'Add a new one and paste the address above; no sign-in needed', 'Turn it on in a chat and say "Read my profile first"'],
   },
+  pasteBusy: 'Working on it…',
   smartTitle: 'Smarter tidy-up (optional)',
-  smartSub: 'By default MindFerry uses its built-in rules and nothing leaves this computer. Both smarter options below are off until you turn them on.',
+  smartSub: 'By default MindFerry uses its built-in rules and nothing leaves this computer. The smarter options below stay off until you turn them on.',
   smartLocal: (k, m) => `Found the ${k} model "${m}" on this computer.`, smartTidy: 'Tidy up with my local model', smartTidying: 'Tidying up, this can take a few minutes…',
   smartTidied: (r) => `Done: read ${r.messages} messages and found ${r.facts} new facts.`,
   smartEmbedOnly: 'Found a local model app, but it only has an embedding model, which cannot tidy up. Install a chat model and come back.',
@@ -262,7 +264,7 @@ Object.assign(I18N.en, {
   smartOrgWarn: 'Note: the AI you pick reads your raw chats (not just the profile). Every read is listed in "Who took what".',
   watchTitle: 'Auto-import chats you download', watchSub: 'When on, chat exports you download from AI websites are imported and synced as soon as they land in your Downloads folder.',
   advCli: 'Command line (in a terminal)', advApi: 'Local API and adapters',
-  advApiSub: 'The web connection is standard MCP over HTTP. To add an importer for another AI, see docs/en/ADAPTERS.md.',
+  advApiSub: 'The web connection is standard MCP over HTTP. To add an importer for another AI, see the adapter guide:',
   nsProfile: 'Next: give your "About me" to an AI and it knows you right away.', nsProfileBtn: 'Copy it',
   nsConnect: 'Next: connect an AI app on this computer so it can read your profile by itself.', nsConnectBtn: 'Connect',
   nsSync: 'It has been a while since the last sync.', nsSyncBtn: 'Sync',
@@ -495,7 +497,7 @@ function openPaste(client) {
   $('#pasteClient').replaceChildren(
     h('option', { value: '' }, t('autoDetect')),
     ...META.clients.filter((c) => c.kind === 'web').map((c) => h('option', { value: c.id, selected: c.id === client }, c.name[lang])));
-  $('#pasteText').value = '';
+  // Keep an unfinished paste: closing the box by accident (Esc, a click) must not lose it.
   $('#pasteDialog').showModal();
   $('#pasteText').focus();
 }
@@ -504,15 +506,27 @@ async function submitPaste(e) {
   e.preventDefault();
   const text = $('#pasteText').value;
   const client = $('#pasteClient').value || undefined;
+  const go = $('#pasteGo');
+  const label = go.textContent;
+  go.disabled = true; go.textContent = t('pasteBusy');
   try {
     const r = await api('/api/paste', { method: 'POST', json: { text, client } });
+    $('#pasteText').value = '';
     $('#pasteDialog').close();
     await refresh();
     showDone(r.sync, [t('imported', r)]);
   } catch (err) {
     if (err.code === 'FILE_UNRECOGNIZED') { $('#pasteDialog').close(); pickSource(async (id) => { try { const r = await api('/api/paste', { method: 'POST', json: { text, client: id } }); toast(t('imported', r)); await refresh(); } catch (e2) { toast('⚠ ' + e2.message, true); } }); }
     else toast('⚠ ' + err.message, true);
-  }
+  } finally { go.disabled = false; go.textContent = label; }
+}
+
+/** Which AI the "About me" maker starts on: the last one picked, else the web AI you have used. */
+function defaultGenFor() {
+  const last = localStorage.getItem('mindferry-gen-for');
+  if (last && (last === 'new-ai' || META.clients.some((c) => c.id === last))) return last;
+  const used = STATUS.clients.filter((c) => c.kind === 'web' && c.enabled).sort((a, b) => String(b.lastSyncAt || '').localeCompare(String(a.lastSyncAt || '')));
+  return used[0]?.id || 'new-ai';
 }
 
 async function openCard(id, viewOnly = false) {
@@ -733,6 +747,7 @@ let GEN = null;
 async function openGenerator(clientId = 'new-ai', purpose = null) {
   const g = await api(`/api/generator?client=${encodeURIComponent(clientId)}&lang=${lang}${purpose ? '&purpose=' + purpose : ''}`);
   GEN = { clientId, purpose: g.purpose, items: g.items, maxChars: g.maxChars };
+  localStorage.setItem('mindferry-gen-for', clientId);
   const sel = $('#genFor');
   sel.replaceChildren(h('option', { value: 'new-ai' }, t('genNewAi')),
     ...META.clients.filter((c) => c.kind === 'web').map((c) => h('option', { value: c.id, selected: c.id === clientId }, c.name[lang])));
@@ -812,7 +827,7 @@ function renderNextStep() {
   // Has any AI actually received the profile? (A web AI's lastSeenAt only means its chats were imported.)
   const given = STATUS.clients.some((c) => c.lastDeliveredAt || (c.kind === 'mcp' && c.lastSeenAt));
   const stale = STATUS.lastSyncAt && Date.now() - Date.parse(STATUS.lastSyncAt) > 7 * 864e5;
-  const [text, btn, go] = !given ? [t('nsProfile'), t('nsProfileBtn'), () => openGenerator('new-ai')]
+  const [text, btn, go] = !given ? [t('nsProfile'), t('nsProfileBtn'), () => openGenerator(defaultGenFor())]
     : stale ? [t('nsSync'), t('nsSyncBtn'), () => $('#syncBtn').click()]
     : [t('nsDone'), null, null];
   box.replaceChildren(h('span', {}, text), ...(btn ? [h('button', { class: 'primary small-btn', onclick: guard(go) }, btn)] : []));
@@ -880,7 +895,7 @@ async function renderSmart() {
 function renderAdvanced() {
   const cli = ['mindferry                       # open the app', 'mindferry demo                  # a made-up person', 'mindferry status', 'mindferry import <file> [--client chatgpt]', 'mindferry sync', 'mindferry profile [ai]', 'mindferry items --json --q "keyword"', 'mindferry card <ai>', 'mindferry connect <ai>   /   disconnect <ai>', 'mindferry undo', 'mindferry export <folder | file.md | file.json>', 'mindferry mcp --client <ai>     # MCP over stdio', 'mindferry --help'];
   $('#advBody').replaceChildren(h('h3', {}, t('advCli')), h('pre', { class: 'snip' }, cli.join('\n')),
-    h('h3', {}, t('advApi')), h('p', { class: 'muted small' }, t('advApiSub')));
+    h('h3', {}, t('advApi')), h('p', { class: 'muted small' }, t('advApiSub'), ' ', h('a', { href: `https://github.com/cmy515006420/mindferry/blob/main/docs/${lang === 'zh' ? 'zh/适配器开发.md' : 'en/ADAPTERS.md'}`, target: '_blank', rel: 'noopener' }, lang === 'zh' ? '适配器开发' : 'ADAPTERS.md')));
 }
 
 // ---------------- wiring ----------------
@@ -991,7 +1006,7 @@ $('#genDownload').addEventListener('click', (e) => {
 });
 $('#genAll').addEventListener('click', (e) => { e.preventDefault(); for (const x of GEN.items) if (x.canTick) x.ticked = true; renderGenList(); renderGenPreview(); });
 $('#genNone').addEventListener('click', (e) => { e.preventDefault(); for (const x of GEN.items) x.ticked = false; renderGenList(); renderGenPreview(); });
-$('#profGive').addEventListener('click', guard(() => openGenerator('new-ai')));
+$('#profGive').addEventListener('click', guard(() => openGenerator(defaultGenFor())));
 $('#exportMd').addEventListener('click', guard(() => download('/api/export?format=md', 'mindferry-export.md', 'text/markdown')));
 $('#exportJson').addEventListener('click', guard(() => download('/api/export?format=json', 'mindferry-export.json', 'application/json')));
 $('#recoverWiped').addEventListener('click', guard(async () => { await api('/api/deleted/restore', { method: 'POST' }); toast(t('restored')); await refresh(); renderSettings(); renderSafety(); }));

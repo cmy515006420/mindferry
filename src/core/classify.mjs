@@ -20,7 +20,7 @@ export const CATEGORY_DEFAULT_SENS = {
 // Order = tie-break priority (sensitive first).
 const KEYWORDS = [
   ['ids', /身份证|护照|驾照|驾驶证|社保号|医保卡号|签证号|\bpassport\b|\bssn\b|social security|driver'?s licen[cs]e|national id/i],
-  ['health', /病|医院|医生说|看医生|吃药|药物|抑郁|焦虑|过敏|怀孕|孕|血压|血糖|糖尿病|手术|诊断|体检|心理咨询|失眠|癌|残疾|therap(y|ist)|diagnos|allerg|medication|prescri|pregnan|depress|anxiety|diabet|surgery|hospital|blood pressure|adhd|insomnia|cancer|disabilit|mental health|酗酒|喝太多|戒酒|戒烟|戒毒|上瘾|成瘾|赌博|赌瘾|吸毒|自残|轻生|进食障碍|暴食|厌食|\bdrink(?:ing)? too much|\bdrunk\b|\balcohol|\bsober\b|\bsobriety|\brehab\b|\baddict|\bgambl|\bweed\b|\bcannabis|\bsmok(?:e|ing) (?:too much|a pack)|\bquit (?:drinking|smoking)|\bself[- ]harm|\bsuicid|\beating disorder|\bbinge|\brelapse/i],
+  ['health', /病|医院|医生说|看医生|吃药|药物|抑郁|焦虑|过敏|怀孕|孕|血压|血糖|糖尿病|手术|诊断|体检|心理咨询|失眠|癌|残疾|therap(y|ist)|diagnos|allerg|medication|prescri|pregnan|depress|anxiety|diabet|surgery|hospital|blood pressure|adhd|insomnia|cancer|disabilit|mental health|酗酒|喝太多|戒酒|戒烟|戒毒|上瘾|成瘾|赌博|赌瘾|吸毒|自残|轻生|进食障碍|暴食|厌食|\bdrink(?:ing)? too much|\bdrunk\b|\balcohol|\bsober\b|\bsobriety|\brehab\b|\baddict|\bgambl|\bweed\b|\bcannabis|\bsmok(?:e|ing) (?:too much|a pack)|\bquit (?:drinking|smoking)|\bself[- ]harm|\bsuicid|\beating disorder|\bbinge|\brelapse|\bhangover|\bhung ?over|prozac|zoloft|lexapro|xanax|adderall|ritalin|\bssris?\b|antidepress|\bmeds\b|\bpills?\b|counsell?or|counsell?ing|psychiatr|psycholog|\bhiv\b|\bstd\b|\bsti\b|chemo|\bpanic attack|bipolar|ptsd|\bocd\b|\bautis|抗抑郁|安眠药|宿醉|心理医生|心理治疗|精神科|艾滋|HIV|化疗|惊恐|双相|强迫症|自闭/i],
   ['finance', /工资|薪水|收入|存款|贷款|房贷|车贷|负债|欠款|股票|基金|理财|投资|年薪|月薪|信用卡|银行卡|银行账户|资产|税|salary|income|\bdebt|\bloan|mortgage|savings|invest|bank account|credit card|net worth|\btax(es)?\b|\bpaycheck/i],
   ['others', /孙子|孙女|外孙|爷爷|奶奶|姥姥|姥爷|外公|外婆|老伴|儿媳|女婿|老婆|妻子|丈夫|老公|爱人|孩子|儿子|女儿|爸爸|妈妈|父亲|母亲|父母|哥哥|姐姐|弟弟|妹妹|朋友|同事|老板|上司|男朋友|女朋友|对象|室友|\bmy (wife|husband|son|daughter|kids?|children|mom|mum|dad|mother|father|parents?|brother|sister|friends?|boss|colleagues?|coworkers?|girlfriend|boyfriend|partner|roommate|grandson|granddaughter|grandkids?|grandchildren|grandma|grandpa|grandmother|grandfather)\b/i],
   ['contact', /手机号|电话号|微信号|邮箱是|住址|家庭地址|门牌|\bphone number|\bemail (address )?is|home address|\bmy address/i],
@@ -41,6 +41,11 @@ const KEYWORDS = [
  *   Hints may raise sensitivity but never lower it below what the rules detect.
  * @returns {{text, category, sensitivity, confidence, secrets}}
  */
+// Topics that are nobody else's business by default, whatever category they land in: religion,
+// politics, sexuality, criminal record, immigration status. They become "sensitive", so the
+// default rule never shares them.
+const SENSITIVE_TOPICS = /宗教|信仰|信教|基督徒|穆斯林|佛教徒|教会|清真|党员|政治立场|投票给|左派|右派|同性恋|双性恋|跨性别|性取向|出柜|LGBT|坐过牢|被捕|犯罪记录|缓刑|前科|签证|绿卡|移民身份|难民|黑户|\b(?:religio|christian\b|muslim\b|jewish\b|hindu\b|buddhist\b|atheist\b|church\b|mosque\b|synagogue\b|pray(?:er|ing)?\b)|\b(?:democrat|republican|liberal|conservative|socialist|communist)s?\b|\bvot(?:e|ed|ing) (?:for|against)\b|\b(?:gay|lesbian|bisexual|queer|transgender|trans woman|trans man|non-?binary|came out|coming out|sexual orientation)\b|\b(?:arrested|convicted|felony|probation|parole|criminal record|jail|prison|dui|dwi)\b|\b(?:visa|green card|undocumented|asylum|refugee|immigration status|deport)/i;
+
 export function classify(text, hint = {}) {
   const masked = maskSecrets(text);
   const contacts = findContacts(masked.text);
@@ -66,6 +71,7 @@ export function classify(text, hint = {}) {
   if (hint.sensitivity && SENSITIVITY.includes(hint.sensitivity) && SENS_RANK[hint.sensitivity] > SENS_RANK[sensitivity]) {
     sensitivity = hint.sensitivity;
   }
+  if (SENSITIVE_TOPICS.test(masked.text) && sensitivity !== 'sensitive') { sensitivity = 'sensitive'; confidence = Math.min(confidence, 0.7); }
   if (masked.secrets.length) sensitivity = 'secret';
   return { text: masked.text, category, sensitivity, confidence, secrets: masked.secrets };
 }

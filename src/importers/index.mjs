@@ -284,7 +284,7 @@ export function detect(name, data) {
     return p.messages.length ? p : null;
   }
   if (!lower.endsWith('.json') && !lower.endsWith('.jsonl') && !lower.endsWith('.ndjson')) return null;
-  if (lower.endsWith('l') && !lower.endsWith('.json')) {
+  if (lower.endsWith('.jsonl') || lower.endsWith('.ndjson')) {
     const arr = str().split(/\n+/).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
     return { generic: arr };
   }

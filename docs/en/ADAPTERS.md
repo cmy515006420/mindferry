@@ -14,7 +14,7 @@ If you're an AI agent writing one for a user: ask them for the *structure* of th
 mindferry import file --client <id>     # e.g. --client kimi
 ```
 
-If facts show up, you're done: no code needed. Write an importer only if that finds nothing or gets the speakers wrong.
+For a brand-new AI that has no id yet, test with a stand-in such as `--client chatgpt` (any known id works; only the label on the facts changes). If facts show up, the generic path works and you only need to add the AI's id: no parser. Write an importer only if that finds nothing or gets the speakers wrong.
 
 An importer turns a file into messages. Add a parser to `src/importers/index.mjs`:
 
@@ -47,6 +47,8 @@ A parser returns `{ client, messages, memories }`:
 Then:
 
 1. Recognize the file in `detect(name, data)` by its shape, not only by its file name. For JSON, add your check next to the other shape checks (the `if ('mapping' in s)` lines, or the Grok check after them), **before** the last line, `return { generic: json }`. Order matters: the first check that matches wins, so put narrow checks before loose ones, and don't make yours so loose that it grabs another AI's file.
+
+   `.jsonl` files never reach those checks: `detect()` reads them line by line and hands the lines straight to the generic walker (`return { generic: arr }`). For a dedicated JSONL format, add your check inside that `.jsonl` branch, before its `return`.
 2. Add the AI to `src/core/clients.mjs` (`kind: 'web'`, names in both languages, an optional `detect` regex for pasted text).
 3. Add its export steps to the UI (`exportSteps` in `src/ui/static/app.js`, both languages) and a row to [Export your chats](../guide/en/export-your-chats.md) and its [Chinese version](../guide/zh/export-your-chats.md), with the official help link.
 4. Add a **made-up** sample to `examples/exports/` and a test in `test/importers.test.mjs`. Never commit a real export.

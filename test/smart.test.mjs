@@ -69,3 +69,18 @@ test('organizer: refused when paused, and private sentences are blanked unless i
   await hub.setPaused('claude-code', true);
   await assert.rejects(hub.organizeBatch('claude-code', 10), (e) => e.code === 'PAUSED');
 });
+
+test('organizer: follows its own rule, blanks sensitive topics, and a web AI can never be the organizer', async () => {
+  const { Hub } = await import('../src/core/hub.mjs');
+  const { tmpDir } = await import('./helpers.mjs');
+  const { importText } = await import('../src/importers/index.mjs');
+  const hub = new Hub(tmpDir());
+  await importText(hub, 'I take Prozac every morning. I am HIV positive. I usually have a hangover on Mondays. I was arrested for DUI last year. I live in Leeds. I mostly write Go.', { client: 'chatgpt', sync: true });
+  await hub.updateSettings({ organizer: 'chatgpt' });
+  assert.equal(hub.read().settings.organizer, null);
+  await hub.updateSettings({ organizer: 'claude-code' });
+  const text = (await hub.organizeBatch('claude-code', 10)).messages.map((m) => m.text).join(' ');
+  assert.doesNotMatch(text, /Prozac|HIV|hangover|DUI/);
+  assert.doesNotMatch(text, /Leeds/); // coding agents don't get location by default
+  assert.match(text, /write Go/);
+});

@@ -15,12 +15,12 @@ import { mergeStatement } from './merge.mjs';
 import { CLIENTS, ensureClient, clientInfo, clientName } from './clients.mjs';
 import { outbox, normalizeRule, ruleFor, allowed, defaultRule, everythingRule } from './rules.mjs';
 import { buildCard, buildDelta } from './card.mjs';
-import { maskSecrets, hash, normalize, newId } from './text.mjs';
+import { maskSecrets, hash, normalize, newId, sentences } from './text.mjs';
 import { FriendlyError } from './errors.mjs';
 import { tokens } from './archive.mjs';
 import { buildProfile, firstPerson } from './profile.mjs';
 import { candidates, renderProfile, SUGGESTED_CHARS, PURPOSES } from './generator.mjs';
-import { mkdirSync, renameSync, existsSync, readdirSync, rmSync, statSync, copyFileSync } from 'node:fs';
+import { mkdirSync, renameSync, existsSync, readdirSync, rmSync, statSync, copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const MAX_LOG = 200;
@@ -63,6 +63,7 @@ export class Hub {
         const text = maskSecrets(String(raw).trim().slice(0, MAX_TEXT)).text; // mask before disk
         const key = hash(clientId + '|' + normalize(text));
         if (state.seen[key]) { duplicates++; continue; }
+        if (state.forgotten?.length && Hub.forgetKeys(text).some((k) => state.forgotten.includes(k))) continue;
         state.seen[key] = now.slice(0, 10);
         state.inbox.push({
           id: newId('in'), client: clientId, text,
@@ -85,6 +86,8 @@ export class Hub {
     const now = opts.now || new Date().toISOString();
     return this.store.update((state) => {
       ensureClient(state, clientId);
+      const forgotten = new Set(state.forgotten || []);
+      parsed = { ...parsed, messages: parsed.messages.map((m) => ({ ...m, text: Hub.scrub(m.text, forgotten) })) };
       const archived = this.archive.add(parsed.messages.map((m) => ({ ...m, client: clientId })));
       const entries = [];
       for (const m of parsed.messages) {
@@ -345,7 +348,8 @@ export class Hub {
         if (patch.watchDownloads && !state.settings.watchDownloads) state.settings.watchSince = new Date().toISOString();
         state.settings.watchDownloads = patch.watchDownloads;
       }
-      if (patch.organizer !== undefined) state.settings.organizer = patch.organizer && clientInfo(patch.organizer) ? patch.organizer : null;
+      // Only an AI app on this computer may tidy up: a web AI would read raw chats over the internet.
+      if (patch.organizer !== undefined) state.settings.organizer = patch.organizer && clientInfo(patch.organizer)?.kind === 'mcp' ? patch.organizer : null;
       if (typeof patch.watchDir === 'string' && patch.watchDir.trim()) state.settings.watchDir = patch.watchDir.trim();
       return state.settings;
     });
@@ -387,7 +391,9 @@ export class Hub {
     const dir = join(this.dir, latest.name);
     await this.store.lock();
     try {
+      const keep = this.read().forgotten || [];
       copyFileSync(join(dir, 'store.json'), this.store.file);
+      if (keep.length) { const st = JSON.parse(readFileSync(this.store.file, 'utf8')); st.forgotten = [...new Set([...(st.forgotten || []), ...keep])]; writeFileSync(this.store.file, JSON.stringify(st), { mode: 0o600 }); }
       if (existsSync(join(dir, 'archive.jsonl'))) copyFileSync(join(dir, 'archive.jsonl'), this.archive.file);
       this.archive.reload?.();
       rmSync(dir, { recursive: true, force: true });
@@ -431,6 +437,20 @@ export class Hub {
     return (this.read().trash || []).map((t) => ({ id: t.item.id, text: t.item.text, category: t.item.category, deletedAt: t.deletedAt }));
   }
 
+  /** Fingerprints of a sentence, with and without "I"/"我" in front (see forgetForGood). */
+  static forgetKeys(text) {
+    const t = String(text).trim();
+    return [t, t.replace(/^(?:我|I(?:'m| am)?\s)/i, '')].map((x) => hash('forgot|' + normalize(x))).filter((x, i, a) => a.indexOf(x) === i);
+  }
+
+  /** Replace sentences the user deleted for good with "[removed]" (new imports included). */
+  static scrub(text, forgotten) {
+    if (!forgotten?.size) return text;
+    let hit = false;
+    const out = sentences(text).map((sen) => (Hub.forgetKeys(sen).some((k) => forgotten.has(k)) ? ((hit = true), '[removed]') : sen));
+    return hit ? out.join(' ') : text;
+  }
+
   /** Delete a fact for good: out of the facts and the trash, and its words out of the chat archive. */
   async forgetForGood(id) {
     const r = await this.store.update((state) => {
@@ -441,7 +461,24 @@ export class Hub {
       if (j >= 0) { texts.push(state.items[j].text, ...(state.items[j].history || []).map((h) => h.text || '')); state.items.splice(j, 1); }
       if (!texts.length) throw new FriendlyError('ITEM_NOT_FOUND', { id }, 404);
       if (state.undo) state.undo = null; // an undo snapshot would bring it back
-      return { removed: true, archiveChanged: this.archive.redact(texts.filter(Boolean)) };
+      // Remember a fingerprint (not the words) so a later import of the same chat can't bring it back.
+      state.forgotten = [...new Set([...(state.forgotten || []), ...texts.filter(Boolean).flatMap((x) => Hub.forgetKeys(x))])].slice(-5000);
+      const words = texts.filter(Boolean);
+      // Copies kept by "Delete everything" may hold it too.
+      const keys = new Set(words.map((x) => normalize(x)));
+      for (const d of this.deletedCopies()) {
+        const dir = join(this.dir, d.name);
+        new Archive(dir).redact(words);
+        const f = join(dir, 'store.json');
+        try {
+          const old = JSON.parse(readFileSync(f, 'utf8'));
+          old.items = (old.items || []).filter((i) => !keys.has(normalize(i.text)));
+          old.trash = (old.trash || []).filter((t) => !keys.has(normalize(t.item?.text)));
+          old.undo = null;
+          writeFileSync(f + '.tmp', JSON.stringify(old), { mode: 0o600 }); renameSync(f + '.tmp', f);
+        } catch {}
+      }
+      return { removed: true, archiveChanged: this.archive.redact(words) };
     });
     this.store.dropPrev();
     return r;
@@ -541,16 +578,18 @@ export class Hub {
    */
   async organizeBatch(clientId, n = 20) {
     return this.store.update((state) => {
-      if (state.settings?.organizer !== clientId) throw new FriendlyError('ORGANIZE_OFF', { client: clientName(clientId) }, 403);
+      if (state.settings?.organizer !== clientId || clientInfo(clientId)?.kind !== 'mcp') throw new FriendlyError('ORGANIZE_OFF', { client: clientName(clientId) }, 403);
       const c = state.clients[clientId];
       if (c?.paused) throw new FriendlyError('PAUSED', { client: clientName(clientId) }, 403);
-      // Unless the user gave this AI "Everything", private sentences (health, money, IDs, other
-      // people, contact details) are blanked out of what it reads.
-      const full = ruleFor(c, clientId).preset === 'everything';
-      const PRIVATE = ['health', 'finance', 'ids', 'others', 'contact'];
-      const clean = (text) => full ? maskSecrets(text).text : String(text).split(/(?<=[.!?。！？\n])\s*/).map((sen) => {
+      // The organizer reads only what its own rule lets it see: each sentence is classified and
+      // blanked unless that AI could have received it as a fact. ID numbers are always masked.
+      const rule = ruleFor(c, clientId);
+      const clean = (text) => String(text).split(/(?<=[.!?。！？\n])\s*/).map((sen) => {
         const k = classify(sen);
-        return PRIVATE.includes(k.category) || k.sensitivity === 'secret' || k.sensitivity === 'sensitive' ? '[private, not shared]' : maskSecrets(sen).text;
+        // Sentences the rules can't place ("uncertain") are what tidying up is for, so they pass;
+        // anything placed in a category or topic this AI may not see is blanked.
+        const ok = (k.sensitivity === 'uncertain' && k.category === 'other') || allowed({ ...k, status: 'active', sources: [{ client: clientId }] }, clientId, rule);
+        return ok ? k.text : '[private, not shared]';
       }).join(' ');
       const tidied = new Set(state.tidied || []);
       for (const h of state.organizePending?.[clientId] || []) tidied.add(h);

@@ -12,7 +12,17 @@ if (major < 22) {
 const { resolve, join, basename } = await import('node:path');
 const { mkdtempSync, readFileSync } = await import('node:fs');
 const { tmpdir } = await import('node:os');
-const args = process.argv.slice(2);
+// Accept both "--data dir" and "--data=dir".
+const args = process.argv.slice(2).flatMap((a) => (/^--[a-z-]+=/.test(a) ? [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)] : [a]));
+// "mindferry items | head" closes the pipe early; that is not an error.
+process.stdout.on('error', (e) => { if (e.code === 'EPIPE') process.exit(0); throw e; });
+const KNOWN_FLAGS = new Set(['--port', '--data', '--lang', '--client', '--q', '--source', '--hours', '--no-open', '--yes', '--json', '--help', '--version', '--for-good']);
+const unknownFlag = args.find((a) => a.startsWith('--') && a !== '--' && !KNOWN_FLAGS.has(a));
+if (unknownFlag) {
+  const zh = /^zh/i.test(process.env.LANG || '') || args.includes('zh');
+  console.error(zh ? `不认识的选项：${unknownFlag}。运行 mindferry help 查看全部选项。` : `Unknown option: ${unknownFlag}. Run mindferry help to see all options.`);
+  process.exit(2);
+}
 const flag = (name) => { const i = args.indexOf('--' + name); return i >= 0 ? args[i + 1] : undefined; };
 const has = (name) => args.includes('--' + name);
 const BOOL = new Set(['--no-open', '--yes', '--json', '--help', '--version', '--for-good']);
@@ -85,7 +95,9 @@ const needClient = (raw, kind) => {
   id = ALIASES[id] || id;
   if (pool.includes(id)) return id;
   const dist = (a, b) => { const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let prev = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const tmp = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = tmp; } } return d[b.length]; };
-  const best = pool.map((p) => [p, dist(id, p)]).sort((a, b) => a[1] - b[1])[0];
+  // Prefer ids that share the typed start ("gemni" → gemini-web / gemini-cli), then edit distance.
+  const head = id.slice(0, 3);
+  const best = pool.map((p) => [p, dist(id, p.slice(0, Math.max(id.length, 3))) - (p.startsWith(head) ? 1 : 0)]).sort((a, b) => a[1] - b[1])[0];
   const why = CLIENT_IDS.includes(id) ? t(`「${raw}」是网页 AI，不能这样接入`, `"${raw}" is a web AI and can't be connected this way`) : t(`不认识「${raw}」`, `Unknown AI "${raw}"`);
   console.error('✗ ' + why + (best && best[1] <= 3 ? t(`。你是不是想写：${best[0]}`, `. Did you mean: ${best[0]}`) : ''));
   console.error(t('可以用：', 'Choose from: ') + pool.join(', '));
@@ -126,12 +138,17 @@ try {
       break;
     }
     case 'card': process.stdout.write(hub.card(needClient(rest[0])).text); break;
-    case 'profile': process.stdout.write(hub.profile(rest[0] ? needClient(rest[0]) : null, { lang }).text); break;
+    case 'profile': {
+      const id = rest[0] ? needClient(rest[0]) : null;
+      if (id && hub.read().clients[id]?.paused) { console.log(t(`${id} 已暂停：它现在什么都拿不到（mindferry resume ${id} 恢复）。下面是恢复后它会看到的：\n`, `${id} is paused: it gets nothing right now (mindferry resume ${id}). This is what it will see once resumed:\n`)); }
+      process.stdout.write(hub.profile(id, { lang }).text);
+      break;
+    }
     case 'items': {
       const q = (flag('q') || '').toLowerCase();
       const items = hub.read().items.filter((i) => i.status === 'active' && (!q || i.text.toLowerCase().includes(q)));
       if (has('json')) console.log(JSON.stringify(items, null, 2));
-      else for (const i of items) console.log(`${i.id}  [${i.category}/${i.sensitivity}]  ${i.text}`);
+      else for (const i of items) console.log(`${i.id}  ${i.locked ? '🔒 ' : ''}[${i.category}/${i.sensitivity}]  ${i.text}`);
       break;
     }
     case 'undo': {

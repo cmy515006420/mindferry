@@ -60,7 +60,7 @@ Just want to look around? Add `demo` to the end of that command, or click **Try 
 
 **3. Connect or copy.**
 - **AI apps on your computer** (Claude Code, Codex, Claude Desktop, Cursor, Gemini CLI): click **Connect** and restart the app. From then on it reads your profile by itself. (These apps use MCP, an open standard for plugging tools into AI apps; you never have to touch it.)
-- **AI websites** (ChatGPT, Claude.ai, Gemini, Grok, DeepSeek, Kimi, Doubao, Qwen and the rest): click **Copy for it** and paste into that AI's custom instructions or first message. For a new AI, open **About me** → **Make one for a new AI**, pick what it's for, then **Copy** or **Download .md**.
+- **AI websites** (ChatGPT, Claude.ai, Gemini, Grok, DeepSeek, Kimi, Doubao, Qwen and the rest): click **Copy for it** and paste into that AI's custom instructions or first message. For a new AI, open **About me** → **Make one for an AI**, pick what it's for, then **Copy** or **Save as a file**.
 
 <img src="docs/images/card-en.png" width="720" alt="A profile ready to paste into ChatGPT">
 
@@ -76,7 +76,7 @@ Only what we have actually tested is listed as dedicated. Everything in the midd
 |---|---|---|
 | **Import a full export:** ChatGPT, Claude.ai (chats and memories), Gemini (Google Takeout), Grok, DeepSeek, Open WebUI | **Paste a chat** (copy it from the website, click **Paste a conversation**): Kimi, Doubao, Qwen, Microsoft Copilot, Perplexity, Le Chat, Meta AI, and any other chat website | Dedicated importers for more vendors |
 | **One-click connect:** Claude Code, Codex, Claude Desktop, Gemini CLI, Cursor | **Copy a profile** (paste it into custom instructions or a first message): any chat AI, including local ones like Ollama, LM Studio, Jan, LibreChat, AnythingLLM | Better extraction for Japanese and Korean |
-| | **Add a short settings snippet** that MindFerry shows you: Windsurf, Cline, Continue, Goose, Aider, OpenHands, Zed, and other apps that accept the same kind of plug-in ([details](#connect-any-other-ai-app)) | Encryption at rest, Docker image |
+| | **Add a short settings snippet** that MindFerry shows you: Windsurf, Cline, Continue, Goose, Aider, OpenHands, Zed, and other apps that accept the same kind of plug-in ([details](#connect-any-other-ai-app)) | Encryption at rest (MindFerry encrypting its own data files), Docker image |
 | | **Optional web connection** for AI websites that accept custom connectors ([details](#optional-web-connection)) | Several devices through a sync folder you own |
 
 Missing one? Adding an AI is a small change: see [ADAPTERS](docs/en/ADAPTERS.md).
@@ -85,7 +85,7 @@ Missing one? Adding an AI is a small change: see [ADAPTERS](docs/en/ADAPTERS.md)
 
 - **Your data stays on your computer**, in one folder (`~/.mindferry` on Mac and Linux, `%USERPROFILE%\.mindferry` on Windows). No account, no analytics, no update checks.
 - **Sensitive things aren't shared unless you say so.** Health, money, ID numbers, other people, contact details and anything MindFerry isn't sure about stay private by default.
-- **ID numbers and keys are masked on import.** ID, passport and card numbers, API keys and passwords become placeholders like `[ssn:••••20]` before anything is saved, and never go into any profile or card. (Phone numbers and emails are not masked; they're kept private by default.)
+- **ID numbers and keys are masked on import.** ID and card numbers, passport numbers (only when written right after the word "passport" or 护照), API keys and passwords become placeholders like `[ssn:••••20]` before anything is saved, and never go into any profile or card. (Phone numbers and emails are not masked; they're kept private by default.)
 - **Each AI gets just what it needs.** Coding assistants don't get your city; chat AIs get the general safe set. You can widen or narrow this per AI, or give one AI **Everything**.
 - **You can see and undo things.** Every read is logged, any AI can be paused, deleted facts can be restored, and **Delete everything** keeps a recoverable copy for 7 days unless you choose **Delete for good**.
 

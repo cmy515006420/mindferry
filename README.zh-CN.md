@@ -20,7 +20,7 @@ MindFerry 读取你和 ChatGPT、Claude、Gemini、Grok、DeepSeek、Kimi、豆�
 
 你跟 ChatGPT 说过自己是前端工程师，跟 Claude 说过搬到了上海，跟 Gemini 说过喜欢徒步。每个 AI 只知道你的一部分，换一个 AI 或开一个新对话，又得从头讲一遍。
 
-MindFerry 把这些零散的信息汇成一页简短的「关于我」，再把合适的部分交给每个 AI。健康、财务、证件号、联系方式和他人隐私，除非你同意，否则不分享。不上传任何东西：没有账号，也没有服务器。
+MindFerry 把这些零散的信息汇成一页简短的「关于我」，再把合适的部分交给每个 AI。健康、财务、证件号、联系方式和他人隐私，除非你同意，否则不分享。不上传任何东西：没有账号，也没有服务器。唯一的例外是可选的网页连接，你不打开它就一直关着。
 
 ## 三步上手
 
@@ -40,7 +40,7 @@ npx -y github:cmy515006420/mindferry
 
 **3. 接入或复制。**
 - **装在电脑上的 AI**（Claude Code、Codex、Claude 桌面版、Cursor、Gemini CLI）：点「一键接入」，然后重启那个应用。之后它会自己读取你的档案。
-- **网页上的 AI**（ChatGPT、Claude 网页版、Gemini、Grok、DeepSeek、Kimi、豆包、通义等）：点「复制给它」，粘贴到它的自定义指令或新对话的第一句。想给一个新 AI：打开「关于我」→「生成一份发给某个 AI」，选好用途，再点「复制」或「下载 .md」。
+- **网页上的 AI**（ChatGPT、Claude 网页版、Gemini、Grok、DeepSeek、Kimi、豆包、通义等）：点「复制给它」，粘贴到它的自定义指令或新对话的第一句。想给一个新 AI：打开「关于我」→「生成一份发给某个 AI」，选好用途，再点「复制」或「存成文件」。
 
 <img src="docs/images/card-zh.png" width="720" alt="准备粘贴给 ChatGPT 的档案">
 
@@ -55,8 +55,8 @@ npx -y github:cmy515006420/mindferry
 | 专门支持（有专门的导入器或一键接入，已测试） | 通用方式可用（未逐个测试） | 计划中 |
 |---|---|---|
 | **导入完整导出包：** ChatGPT、Claude 网页版（对话和记忆）、Gemini（Google Takeout）、Grok、DeepSeek、Open WebUI | **粘贴对话**（在网页上全选复制，点「粘贴一段对话」）：Kimi、豆包、通义千问、Microsoft Copilot、Perplexity、Le Chat、Meta AI，以及其他任何聊天网站 | 为更多厂商做专门的导入器 |
-| **一键接入：** Claude Code、Codex、Claude 桌面版、Gemini CLI、Cursor | **复制档案**（粘贴到自定义指令或第一句话）：任何聊天 AI，包括 Ollama、LM Studio、Jan、LibreChat、AnythingLLM 这类本地模型 | 可选：用本地模型提炼信息 |
-| | **加一小段设置**（MindFerry 会给你）：Windsurf、Cline、Continue、Goose、Aider、OpenHands、Zed 等支持同类插件的应用（[详情](#接入其他-ai-应用)） | 静态加密、Docker 镜像 |
+| **一键接入：** Claude Code、Codex、Claude 桌面版、Gemini CLI、Cursor | **复制档案**（粘贴到自定义指令或第一句话）：任何聊天 AI，包括 Ollama、LM Studio、Jan、LibreChat、AnythingLLM 这类本地模型 | 更好地支持日文和韩文 |
+| | **加一小段设置**（MindFerry 会给你）：Windsurf、Cline、Continue、Goose、Aider、OpenHands、Zed 等支持同类插件的应用（[详情](#接入其他-ai-应用)） | 给数据文件加密（MindFerry 自己加密存在电脑上的文件）、Docker 镜像 |
 | | **可选的网页连接**，给支持自定义连接器的 AI 网站用（[详情](#可选网页连接)） | 通过你自己的同步文件夹在多台设备间同步 |
 
 想加一个？改动不大，见[适配器开发](docs/zh/适配器开发.md)。
@@ -65,7 +65,7 @@ npx -y github:cmy515006420/mindferry
 
 - **数据只在你的电脑上**，在一个文件夹里（Mac 和 Linux 是 `~/.mindferry`，Windows 是 `%USERPROFILE%\.mindferry`）。没有账号，不统计，不检查更新。
 - **敏感的信息，你不点头就不分享。** 健康、财务、证件号、他人信息、联系方式，以及 MindFerry 拿不准的，默认都不分享。
-- **导入时就打码。** 身份证号、护照号、银行卡号、API 密钥和密码在保存之前就会变成 `[ssn:••••20]` 这样的占位符，也永远不会进任何档案或上下文卡。（手机号和邮箱不打码，但默认不分享。）
+- **导入时就打码。** 身份证号、银行卡号、护照号（只有紧跟在「护照」或 passport 后面才认得出）、API 密钥和密码，在保存之前就会变成 `[cn-id:••••12]` 这样的占位符，也永远不会进任何档案或上下文卡。（手机号和邮箱不打码，但默认不分享。）
 - **每个 AI 只拿它需要的。** 写代码的 AI 拿不到你所在的城市；聊天 AI 拿到通用的安全部分。你可以给每个 AI 单独放宽或收紧，也可以把某一个设为「全部」。
 - **看得见，也撤得回。** 每次读取都有记录，任何 AI 都能暂停，删掉的信息能恢复；「删除全部数据」后 7 天内还能找回，除非你点「永久清除」。
 

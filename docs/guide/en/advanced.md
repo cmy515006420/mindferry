@@ -88,7 +88,7 @@ Which AI websites accept custom connectors. This comes from each vendor's help p
 | Le Chat | Connectors → + Add Connector → Custom MCP Connector. | Admins only (on Free, Pro and Student you're the admin). Needs HTTPS. | Other MCP app |
 | Perplexity | Plugins → Add custom → Add MCP connector → Remote. | Plan not stated by Perplexity. In an organization an admin must allow it. | Other MCP app |
 | Gemini (web) | Settings → Connected Apps → Custom apps → Add a custom app. | US only, 18+, personal accounts, English. Whether it accepts a connector without sign-in is unverified. | Gemini |
-| DeepSeek, Kimi, Microsoft Copilot (personal) | No custom connector support found. | — | Use **About me** → **Make one for a new AI** instead. |
+| DeepSeek, Kimi, Microsoft Copilot (personal) | No custom connector support found. | — | Use **About me** → **Make one for an AI** instead. |
 
 Official pages: [Claude](https://support.claude.com/en/articles/11175166) · [ChatGPT](https://help.openai.com/en/articles/12584461) · [Grok](https://docs.grok.com/grok/connectors) · [Le Chat](https://docs.mistral.ai/le-chat/knowledge-integrations/connectors/mcp-connectors) · [Perplexity](https://www.perplexity.ai/help-center/en/articles/13915507) · [Gemini](https://support.google.com/gemini/answer/17209137) · [Cloudflare quick tunnels](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)
 

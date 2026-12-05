@@ -18,16 +18,16 @@ Everything is in one folder: `~/.mindferry` on Mac and Linux, `%USERPROFILE%\.mi
 
 Before anything is written, these are replaced by placeholders like `[cn-id:••••12]` or `[api-key:••••]`, in facts *and* in the archive:
 
-- Chinese ID numbers (18 digits), passport numbers (when the word "passport" or 护照 is next to them), bank card numbers, US SSNs;
+- Chinese ID numbers (18 digits), passport numbers only when written right after the word "passport" or 护照 ("passport: E12345678" or 护照号是E12345678 is caught; "my passport number is E12345678" is not), bank card numbers, US SSNs;
 - API keys (OpenAI, Anthropic, GitHub, AWS, Google, Slack styles) and passwords (written as "password is …" or 密码是…).
 
 The real number is never kept. A sentence that had one is marked secret and is never shared with any AI.
 
-**Phone numbers and email addresses are not masked.** They're kept as you wrote them, marked as contact details (sensitive), not shared by default, and never put in **About me**. An AI you set to **Everything** can see them, including in your saved chats.
+**Phone numbers and email addresses are not masked.** They're kept as you wrote them, marked as contact details (sensitive), not shared by default, and left out of the default **About me** profile and cards. An AI you set to **Everything** can see them, including in your saved chats.
 
 ## What MindFerry does not do
 
-- No account, no analytics, no crash reporting, no update checks. MindFerry makes no network requests of its own.
+- No account, no analytics, no crash reporting, no update checks. Apart from the web connection you turn on yourself (and the optional local model at `127.0.0.1`), MindFerry makes no network requests.
 - It does not log into websites or control your browser. You export or copy; it reads files you give it.
 - It doesn't need an AI model. Extraction is rule-based and runs offline on your computer.
 - Two optional extras, both off until you turn them on: tidy up with a model running on your own computer (Ollama or LM Studio, reached only at `127.0.0.1`), or let one AI you pick read your messages a batch at a time. Unless that AI has **Everything**, sentences about health, money, IDs, other people and contact details are blanked out before it reads them.
@@ -43,7 +43,7 @@ By default each AI gets **just what it needs**:
 
 You can change this per AI on the **Sharing** tab: **Summary** (the default above), **Custom** (pick categories and the highest sensitivity), or **Everything** (sensitive facts too, plus searching and reading your past conversations). Even **Everything** never includes the two things below.
 
-The **About me** profile never contains health, money, ID numbers, contact details or other people, whatever the rule says, and you can leave any line out. The profile generator unticks sensitive items and tells you why; you can still tick them on purpose.
+The default **About me** profile and the cards never include health, money, ID numbers, contact details or other people, and you can leave any line out. In the profile generator these items start unticked, with the reason shown; you can tick health, money, contact details or other people yourself on purpose. Items with ID numbers or keys can never be ticked.
 
 Never shared under any rule: facts with an ID, passport or card number, a key or a password (and the numbers themselves were masked before saving), and facts you marked **Never share**.
 

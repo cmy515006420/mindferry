@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0
+## 0.2.0 (2026-12-05)
 
 ### Added
 
@@ -32,7 +32,7 @@
 - **Per-AI defaults, "just what it needs"**: coding agents (Claude Code, Codex, Cursor, Gemini CLI) no longer get location; chat AIs get the general safe set; **Everything** is still one click.
 - Documentation reorganized: English first, a one-page Quick Start per language, an export table with official links, Advanced and FAQ pages. The old user guide and "connect local AIs" pages were replaced by these.
 
-## 0.1.0
+## 0.1.0 (2026-12-05)
 
 First public release.
 

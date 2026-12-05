@@ -4,6 +4,7 @@ English | [简体中文](../zh/faq.md)
 
 **What you'll get:** short answers about privacy, backups, uninstalling, and what every error message means.
 
+- [A few words explained](#a-few-words-explained)
 - [Where does my data live?](#where-does-my-data-live)
 - [Does anything leave my computer?](#does-anything-leave-my-computer)
 - [Does it use an AI model or an LLM?](#does-it-use-an-ai-model-or-an-llm)
@@ -15,6 +16,15 @@ English | [简体中文](../zh/faq.md)
 - [An AI app doesn't seem to know me](#an-ai-app-doesnt-seem-to-know-me)
 - [I deleted something by mistake](#i-deleted-something-by-mistake)
 - [Error messages](#error-messages)
+
+## A few words explained
+
+- **Node.js**: a free program MindFerry needs to run. Install it once and forget about it.
+- **Terminal**: the window where you type commands. On a Mac it's called Terminal; on Windows it's the black window. The one that opens when you double-click the launcher is a terminal: keep it open while you use MindFerry.
+- **MCP**: a common way for AI apps to read outside information. Apps on your computer, like Claude Code and Cursor, use it to read your profile from MindFerry.
+- **Token** (in an address): a long random string that works like a key. Your MindFerry page and each web connection address contain one. Anyone who has it can read your profile, so keep it like a password. It keeps working until you click **New address** or turn the web connection off.
+- **Custom instructions**: a place in the settings of ChatGPT and some other AIs where you write who you are and how you like answers. The AI reads it at the start of every new chat.
+- **Tokens** (as a length): how AIs measure text. Roughly one token is three quarters of an English word. This has nothing to do with the token above.
 
 ## Where does my data live?
 
@@ -52,7 +62,7 @@ Nothing else is installed. If you pasted a profile into an AI's custom instructi
 
 ## Does it work on Windows and Linux?
 
-Yes. Every change is tested on macOS, Windows and Linux (unit tests plus a smoke test that starts the app, imports, syncs and connects over MCP). Windows has a double-click launcher (`start-windows.bat`). Linux has no launcher: run `npx -y github:cmy515006420/mindferry`. One-click connect handles each app's config location on all three, but not every app exists on every system.
+Yes, it's tested on all three. Windows has a double-click launcher (`start-windows.bat`). Linux has no launcher: run `npx -y github:cmy515006420/mindferry`. One-click connect handles each app's config location on all three, but not every app exists on every system.
 
 ## Is the web connection safe?
 
@@ -110,7 +120,7 @@ Every error says what happened and what to do next. All of them:
 | Connecting is off in demo mode | Demo data disappears when it closes | Close the demo, start MindFerry normally, then connect. |
 | Sample data is loaded right now | You can't connect AIs to the sample person | Click **Clear samples and start**, or drop in your own chats. |
 | There is nothing to undo | No sync (or deleted data) to bring back | Nothing to do. |
-| The … command was not found | The app's own command-line tool isn't installed or isn't on PATH | Copy the snippet from the **Connect** page into the app's settings. |
+| The … command was not found | The app's own command-line tool isn't installed, or your computer can't find it | Copy the snippet from the **Connect** page into the app's settings. |
 | Connecting … failed | The app's config couldn't be changed | Copy the snippet from the **Connect** page by hand. |
 | Something unexpected went wrong | A bug | Your data is safe. Refresh and retry; if it happens again, open a GitHub issue with the message (never attach real chats). |
 

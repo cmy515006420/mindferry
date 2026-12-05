@@ -7,7 +7,7 @@ Once it is set up, these are the only things you do. Each takes a step or two.
 ## Start chatting with a new AI
 
 1. Open **About me** → **Make one for an AI**.
-2. Under **For**, pick the AI (or **Another / a new AI**). Under **Use it for**, pick work, coding, study, life or all.
+2. Under **For**, pick the AI (or **Another / a new AI**). Under **Use it for**, pick work, coding, study, life or Everything.
 3. Click **Copy** and paste it as the first message of a new chat.
 
 It now knows who you are, what you are working on and how you like answers. Health, money, ID numbers and other people's details are unticked by default.

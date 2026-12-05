@@ -114,3 +114,66 @@ test('passing states are not facts; "not X anymore" replaces "X"; city stops bef
   assert.deepEqual(slotOf('我不再吃素了。'), { slot: 'is:吃素', value: 'no' });
   assert.equal(slotOf('I moved to Denver last month.').value, 'Denver');
 });
+
+const texts = (t) => extractStatements(t).map((s) => s.text);
+const slots = (t) => extractStatements(t).map((s) => [s.slot, s.value]);
+
+test('lead-ins and trailing clauses do not hide the "is" slot', () => {
+  assert.deepEqual(slots('Update: I\'m not vegetarian anymore, I eat fish now.')[0], ['is:vegetarian', 'no']);
+  assert.deepEqual(slots("Actually I'm not vegetarian anymore.")[0], ['is:vegetarian', 'no']);
+  assert.deepEqual(texts("Actually I'm not vegetarian anymore."), ["I'm not vegetarian anymore."]);
+  assert.deepEqual(extractStatements("I'm vegetarian, so no meat recipes please."), [{ text: "I'm vegetarian", slot: 'is:vegetarian', value: 'yes' }]);
+  assert.deepEqual(slotOf("FYI I'm vegetarian, but I eat eggs."), { slot: 'is:vegetarian', value: 'yes' });
+  assert.deepEqual(slots('我是素食者，别给我推荐肉菜。'), [['is:吃素', 'yes']]);
+  assert.deepEqual(slots('其实我现在不吃素了，开始吃鱼。'), [['is:吃素', 'no']]);
+});
+
+test('Chinese moves, nicknames and "我不喝…" are extracted', () => {
+  assert.deepEqual(slots('我上个月搬到了上海。'), [['location.home', '上海']]);
+  assert.deepEqual(slots('我最近搬到上海了。'), [['location.home', '上海']]);
+  assert.deepEqual(extractStatements('我今年28岁，叫我小王就行。')[1], { text: '叫我小王就行。', slot: 'identity.name', value: '小王' });
+  assert.deepEqual(slots('我不喝咖啡。'), [['habit:喝:咖啡', 'no']]);
+  assert.deepEqual(slots("I don't drink coffee."), [['habit:drink:coffee', 'no']]);
+  assert.equal(extractStatements('我以前住在广州。').length, 0);
+});
+
+test('quoted drafts, pasted documents and role-play are not facts', () => {
+  assert.equal(extractStatements('Here\'s my cover letter: "I am a motivated engineer. I live in Redmond."').length, 0);
+  assert.equal(extractStatements('Here is my bio:\nI grew up in Leeds. I work at Acme.').length, 0);
+  assert.deepEqual(texts('I like tea. My friend said "I live in Oslo."'), ['I like tea.']);
+  assert.equal(extractStatements("Hypothetically I'm a millionaire.").length, 0);
+  assert.equal(extractStatements("Can you pretend you're me? I'm a retired pilot.").length, 0);
+  assert.equal(extractStatements("Imagine I'm a pirate. I live on a ship.").length, 0);
+  assert.equal(extractStatements('这是我的自我介绍：我叫小林，我住在厦门。').length, 0);
+  assert.equal(extractStatements('假如我是百万富翁会怎样？').length, 0);
+  assert.equal(extractStatements('你来扮演我。我是一名飞行员。').length, 0);
+  assert.equal(extractStatements('I go by "Sam" at work.').length, 1); // a quoted name is fine
+});
+
+test('location and employer values stop at the right place', () => {
+  assert.deepEqual(slotOf("I'm based in Berlin now (moved from Munich)."), { slot: 'location.home', value: 'Berlin' });
+  assert.deepEqual(slotOf('I work at Stripe as a backend engineer.'), { slot: 'work.employer', value: 'Stripe' });
+  assert.deepEqual(slotOf('I work at Acme, mostly on billing.'), { slot: 'work.employer', value: 'Acme' });
+  assert.deepEqual(slotOf('I work for the New York Times.'), { slot: 'work.employer', value: 'New York Times' });
+  assert.deepEqual(slotOf('I work at Google in London.'), { slot: 'work.employer', value: 'Google' });
+});
+
+test('pleasantries, right-now states and troubleshooting are not facts', () => {
+  for (const t of ["I'm good, thanks!", "I'm fine thank you.", "I'm at the airport right now.", 'I\'m getting an error when I run npm install.', "I'm seeing this error again.", '我在机场呢。', '我遇到了一个报错。'])
+    assert.equal(extractStatements(t).length, 0, t);
+  assert.deepEqual(texts("I hate when people say I'm lazy."), ["I hate when people say I'm lazy."]);
+  assert.ok(!extractStatements("I hate when people say I'm lazy.").some((s) => /^I'm lazy/.test(s.text)));
+  assert.equal(extractStatements("I'm good at chess.").length, 1);
+  assert.equal(extractStatements("I'm a nurse at the hospital.").length, 1);
+});
+
+test('"Don\'t use emojis" is kept as a communication preference', () => {
+  assert.deepEqual(extractStatements("Don't use emojis."), [{ text: "Don't use emojis.", slot: 'communication.emoji', value: 'no' }]);
+  assert.deepEqual(slots('不要用表情。'), [['communication.emoji', 'no']]);
+});
+
+test('"I live in X and work as Y" becomes two facts with their own slots', () => {
+  assert.deepEqual(slots('I live in Boston and work as a nurse.'), [['location.home', 'Boston'], ['work.role', 'nurse']]);
+  assert.deepEqual(texts('I live in Boston and work as a nurse.'), ['I live in Boston', 'I work as a nurse.']);
+  assert.deepEqual(slots('我住在北京，是一名程序员。'), [['location.home', '北京'], ['work.role', '程序员']]);
+});

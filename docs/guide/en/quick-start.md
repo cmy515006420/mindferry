@@ -4,6 +4,8 @@ English | [简体中文](../zh/quick-start.md)
 
 **What you'll get:** a short "About me" page built from your own chats, which you can hand to any AI so it knows you from the first message. About 10 minutes, all on your computer.
 
+Not sure what Node.js, a terminal or MCP is? See [a few words explained](faq.md#a-few-words-explained).
+
 ## 1. Open MindFerry
 
 **Mac**
@@ -27,7 +29,7 @@ Download your chat history from ChatGPT, Claude, Gemini, Grok or DeepSeek ([how,
 ## 3. Connect or copy
 
 - **AI apps on your computer** (Claude Code, Codex, Claude Desktop, Cursor, Gemini CLI): click **Connect**, then restart that app. Ask it "What do you know about me?" to check.
-- **AI websites**: click **Copy for it** and paste where the dialog tells you (for ChatGPT, its custom instructions). For a new AI, go to **About me** → **Make one for a new AI**, pick what it's for, then **Copy** or **Download .md**.
+- **AI websites**: click **Copy for it** and paste where the dialog tells you (for ChatGPT, its custom instructions). For a new AI, go to **About me** → **Make one for an AI**, pick what it's for, then **Copy** or **Save as a file**.
 
 That's it. Later, drop in a fresh export and click **Sync now**; only what's new is added.
 
