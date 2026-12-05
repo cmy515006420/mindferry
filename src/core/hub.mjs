@@ -368,8 +368,12 @@ export class Hub {
         if (existsSync(this.archive.file)) copyFileSync(this.archive.file, join(copy, 'archive.jsonl'));
       }
       if (!keepCopy) this.purgeDeleted(0);
+      const forgotten = state.forgotten || [];
       for (const k of Object.keys(state)) delete state[k];
       Object.assign(state, emptyState());
+      // Fingerprints (not words) of what was deleted for good survive, so re-importing an old
+      // export after "Delete everything" doesn't bring those sentences back.
+      if (forgotten.length) state.forgotten = forgotten;
       this.archive.clear();
       return { wiped: true, recoverable: !!copy, keepDays: DELETED_KEEP_DAYS };
     });
@@ -447,7 +451,13 @@ export class Hub {
   static scrub(text, forgotten) {
     if (!forgotten?.size) return text;
     let hit = false;
-    const out = sentences(text).map((sen) => (Hub.forgetKeys(sen).some((k) => forgotten.has(k)) ? ((hit = true), '[removed]') : sen));
+    // Line breaks inside a sentence and lead-ins ("Ugh, I take…") must not hide it: check the
+    // whole sentence and each clause of it.
+    const flat = String(text).replace(/\s*\n\s*(?=[a-z\u4e00-\u9fff])/g, ' ');
+    const out = sentences(flat).map((sen) => {
+      const parts = [sen, ...sen.split(/[,，;；:：—–]\s*/)];
+      return parts.some((x) => Hub.forgetKeys(x).some((k) => forgotten.has(k))) ? ((hit = true), '[removed]') : sen;
+    });
     return hit ? out.join(' ') : text;
   }
 

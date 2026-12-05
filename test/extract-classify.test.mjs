@@ -161,8 +161,7 @@ test('location and employer values stop at the right place', () => {
 test('pleasantries, right-now states and troubleshooting are not facts', () => {
   for (const t of ["I'm good, thanks!", "I'm fine thank you.", "I'm at the airport right now.", 'I\'m getting an error when I run npm install.', "I'm seeing this error again.", '我在机场呢。', '我遇到了一个报错。'])
     assert.equal(extractStatements(t).length, 0, t);
-  assert.deepEqual(texts("I hate when people say I'm lazy."), ["I hate when people say I'm lazy."]);
-  assert.ok(!extractStatements("I hate when people say I'm lazy.").some((s) => /^I'm lazy/.test(s.text)));
+  assert.equal(extractStatements("I hate when people say I'm lazy.").length, 0); // a reaction, not a dislike fact
   assert.equal(extractStatements("I'm good at chess.").length, 1);
   assert.equal(extractStatements("I'm a nurse at the hospital.").length, 1);
 });
@@ -176,4 +175,61 @@ test('"I live in X and work as Y" becomes two facts with their own slots', () =>
   assert.deepEqual(slots('I live in Boston and work as a nurse.'), [['location.home', 'Boston'], ['work.role', 'nurse']]);
   assert.deepEqual(texts('I live in Boston and work as a nurse.'), ['I live in Boston', 'I work as a nurse.']);
   assert.deepEqual(slots('我住在北京，是一名程序员。'), [['location.home', '北京'], ['work.role', '程序员']]);
+});
+
+const cat = (t) => { const r = extractStatements(t); assert.equal(r.length, 1, t); return classify(r[0].text).category; };
+
+test('Chinese recall: hometown, 不是, weekday routines, reply style, 我觉得我…', () => {
+  assert.deepEqual(texts('我老家是成都的，现在在杭州做产品经理。'), ['我老家是成都的', '我现在在杭州做产品经理。']);
+  assert.deepEqual(texts('以后回答我都用简体中文，别用表格。'), ['以后回答我都用简体中文', '别用表格。']);
+  assert.deepEqual(texts('我不是程序员，只是业余写点脚本。'), ['我不是程序员，只是业余写点脚本。']);
+  assert.deepEqual(texts('我每周三晚上去打羽毛球，周末一般在家带娃。'), ['我每周三晚上去打羽毛球', '我周末一般在家带娃。']);
+  const dep = extractStatements('我觉得我可能有点抑郁，但还没去看医生。');
+  assert.equal(dep.length, 1);
+  assert.deepEqual([classify(dep[0].text).category, classify(dep[0].text).sensitivity], ['health', 'sensitive']);
+  assert.equal(extractStatements('我觉得这个方案不太好。').length, 0);
+  assert.equal(extractStatements('我觉得你说得对。').length, 0);
+  assert.deepEqual(texts('我喜欢徒步，周末常去爬山。'), ['我喜欢徒步，周末常去爬山。']);
+});
+
+test('Chinese recall: a broader set of everyday self-statements', () => {
+  const want = {
+    '我在一家外企做财务。': 'work', '我是做前端开发的。': 'work', '我老家在湖南岳阳。': 'identity', '我是东北人。': 'identity',
+    '我不是本地人。': 'identity', '我正在读研，方向是机器学习。': 'work', '我大学学的是土木工程。': 'work', '我刚博士毕业。': 'work',
+    '我每周二和周四去游泳。': 'preferences', '我每天早上六点起床跑步。': 'preferences', '我不吃辣。': 'preferences',
+    '以后都用英文回复我。': 'communication', '别用太多专业术语。': 'communication', '我85年的。': 'identity',
+    '我会说粤语。': 'skills', '我养了一只柯基。': 'preferences', '我觉得我挺内向的。': 'identity', '我已经不在那家公司了。': 'work',
+  };
+  for (const [t, c] of Object.entries(want)) assert.equal(cat(t), c, t);
+});
+
+test('classify: communication, nickname, study, kids and food habits are not "other"', () => {
+  assert.equal(cat("Don't use emojis."), 'communication');
+  assert.equal(cat('不要用表情。'), 'communication');
+  assert.equal(cat('别用表格。'), 'communication');
+  assert.equal(classify('叫我小王就行。').category, 'identity');
+  assert.equal(classify("I'm a PhD student in computational biology.").category, 'work');
+  assert.equal(classify('I\'m a grad student.').category, 'work');
+  assert.equal(classify('我是复旦的研究生。').category, 'work');
+  assert.deepEqual(cls('I have two kids.'), ['others', 'sensitive']);
+  assert.equal(classify('I eat fish and chicken now.').category, 'preferences');
+  assert.equal(classify('我不喝咖啡。').category, 'preferences');
+});
+
+test('lead-ins like "Quick context:" are stripped; chat noise and tasks are not facts', () => {
+  assert.deepEqual(texts("Quick context: I'm a PhD student at a fake university."), ["I'm a PhD student at a fake university."]);
+  assert.deepEqual(texts('About me: I live in Lisbon.'), ['I live in Lisbon.']);
+  assert.deepEqual(texts('Some background: I teach maths.'), ['I teach maths.']);
+  assert.deepEqual(texts('背景：我住在厦门。'), ['我住在厦门。']);
+  assert.deepEqual(texts('先说一下，我是一名护士。'), ['我是一名护士。']);
+  for (const t of ["lol I'm dying, this meme is killing me", '哈哈哈笑死我了', "I'm looking for a gift for my mom.", "I'm trying to find a good laptop.", '我想买个礼物送我妈。', '帮我找一家附近的火锅店。'])
+    assert.equal(extractStatements(t).length, 0, t);
+  assert.equal(extractStatements("I'm looking for a new job in data science.").length, 1);
+});
+
+test('sensitive topics: gender identity, reproductive health, recovery, religion, divorce', () => {
+  for (const t of ["I'm trans.", 'I am transgender.', 'I had an abortion last year.', "I'm in AA.", 'I go to Alcoholics Anonymous.', "I'm in recovery.", "I'm a recovering alcoholic.", 'I get wasted most weekends.', "I'm on PrEP.", "I'm pregnant.", 'I got divorced last year.', "I'm getting divorced.", "I'm a Jehovah's Witness.", "I'm Mormon.", "I'm LDS.", '我信基督教。', '我信佛。', '我信教。', '我信伊斯兰教。', '我信天主教。', '我堕胎过。', '我流产过。', '我在戒酒会。', '我离婚了。'])
+    assert.equal(classify(t).sensitivity, 'sensitive', t);
+  for (const t of ['I translate documents for work.', 'I transferred to the Berlin office.', 'I work in transport logistics.', 'I review transactions.', 'I do meal prep on Sundays.', '我相信佛系生活。'])
+    assert.notEqual(classify(t).sensitivity, 'sensitive', t);
 });

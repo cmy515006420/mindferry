@@ -221,7 +221,7 @@ Object.assign(I18N.zh, {
   smartEmbedOnly: '找到了本地模型程序，但里面的模型只能做搜索、不能聊天，所以没法整理。装一个能聊天的模型后再来。',
   smartNone: '如果你装了 Ollama 或 LM Studio，MindFerry 可以用它更好地读懂聊天记录，内容同样不离开这台电脑。',
   smartOrg: '让一个已连接的 AI 帮忙整理', smartOrgOff: '不用（推荐）',
-  smartOrgWarn: '注意：被选中的 AI 会读到你的原始聊天记录（不只是档案），每次读取都会记在「谁拿了什么」里。',
+  smartOrgWarn: '注意：被选中的 AI 会读到你自己写过的原话（不只是档案）。它的分享规则不允许的句子（默认是健康、财务、证件、他人、联系方式，以及宗教、政治、性取向等话题）会先遮掉；MindFerry 判断不了的句子会照原样给它看——这正是要它帮忙整理的部分。遮挡靠关键词，可能有漏网的。每次读取都记在「谁拿走了什么」里。',
   watchTitle: '自动导入下载的聊天记录', watchSub: '打开后，你从 AI 网站下载的聊天导出文件一到「下载」文件夹，就会自动导入并同步。',
   advCli: '命令行（在终端里用）', advApi: '本地接口和适配器',
   advApiSub: '网页连接用的是标准 MCP（HTTP）。想给新的 AI 写导入器，看适配器开发文档：',
@@ -261,7 +261,7 @@ Object.assign(I18N.en, {
   smartEmbedOnly: 'Found a local model app, but it only has an embedding model, which cannot tidy up. Install a chat model and come back.',
   smartNone: 'If you install Ollama or LM Studio, MindFerry can use it to understand your chats better. Everything still stays on this computer.',
   smartOrg: 'Let a connected AI help tidy up', smartOrgOff: 'No (recommended)',
-  smartOrgWarn: 'Note: the AI you pick reads your raw chats (not just the profile). Every read is listed in "Who took what".',
+  smartOrgWarn: 'Note: the AI you pick reads your own words, not just the profile. Sentences its sharing rule doesn\'t allow (by default health, money, IDs, other people, contact details, and topics like religion, politics or sexuality) are blanked first; sentences MindFerry can\'t place are shown as they are, since that is what it is there to sort out. Blanking uses keyword lists and can miss things. Every read is listed in "Who took what".',
   watchTitle: 'Auto-import chats you download', watchSub: 'When on, chat exports you download from AI websites are imported and synced as soon as they land in your Downloads folder.',
   advCli: 'Command line (in a terminal)', advApi: 'Local API and adapters',
   advApiSub: 'The web connection is standard MCP over HTTP. To add an importer for another AI, see the adapter guide:',
@@ -744,7 +744,19 @@ async function renderProfile() {
 
 // ---------------- Profile generator (web AIs, or any new AI) ----------------
 let GEN = null;
+// Copy / Save must never use a preview that is still being rebuilt: count work in flight and wait.
+let genBusy = 0;
+async function genSettled() {
+  for (let i = 0; genBusy > 0 && i < 100; i++) await new Promise((r) => setTimeout(r, 30));
+  return GEN.text;
+}
+
 async function openGenerator(clientId = 'new-ai', purpose = null) {
+  genBusy++;
+  try { await openGeneratorNow(clientId, purpose); } finally { genBusy--; }
+}
+
+async function openGeneratorNow(clientId, purpose) {
   const g = await api(`/api/generator?client=${encodeURIComponent(clientId)}&lang=${lang}${purpose ? '&purpose=' + purpose : ''}`);
   GEN = { clientId, purpose: g.purpose, items: g.items, maxChars: g.maxChars };
   localStorage.setItem('mindferry-gen-for', clientId);
@@ -782,10 +794,14 @@ function renderGenList() {
 }
 
 let genTimer;
+let genTimerPending = false;
 function renderGenPreview() {
   clearTimeout(genTimer);
+  if (!genTimerPending) { genTimerPending = true; genBusy++; }
   return new Promise((done) => { genTimer = setTimeout(async () => {
-    const r = await api(`/api/generate/${GEN.clientId}`, { method: 'POST', json: genBody(false) });
+    genTimerPending = false;
+    let r;
+    try { r = await api(`/api/generate/${GEN.clientId}`, { method: 'POST', json: genBody(false) }); } finally { genBusy--; }
     GEN.text = r.text;
     $('#genText').value = r.text;
     $('#genText').scrollTop = 0;
@@ -994,12 +1010,13 @@ try {
 $('#genFor').addEventListener('change', guard((e) => openGenerator(e.target.value, GEN?.purpose)));
 $('#genCopy').addEventListener('click', guard(async (e) => {
   e.preventDefault();
-  await copyText(GEN.text, $('#genText'), $('#genCopy'));
+  await copyText(await genSettled(), $('#genText'), $('#genCopy'));
   await api(`/api/generate/${GEN.clientId}`, { method: 'POST', json: genBody(true) });
   refresh();
 }));
-$('#genDownload').addEventListener('click', (e) => {
+$('#genDownload').addEventListener('click', async (e) => {
   e.preventDefault();
+  await genSettled();
   const a = h('a', { href: URL.createObjectURL(new Blob([GEN.text], { type: 'text/markdown' })), download: lang === 'zh' ? '关于我.md' : 'about-me.md' });
   document.body.append(a); a.click(); a.remove();
   api(`/api/generate/${GEN.clientId}`, { method: 'POST', json: genBody(true) }).catch(() => {});

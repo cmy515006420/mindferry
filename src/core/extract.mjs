@@ -46,7 +46,7 @@ function cleanVal(v) {
 }
 
 // Conversational lead-ins that carry no meaning: "Update: I'm …", "Actually I'm …", "其实我…".
-const LEAD_IN = /^(?:(?:update|correction|edit|note|fyi|btw|by the way|actually|just so you know|just fyi|for the record|oh|well|ok(?:ay)?|so|also|anyway|heads up)\b[:,!.—-]?\s*)+|^(?:(?:更新一下|更新|其实|对了|顺便说一下|顺便说|另外|说一下|补充一下|纠正一下)[：:，,]?\s*)+|^现在[，,]?\s*(?=我)/i;
+const LEAD_IN = /^(?:(?:update|correction|edit|note|fyi|btw|by the way|actually|just so you know|just fyi|for the record|oh|well|ok(?:ay)?|so|also|anyway|heads up|(?:some |quick |a bit of |for )?(?:context|background)|about me)\b[:,!.—-]?\s*)+|^(?:(?:更新一下|更新|其实|对了|顺便说一下|顺便说|另外|说一下|先说一下|补充一下|纠正一下|背景|关于我|先介绍一下|简单介绍一下)[：:，,]?\s*)+|^现在[，,]?\s*(?=我)/i;
 export function stripLeadIn(s) {
   return String(s).trim().replace(LEAD_IN, '').replace(/^[a-z]/, (c) => (c === 'i' ? 'I' : c));
 }
@@ -79,17 +79,25 @@ export function slotOf(sentence) {
 }
 
 // Passing states and chat filler ("I'm tired", "I'm sorry", "I'm pretty sure it's…") are not facts.
-const TRANSIENT = /^(?:i(?:'m| am) (?:so |really |very |just |a bit |kind of |pretty )?(?:tired|sleepy|exhausted|sorry|confused|back|here|done|ready|bored|hungry|busy today|going to (?:bed|sleep)|off to|about to|heading|sure|not sure|pretty sure|fine|ok(?:ay)?|good now|glad|excited|curious|wondering|stuck|lost)\b|i (?:meant|mean|guess|forgot|just realized|think|thought|was wondering)\b|我(?:好|很|有点|太)?(?:累|困|饿|无聊|烦)了?[。.!！]?$|我(?:去|要去)睡(?:觉)?了|我(?:刚才|刚刚)(?:说错|打错|搞错)|我(?:觉得|猜|想问))/i;
+const TRANSIENT = /^(?:i(?:'m| am) (?:so |really |very |just |a bit |kind of |pretty )?(?:tired|sleepy|exhausted|sorry|confused|back|here|done|ready|bored|hungry|busy today|going to (?:bed|sleep)|off to|about to|heading|sure|not sure|pretty sure|fine|ok(?:ay)?|good now|glad|excited|curious|wondering|stuck|lost)\b|i (?:meant|mean|guess|forgot|just realized|think|thought|was wondering)\b|我(?:好|很|有点|太)?(?:累|困|饿|无聊|烦)了?[。.!！]?$|我(?:去|要去)睡(?:觉)?了|我(?:刚才|刚刚)(?:说错|打错|搞错)|我(?:觉得|认为)(?!我)|我猜|我想问)/i;
 
 // Pleasantries, where-am-I-right-now and troubleshooting reports are not lasting facts.
 const SMALL_TALK = /^i(?:'m| am) (?:doing )?(?:good|fine|ok(?:ay)?|great|well|alright|all right|not bad)(?:\s*[,.!-]*\s*(?:thanks|thank you|thx|ty)\b.*)?[.!]*$/i;
 const RIGHT_NOW = /^i(?:'m| am) (?:currently |just |now )?(?:at|in) (?:the|a|my|work|home)\b.*\b(?:right now|at the moment|today|tonight)\b|^i(?:'m| am) (?:currently |just )?at (?:the|work|home)\b|^我(?:现在|正在)?在(?:机场|车站|路上|地铁上|公司|外面)(?:呢|了)?[。.!！]?$/i;
 const TROUBLESHOOT = /\b(?:getting|got|seeing|having|hitting|hit|receiving) (?:an?|this|the|some|that|weird|strange) (?:\w+ ){0,3}(?:error|exception|warning|crash|bug|issue|problem)s?\b|\bthis error\b|\berror when\b|\b(?:keeps?|kept) (?:crashing|failing|freezing)\b|我(?:这边|这里)?(?:遇到|碰到|出现)了?(?:一个)?(?:报错|错误|问题)|报错了/i;
 
+// Tasks ("I'm looking for a gift") and reactions to other people ("I hate when people say…").
+const TASK = /^i(?:'m| am) (?:currently |just )?(?:looking|searching|shopping|hunting) for (?!(?:a |an )?(?:new )?(?:job|work|role|position|apartment|flat|house|place to live|co-?founder)\b)|\btrying to (?:find|pick|choose|buy|decide)\b|^i (?:need|want) to (?:buy|find|order|book|pick)\b|^我(?:想|要|打算)?(?:买|挑|找|订)(?:个|一个|一份|件)?[一-鿿]{0,6}(?:送|给)|^我(?:在|正在)(?:找|挑)(?:个|一个|一份)?(?:礼物|餐厅|饭店|酒店)/i;
+const REACTION = /^i (?:hate|love|like|can't stand|cannot stand) (?:it )?when\b/i;
+// More Chinese self-disclosure shapes: hometown, "not X", weekly routines, birth year, studies, reply style.
+const SELF_ZH2 = /^我(?:的)?老家|^我(?:觉得|认为|感觉)(?:我|自己)|^我是[一-鿿]{1,4}人[。.!！]?$|^我(?:现在|已经|目前|其实)?不(?:是|在|再)|^我(?:每(?:周|星期|个?月)[一二三四五六日天末]?(?:[和、跟到至][一二三四五六日天末])?|每天|每晚|周末|平时)[^，,。？?]{0,10}?(?:去|打|练|跑|游|上|学|做|看|玩|起床|健身|骑|写|带|陪)|^我(?:是)?(?:19|20)?\d{2}年(?:的|生的|出生)|^我(?:刚|已经|去年|今年)?(?:大学|本科|硕士|博士|研究生)?毕业|^我(?:大学|本科|研究生|硕士|博士)(?:学的|读的|专业|是)|^(?:以后|今后|之后)?(?:请)?(?:回答|回复)(?:我)?.{0,6}(?:用|别|不要|简|详)|^(?:以后|今后|之后)(?:都|请)?(?:用|别|不要|少).{0,8}(?:中文|英文|英语|回复|回答|表格|表情|术语|列表|markdown)|^(?:请)?(?:别|不要|少)用.{0,6}(?:表格|表情|emoji|术语|列表|markdown|英文|代码块)/i;
+// Laughing and chat noise.
+const NOISE = /\b(?:lol|lmao|rofl)\b|\bi'm dying\b|\bkilling me\b|笑死|哈哈哈/i;
+
 export function isSelfStatement(s) {
   const t = stripLeadIn(s);
-  if (QUESTION.test(s) || NOT_FACT.test(s) || TRANSIENT.test(t) || SMALL_TALK.test(t) || RIGHT_NOW.test(t) || TROUBLESHOOT.test(t)) return false;
-  return SELF_ZH.test(t) || SELF_EN.test(t);
+  if (QUESTION.test(s) || NOT_FACT.test(s) || NOISE.test(s) || TRANSIENT.test(t) || SMALL_TALK.test(t) || RIGHT_NOW.test(t) || TROUBLESHOOT.test(t) || TASK.test(t) || REACTION.test(t)) return false;
+  return SELF_ZH.test(t) || SELF_ZH2.test(t) || SELF_EN.test(t);
 }
 
 /**
@@ -100,7 +108,7 @@ export function isSelfStatement(s) {
 const REQUEST = /[\s,]please[.!]*$|^(?:别|不要|帮我|帮忙|请帮|推荐|给我|写|能不能|可以|你能|告诉我|看看|顺便|另外|谢谢|please|can you|could you|help|write|recommend|suggest|give me|show me|any\b|find|explain|make|tell me|thanks)/i;
 
 // A Chinese clause with the subject left out ("住在成都", "在上海工作", "退休前是老师").
-const IMPLICIT_ZH = /^(?:现在|目前|平时|也|还|已经|退休前|以前)?(?:住在|定居|生活在|搬到|在[一-鿿]{1,8}(?:工作|上班|上学|读书)|是|喜欢|擅长|每天|每周|周末)/;
+const IMPLICIT_ZH = /^(?:现在|目前|平时|也|还|已经|退休前|以前)?(?:住在|定居|生活在|搬到|在[一-鿿]{1,8}(?:工作|上班|上学|读书|做|当)|做|当|是|喜欢|擅长|每天|每周|周末)/;
 
 /** Split a sentence into fact-sized pieces: each self-statement clause plus its descriptive follow-ups. */
 function clauses(sentence) {
@@ -112,6 +120,9 @@ function clauses(sentence) {
     if (isSelfStatement(p.replace(/[，,；;]$/, ''))) {
       if (cur) out.push(cur);
       cur = p;
+    } else if (cur && /^我(?:很|也|最|特别|超)?(?:喜欢|爱|热爱)/.test(cur) && /^(?:周末|每天|每周|平时|经常|常常)/.test(p)) {
+      // "我喜欢徒步，周末常去爬山": how often is part of the hobby, not a separate fact.
+      cur += p;
     } else if (cur && IMPLICIT_ZH.test(p) && isSelfStatement('我' + p.replace(/[，,；;]$/, ''))) {
       // "我今年六十岁，退休前是老师，住在成都" → each clause is its own fact, subject restored.
       out.push(cur);
@@ -147,7 +158,7 @@ export function extractStatements(text) {
   src = src.replace(QUOTED, (q) => (/\b(?:I|I'm|I've|my|me)\b|我/i.test(q) ? ' ' : q));
   const out = [];
   for (const s of sentences(src)) {
-    if (NOT_FACT.test(s) || (QUESTION.test(s) && !/[，,；;]/.test(s))) continue;
+    if (NOT_FACT.test(s) || NOISE.test(s) || (QUESTION.test(s) && !/[，,；;]/.test(s))) continue;
     for (const raw of clauses(s)) {
       for (const c of splitCompound(stripLeadIn(raw.replace(/^and\s+/i, '')))) {
         if (!isSelfStatement(c)) continue;

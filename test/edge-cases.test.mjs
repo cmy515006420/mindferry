@@ -167,3 +167,18 @@ test('delete for good also covers AI replies, later imports of the same words, a
   assert.doesNotMatch(readFileSync(join(dir, 'archive.jsonl'), 'utf8'), /I drink too much/i);
   assert.ok(!hub.read().items.some((i) => /drink/.test(i.text)));
 });
+
+test('words deleted for good stay gone after Delete everything and with lead-ins or line breaks', async () => {
+  const dir = tmpDir();
+  const hub = new Hub(dir);
+  const chat = { messages: [{ role: 'user', text: 'I take Prozac every morning. I like tea.', at: '2026-01-01T10:00:00Z', conv: 'a' }] };
+  await hub.ingest('chatgpt', chat); await hub.sync();
+  await hub.forgetForGood(hub.read().items.find((i) => /Prozac/.test(i.text)).id);
+  await hub.wipe();
+  await hub.ingest('chatgpt', chat);
+  await hub.ingest('chatgpt', { messages: [{ role: 'user', text: 'Ugh, I take Prozac\nevery morning.', at: '2026-01-02T10:00:00Z', conv: 'b' }] });
+  await hub.sync();
+  assert.doesNotMatch(readFileSync(join(dir, 'archive.jsonl'), 'utf8'), /Prozac/);
+  assert.ok(!hub.read().items.some((i) => /Prozac/.test(i.text)));
+  assert.ok(hub.read().items.some((i) => /tea/.test(i.text)));
+});
