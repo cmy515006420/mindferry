@@ -410,13 +410,19 @@ export class Hub {
       const u = state.undo;
       if (!u) throw new FriendlyError('NOTHING_TO_UNDO', {}, 409);
       const before = state.items.filter((i) => i.status === 'active').length;
+      // Facts this undo takes away go to "Recently deleted", so undoing can itself be undone.
+      const kept = new Set(u.items.map((i) => i.id));
+      const gone = state.items.filter((i) => !kept.has(i.id) && i.status === 'active');
+      state.trash ||= [];
+      for (const i of gone) state.trash.unshift({ deletedAt: new Date().toISOString(), item: i, by: 'undo' });
+      state.trash.length = Math.min(state.trash.length, MAX_TRASH);
       state.items = u.items;
       for (const e of u.entries) delete state.seen[hash(e.client + '|' + normalize(e.text))];
       delete state.undo;
       const after = state.items.filter((i) => i.status === 'active').length;
       if (state.syncLog[0]?.at === u.at) state.syncLog[0].undone = true;
       for (const cs of Object.values(state.clients)) if (cs.enabled) cs.pendingOut = outbox(state, cs.id).length;
-      return { removed: Math.max(0, before - after), at: u.at };
+      return { removed: Math.max(0, before - after), at: u.at, facts: gone.map((i) => i.text) };
     });
   }
 
@@ -456,7 +462,7 @@ export class Hub {
   profile(clientId = null, opts = {}) {
     const s = this.read();
     if (clientId && !clientInfo(clientId)) throw new FriendlyError('UNKNOWN_CLIENT', { id: clientId });
-    return buildProfile(s, { clientId, ...opts });
+    return buildProfile(s, { clientId, ...(SUGGESTED_CHARS[clientId] ? { maxChars: SUGGESTED_CHARS[clientId] } : {}), ...opts });
   }
 
   /** Hide / show one fact in the "About me" profile (it stays in memory). */

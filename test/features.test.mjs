@@ -103,7 +103,7 @@ test('views: how each AI sees you', async () => {
   await hub.sync();
   const v = hub.views();
   assert.ok(v.chatgpt.some((i) => /林小雨/.test(i.text)));
-  assert.ok(v['grok-web'].some((i) => /vegetarian/.test(i.text)));
+  assert.ok(v['grok-web'].some((i) => /吃素/.test(i.text)));
 });
 
 test('store: a damaged data file is backed up, not fatal', async () => {

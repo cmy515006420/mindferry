@@ -31,7 +31,7 @@ const KEYWORDS = [
   ['projects', /项目|在做|正在开发|正在写|在搭|副业|开源|side project|working on|\bbuilding\b|my project|open[- ]source/i],
   ['skills', /擅长|熟悉|精通|会用|学过|在学|开始学|掌握|雅思|托福|考研|考试|备考|证书|IELTS|TOEFL|exam|certificat|python|javascript|typescript|rust|golang|\bjava\b|swift|kotlin|sql|react|\bskilled\b|proficient|fluent|experience (with|in)|learning|good at/i],
   ['communication', /回答|回复|简洁|详细|啰嗦|语气|用中文|用英文|直接说|别客套|\breply\b|\brespond\b|answers?\b|\btone\b|concise|verbose|bullet points|be direct|in english|in chinese/i],
-  ['preferences', /喜欢|不喜欢|讨厌|偏好|习惯|爱好|最爱|口味|\bprefer|\blike\b|\blove\b|\bhate\b|favou?rite|hobby|hobbies|enjoy|usually|vegetarian|素食|周末|每周|每天|平时|练习|健身|跑步|游泳|徒步|爬山|骑行|吉他|钢琴|画画|摄影|看书|阅读|on weekends|every (day|week|morning)|\bpractice\b|times a (day|week|month)|\bplay(s|ing)? (the )?(guitar|piano|violin|tennis|football|soccer|basketball|chess|games)|\b(running|cycling|hiking|swimming|reading|photography)\b|\bblog/i],
+  ['preferences', /喜欢|不喜欢|讨厌|偏好|习惯|爱好|最爱|口味|\bprefer|\blike\b|\blove\b|\bhate\b|favou?rite|hobby|hobbies|enjoy|usually|vegetarian|vegan|素食|吃素|不吃肉|周末|每周|每天|平时|练习|健身|跑步|游泳|徒步|爬山|骑行|吉他|钢琴|画画|摄影|看书|阅读|on weekends|every (day|week|morning)|\bpractice\b|times a (day|week|month)|\bplay(s|ing)? (the )?(guitar|piano|violin|tennis|football|soccer|basketball|chess|games)|\b(running|cycling|hiking|swimming|reading|photography)\b|\bblog/i],
 ];
 
 /**

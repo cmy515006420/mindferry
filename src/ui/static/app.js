@@ -30,7 +30,7 @@ const I18N = {
     memFacts: '整理出的信息', memChats: '原始对话', search: '搜索…', stActive: '当前有效', stSuperseded: '已被新说法替代', stAll: '全部',
     colText: '内容', colCategory: '类别', colSens: '敏感度', colFrom: '来源', noItems: '还没有信息。先回首页拖入聊天记录，或点「先用示例数据看看」。',
     chatsHint: '搜索你导入过的全部对话（包括 AI 的回复）。只有你设为「全部」的 AI 才能搜到这里。', open: '打开', noChats: '没有找到。',
-    counts: (n) => `${n} 条`, lock: '永不分享', unlock: '取消锁定', del: '删除', confirmDel: '删除这条信息？',
+    counts: (n) => `${n} 条`, lock: '永不分享', unlock: '恢复分享', del: '删除', confirmDel: '删除这条信息？',
     replaced: (t) => `替代了：${t}`,
     rulesIntro: '每个 AI 选一次就好，之后全自动。不确定就用「只给摘要」。',
     pSummary: '只给摘要（推荐）', pSummaryD: '只分享安全的信息：职业、偏好、项目、城市等。',
@@ -40,7 +40,7 @@ const I18N = {
     ruleCats: '允许分享的类别', ruleMax: '最高敏感度', ruleUncertain: '也分享「拿不准」的', ruleOthers: '接收来自其他 AI 的信息', ruleArchive: '允许搜索原始对话',
     ruleChars: '卡片字数上限', ruleLang: '卡片语言', langAuto: '自动', save: '保存', saved: '已保存', preview: '预览它会看到什么',
     localTitle: '装在电脑上的 AI', connectIntro: '点「一键接入」，MindFerry 会把自己登记到这个应用里（会先备份原设置，随时可以断开）。接好后重启那个应用，它就能自动读取和保存你的信息。',
-    disconnect: '断开', reconnect: '重新接入', demoNoConnect: '现在是演示模式，不能接入（演示数据关掉就没了）。关掉演示后，直接运行 mindferry 再来接入。', manual: '手动配置（给懂技术的人）', syncHint: '导入时已经自动同步过了。以后导入新的聊天记录、或者电脑上的 AI 保存了新信息时，会自动再同步；想立刻同步就点这个按钮。', bigText: '大字', normalText: '标准字号', closeMsg: '关闭',
+    disconnect: '断开', reconnect: '重新接入', demoNoConnect: '现在是演示模式，不能接入（演示数据关掉就没了）。关掉演示后，直接运行 mindferry 再来接入。', manual: '手动配置（给懂技术的人）', syncHint: '同步只在你这台电脑里整理，不会发给任何人。导入新聊天记录时会顺手整理一次；想现在整理就点这个按钮。', bigText: '大字', normalText: '标准字号', closeMsg: '关闭',
     restartHow: { 'claude-code': '重启方法：在 Claude Code 的窗口里输入 /exit 按回车退出，再输入 claude 按回车，开一个新对话。', codex: '重启方法：如果是 Codex 命令行窗口，在窗口里同时按 control 和 C（按两次）退出，再输入 codex 按回车；如果是 Codex 桌面应用，完全退出（Mac 按 command+Q）再重新打开。', 'gemini-cli': '重启方法：在 Gemini CLI 的窗口里输入 /quit 按回车退出，再输入 gemini 按回车。', 'claude-desktop': '重启方法：完全退出 Claude 桌面版（Mac 按 command+Q），再重新打开。', cursor: '重启方法：完全退出 Cursor（Mac 按 command+Q），再重新打开。', default: '重启方法：完全退出这个应用再重新打开。' }, connectedOk: (n) => `已登记到 ${n}。`, disconnectedOk: (n) => `已断开 ${n}。`,
     lastSeen: (t) => `上次来取：${t}`,
     webTitle: '网页 AI：怎么拿到聊天记录',
@@ -100,7 +100,7 @@ const I18N = {
     memFacts: 'Facts', memChats: 'Conversations', search: 'Search…', stActive: 'Current', stSuperseded: 'Replaced by newer', stAll: 'All',
     colText: 'Fact', colCategory: 'Category', colSens: 'Sensitivity', colFrom: 'From', noItems: 'Nothing yet. Drop in a chat export on Home, or try the sample data.',
     chatsHint: 'Search everything you imported (AI replies included). Only AIs you set to "Everything" can search this.', open: 'Open', noChats: 'No results.',
-    counts: (n) => `${n} items`, lock: 'Never share', unlock: 'Unlock', del: 'Delete', confirmDel: 'Delete this fact?',
+    counts: (n) => `${n} items`, lock: 'Never share', unlock: 'Share again', del: 'Delete', confirmDel: 'Delete this fact?',
     replaced: (t) => `replaces: ${t}`,
     rulesIntro: 'Choose once per AI; everything else is automatic. If unsure, keep "Summary".',
     pSummary: 'Summary (recommended)', pSummaryD: 'Safe facts only: work, preferences, projects, city…',
@@ -110,7 +110,7 @@ const I18N = {
     ruleCats: 'Categories to share', ruleMax: 'Max sensitivity', ruleUncertain: 'Also share "uncertain" facts', ruleOthers: 'Accept facts from other AIs', ruleArchive: 'May search past conversations',
     ruleChars: 'Card length limit', ruleLang: 'Card language', langAuto: 'Auto', save: 'Save', saved: 'Saved', preview: 'Preview what it sees',
     localTitle: 'AI apps on your computer', connectIntro: 'Click "Connect" and MindFerry registers itself in that app (your previous settings are backed up; disconnect any time). Restart the app afterwards and it will read and save your facts automatically.',
-    disconnect: 'Disconnect', reconnect: 'Reconnect', demoNoConnect: 'This is demo mode, so connecting is off (the demo data disappears when it closes). Close the demo, run mindferry normally, then connect.', manual: 'Manual setup (for technical users)', syncHint: 'Importing already synced everything. MindFerry syncs again by itself when you import more or an AI app saves something new; click to sync right now.', bigText: 'Larger text', normalText: 'Normal text', closeMsg: 'Close',
+    disconnect: 'Disconnect', reconnect: 'Reconnect', demoNoConnect: 'This is demo mode, so connecting is off (the demo data disappears when it closes). Close the demo, run mindferry normally, then connect.', manual: 'Manual setup (for technical users)', syncHint: 'Syncing only tidies things up on this computer; nothing is sent anywhere. Importing new chats syncs by itself; click to sync right now.', bigText: 'Larger text', normalText: 'Normal text', closeMsg: 'Close',
     restartHow: { 'claude-code': 'To restart: in the terminal running Claude Code type /exit, then run claude again for a new session.', codex: 'To restart: in the Codex terminal window press Ctrl+C twice, then type codex and press Enter. If you use the Codex desktop app, quit it completely (⌘Q on a Mac) and open it again.', 'gemini-cli': 'To restart: type /quit in Gemini CLI, then run gemini again.', 'claude-desktop': 'To restart: quit Claude Desktop completely (⌘Q on a Mac) and open it again.', cursor: 'To restart: quit Cursor completely (⌘Q on a Mac) and open it again.', default: 'To restart: quit the app completely and open it again.' }, connectedOk: (n) => `Registered in ${n}.`, disconnectedOk: (n) => `${n} disconnected.`,
     lastSeen: (t) => `Last visit: ${t}`,
     webTitle: 'Web AIs: how to get your chats',
@@ -149,12 +149,12 @@ Object.assign(I18N.zh, {
   tabProfile: '关于我',
   profTitle: '关于我', profSub: '任何 AI（哪怕是全新的）读了这一页，就知道你是什么样的人。只用你自己说过的话；健康、财务、证件、联系方式、他人信息不会进来。',
   profEmpty: '还没有内容。先回首页拖入聊天记录。', profHide: '不放进档案', profHidden: (n) => `已从档案里拿掉 ${n} 条`, profShow: '放回档案',
-  profGive: '生成一份发给新的 AI', profCopyAll: '复制整页', profCopied: '已复制。粘贴到任何 AI 的第一句话里就行。',
-  genTitle: (n) => `发给 ${n} 的档案`, genNewAi: '新的 AI', genFor: '发给', genPurpose: '用途',
+  profGive: '生成一份发给某个 AI', profCopyAll: '复制整页', profCopied: '已复制。粘贴到任何 AI 的第一句话里就行。',
+  genTitle: (n) => `发给 ${n} 的档案`, genNewAi: '其他 / 新的 AI', genFor: '发给', genPurpose: '用途',
   purpose: { all: '全部', work: '工作', coding: '编程', study: '学习', life: '生活' },
   genHint: '已经按用途帮你勾好了。想多给一点或少给一点，直接点勾选框。', genCount: (n, c, m) => `已选 ${n} 条 · ${c} 字${c > m ? '' : ''}`,
   genCondensed: (m) => `内容较多，已自动精简到 ${m} 字以内（这个 AI 的建议长度）。`,
-  genCopy: '复制', genDownload: '下载 .md', genNew: '新', genSelectAll: '全选', genSelectNone: '全不选',
+  genCopy: '复制', genDownload: '存成文件', genNew: '新', genSelectAll: '全选', genSelectNone: '全不选',
   reason: { health: '健康信息', finance: '财务信息', others: '涉及他人', contact: '联系方式', sensitive: '比较私密', uncertain: '拿不准', locked: '你锁定了', secret: '号码/密钥，永不分享' },
   holdNote: '默认没勾，因为：',
   doneTitle: '同步好啦', doneLine: (r) => `新增 ${r.added} 条${r.updated ? `，更新 ${r.updated} 条` : ''} · ${r.ais} 个 AI 会收到 · ${r.kept} 条私密信息留在本机`,
@@ -169,12 +169,12 @@ Object.assign(I18N.en, {
   tabProfile: 'About me',
   profTitle: 'About me', profSub: "Any AI, even a brand-new one, can read this page and know what kind of person you are. Built only from things you said. Health, money, ID numbers, contact details and other people never go in.",
   profEmpty: 'Nothing yet. Go to Home and drop in some chats first.', profHide: 'Leave out', profHidden: (n) => `${n} left out of the profile`, profShow: 'Put back',
-  profGive: 'Make one for a new AI', profCopyAll: 'Copy the page', profCopied: 'Copied. Paste it as the first message in any AI.',
-  genTitle: (n) => `Profile for ${n}`, genNewAi: 'A new AI', genFor: 'For', genPurpose: 'Use it for',
+  profGive: 'Make one for an AI', profCopyAll: 'Copy the page', profCopied: 'Copied. Paste it as the first message in any AI.',
+  genTitle: (n) => `Profile for ${n}`, genNewAi: 'Another / a new AI', genFor: 'For', genPurpose: 'Use it for',
   purpose: { all: 'Everything', work: 'Work', coding: 'Coding', study: 'Study', life: 'Life' },
   genHint: "Already ticked for this use. Tick or untick anything you like.", genCount: (n, c) => `${n} selected · ${c} characters`,
   genCondensed: (m) => `Shortened to fit ${m} characters (the suggested length for this AI).`,
-  genCopy: 'Copy', genDownload: 'Download .md', genNew: 'new', genSelectAll: 'All', genSelectNone: 'None',
+  genCopy: 'Copy', genDownload: 'Save as a file', genNew: 'new', genSelectAll: 'All', genSelectNone: 'None',
   reason: { health: 'health', finance: 'money', others: 'about someone else', contact: 'contact details', sensitive: 'private', uncertain: 'not sure', locked: 'you locked it', secret: 'a number or key: never shared' },
   holdNote: 'Not ticked: ',
   doneTitle: 'All synced', doneLine: (r) => `${r.added} new${r.updated ? `, ${r.updated} updated` : ''} · ${r.ais} AI${r.ais === 1 ? '' : 's'} will get them · ${r.kept} private fact${r.kept === 1 ? '' : 's'} kept on this computer`,
@@ -189,6 +189,12 @@ Object.assign(I18N.en, {
 let lang = localStorage.getItem('mindferry-lang') || (navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en');
 // v0.2 extras: web connection, smarter tidy-up, Downloads watcher, advanced, next step.
 Object.assign(I18N.zh, {
+  viewGive: (n) => `生成给 ${n} 的「关于我」`, viewSee: '看看它会读到什么',
+  deletedWhere: '已删除。想找回的话：设置 → 最近删除。',
+  sampleNoConnect: '现在是示例数据：先在页面顶上点「清除示例，开始用我自己的」，再来接入。',
+  sampleRow: '示例中，暂不能接入',
+  changedWhere: (f, b) => `改动的位置：${f}${b ? `；原来的设置备份在：${b}` : ''}。点「断开」就能完全撤回。`,
+  genericErr: '出了点小问题，请再试一次；一直不行就刷新页面。', copyManual: '浏览器没让自动复制。文字已经帮你选好了，按 Ctrl+C（Mac 上是 ⌘+C）就复制好了。',
   purgeOne: '彻底删除', purgeOneConfirm: '彻底删除这条？连聊天记录里的原话也会一起抹掉，找不回来。', purgedOne: '已彻底删除，聊天记录里的原话也抹掉了。',
   webConnTitle: '网页 AI 自己来取（可选）',
   webConnIntro: '支持「自定义连接器」的网页 AI（ChatGPT、Claude.ai、Grok 等）可以直接来 MindFerry 读你的档案，不用每次复制粘贴。默认关闭；打开后每个 AI 有自己的专属地址，默认只能读。',
@@ -209,7 +215,7 @@ Object.assign(I18N.zh, {
   smartSub: '默认只用内置规则，所有东西都不离开这台电脑。下面两种更聪明的方式都要你自己打开。',
   smartLocal: (k, m) => `找到了这台电脑上的 ${k} 模型「${m}」。`, smartTidy: '用我电脑上的模型整理一遍', smartTidying: '正在整理，可能要几分钟……',
   smartTidied: (r) => `整理完了：看了 ${r.messages} 条消息，找到 ${r.facts} 条新事实。`,
-  smartEmbedOnly: '找到了本地模型程序，但里面只有「向量模型」，不能用来整理。装一个聊天模型后再来。',
+  smartEmbedOnly: '找到了本地模型程序，但里面的模型只能做搜索、不能聊天，所以没法整理。装一个能聊天的模型后再来。',
   smartNone: '如果你装了 Ollama 或 LM Studio，MindFerry 可以用它更好地读懂聊天记录，内容同样不离开这台电脑。',
   smartOrg: '让一个已连接的 AI 帮忙整理', smartOrgOff: '不用（推荐）',
   smartOrgWarn: '注意：被选中的 AI 会读到你的原始聊天记录（不只是档案），每次读取都会记在「谁拿了什么」里。',
@@ -222,6 +228,12 @@ Object.assign(I18N.zh, {
   nsDone: '都好了。换到新的 AI 时，把「关于我」给它就行。',
 });
 Object.assign(I18N.en, {
+  viewGive: (n) => `Make an "About me" for ${n}`, viewSee: 'See what it will read',
+  deletedWhere: 'Deleted. To bring it back: Settings → Recently deleted.',
+  sampleNoConnect: 'You are looking at sample data: first click "Clear samples and start" at the top of the page, then connect.',
+  sampleRow: 'Not while showing samples',
+  changedWhere: (f, b) => `Changed: ${f}${b ? `; your previous settings were backed up to ${b}` : ''}. Click Disconnect to undo it completely.`,
+  genericErr: 'Something didn\u2019t work. Please try again; if it keeps happening, reload the page.', copyManual: 'Your browser blocked automatic copying. The text is selected for you: press Ctrl+C (⌘+C on a Mac).',
   purgeOne: 'Delete for good', purgeOneConfirm: 'Delete this for good? Its words are also removed from your saved chats. This cannot be undone.', purgedOne: 'Deleted for good, including its words in your saved chats.',
   webConnTitle: 'Let web AIs fetch it themselves (optional)',
   webConnIntro: 'Web AIs that support custom connectors (ChatGPT, Claude.ai, Grok and others) can read your profile straight from MindFerry, with no copy-paste each time. Off by default. When on, each AI gets its own address and can only read.',
@@ -300,6 +312,9 @@ async function api(path, opts = {}) {
 let toastTimer;
 function toast(text, error = false) {
   const n = $('#toast');
+  // A modal dialog sits on top of everything else, so show the message inside it.
+  const open = document.querySelector('dialog[open]');
+  if (n.parentElement !== (open || document.body)) (open || document.body).append(n);
   const stack = error && !n.classList.contains('hidden') && n.classList.contains('error');
   if (stack) { n.querySelector('.toast-close')?.remove(); n.append(h('br'), text); } else n.textContent = text;
   n.classList.toggle('error', error);
@@ -308,7 +323,36 @@ function toast(text, error = false) {
   clearTimeout(toastTimer);
   if (!error) toastTimer = setTimeout(() => n.classList.add('hidden'), 9000); // errors stay until closed
 }
-const guard = (fn) => async (...a) => { try { await fn(...a); } catch (e) { toast('⚠ ' + e.message, true); } };
+// Plain words for anything that isn't one of MindFerry's own messages (no raw browser errors).
+const guard = (fn) => async (...a) => { try { await fn(...a); } catch (e) { toast('⚠ ' + (e instanceof ApiError ? e.message : t('genericErr')), true); } };
+
+/**
+ * Copy text with feedback next to the button. Tries the clipboard, then the selected-text
+ * fallback; if the browser blocks both, the text is left selected with a plain-language note.
+ */
+async function copyText(text, area, btn, doneLabel = t('copied')) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch {}
+  if (!ok && area) { try { area.focus(); area.select(); ok = document.execCommand('copy'); } catch {} }
+  let note = btn.parentElement.querySelector('.copy-note');
+  if (!note) { note = h('p', { class: 'copy-note small', role: 'status' }); btn.parentElement.append(note); }
+  if (ok) {
+    const was = btn.dataset.label || btn.textContent;
+    btn.dataset.label = was;
+    btn.textContent = '✓ ' + doneLabel;
+    note.textContent = '';
+    setTimeout(() => { btn.textContent = was; }, 2500);
+  } else {
+    if (!area) { // nothing on screen to select: show the text in a box, selected
+      area = btn.parentElement.querySelector('textarea.copy-fallback') || h('textarea', { class: 'copy-fallback', readonly: 'readonly', rows: '8' });
+      area.value = text;
+      btn.parentElement.append(area);
+    }
+    area.focus(); area.select();
+    note.textContent = t('copyManual');
+  }
+  return ok;
+}
 
 function applyI18n() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
@@ -327,7 +371,7 @@ async function refresh() {
   $('#demoBtn').classList.toggle('hidden', !empty);
   const banner = $('#demoBanner');
   banner.classList.toggle('hidden', !STATUS.demo && !STATUS.sample);
-  if (STATUS.sample) banner.replaceChildren(t('sampleBanner'), ' ', h('button', { class: 'small-btn', onclick: guard(async () => { await api('/api/sample/clear', { method: 'POST' }); await refresh(); }) }, t('clearSamples')));
+  if (STATUS.sample) banner.replaceChildren(t('sampleBanner'), ' ', h('button', { class: 'small-btn', onclick: guard(async () => { await api('/api/sample/clear', { method: 'POST' }); await refresh(); switchTab(document.querySelector('nav button.active')?.dataset.tab || 'home'); }) }, t('clearSamples')));
   else banner.textContent = t('demoBanner');
   $('#lastSync').textContent = STATUS.lastSyncAt ? t('lastSync', fmtTime(STATUS.lastSyncAt)) : t('neverSynced');
   $('#autoSync').value = String(STATUS.settings.autoSyncMinutes || 0);
@@ -353,7 +397,11 @@ async function renderViews() {
       h('ul', {},
         shown.map((i) => h('li', {}, i.text)),
         open.length > shown.length ? h('li', { class: 'private' }, t('viewsMore', open.length - shown.length)) : null,
-        hidden ? h('li', { class: 'private' }, t('viewsPrivate', hidden)) : null));
+        hidden ? h('li', { class: 'private' }, t('viewsPrivate', hidden)) : null),
+      // One obvious next step per AI: web AIs get a profile to paste, apps show what they'll read.
+      META.clients.find((c) => c.id === src)?.kind === 'web'
+        ? h('button', { class: 'ghost small-btn', onclick: guard(() => openGenerator(src)) }, t('viewGive', clientName(src)))
+        : h('button', { class: 'ghost small-btn', onclick: guard(() => openCard(src, true)) }, t('viewSee')));
   }));
 }
 
@@ -477,9 +525,8 @@ async function openCard(id, viewOnly = false) {
   copy.textContent = t('copy');
   copy.onclick = guard(async (e) => {
     e.preventDefault();
-    try { await navigator.clipboard.writeText(card.text); } catch { $('#cardText').select(); document.execCommand('copy'); }
+    await copyText(card.text, $('#cardText'), copy);
     await api(`/api/card/${id}/delivered`, { method: 'POST' });
-    copy.textContent = t('copied');
     refresh();
   });
   $('#cardDialog').showModal();
@@ -498,7 +545,7 @@ const logLi = (e) => h('li', {}, h('span', { class: 'muted' }, fmtTime(e.at) + '
 
 async function doConnect(id) {
   const r = await api('/api/connect/' + id, { method: 'POST' });
-  toast(t('connectedOk', clientName(id)) + (r.backup ? (lang === 'zh' ? '（原设置已备份）' : ' (backup saved) ') : ' ') + (t('restartHow')[id] || t('restartHow').default) + ' ' + t('waitingHint', clientName(id)));
+  toast(t('connectedOk', clientName(id)) + ' ' + t('changedWhere', r.how, r.backup) + ' ' + (t('restartHow')[id] || t('restartHow').default) + ' ' + t('waitingHint', clientName(id)));
   await refresh();
   if (document.querySelector('nav button.active').dataset.tab === 'connect') renderConnect();
 }
@@ -522,13 +569,13 @@ async function renderItems() {
     h('td', {}, i.text, i.conflict ? h('span', { class: 'tag-conflict' }, t('replaced', i.conflict.previousText)) : null),
     h('td', {}, h('select', { 'aria-label': t('colCategory'), onchange: (e) => patch(i.id, { category: e.target.value }) },
       META.categories.map((c) => h('option', { value: c, selected: c === i.category }, t('cat')[c])))),
-    h('td', {}, i.sensitivity === 'secret' ? h('span', { class: 'sens-secret' }, t('sens').secret)
+    h('td', {}, i.locked ? h('span', { class: 'sens-secret' }, '🔒 ' + t('lock')) : i.sensitivity === 'secret' ? h('span', { class: 'sens-secret' }, t('sens').secret)
       : h('select', { class: 'sens-' + i.sensitivity, 'aria-label': t('colSens'), onchange: (e) => patch(i.id, { sensitivity: e.target.value }) },
         META.sensitivities.filter((s) => s !== 'secret').map((s) => h('option', { value: s, selected: s === i.sensitivity }, t('sens')[s])))),
     h('td', { class: 'small muted' }, i.sources.map((s) => clientName(s.client)).join(', ')),
     h('td', { class: 'small' },
       h('button', { class: 'link', onclick: () => patch(i.id, { locked: !i.locked }) }, i.locked ? t('unlock') : t('lock')), ' · ',
-      h('button', { class: 'link', onclick: () => { if (confirm(t('confirmDel'))) patch(i.id, { delete: true }); } }, t('del'))))));
+      h('button', { class: 'link', onclick: async () => { if (confirm(t('confirmDel'))) { await patch(i.id, { delete: true }); toast(t('deletedWhere')); } } }, t('del'))))));
 }
 
 async function renderChats() {
@@ -591,7 +638,7 @@ function renderRules() {
 // ---------------- Connect ----------------
 function renderConnect() {
   const mcp = STATUS.clients.filter((c) => c.kind === 'mcp');
-  $('#connectList').replaceChildren(...(STATUS.demo || STATUS.sample ? [h('p', { class: 'conflicts' }, STATUS.demo ? t('demoNoConnect') : t('sampleBanner'))] : []), ...mcp.map((c) => {
+  $('#connectList').replaceChildren(...(STATUS.demo || STATUS.sample ? [h('p', { class: 'conflicts' }, STATUS.demo ? t('demoNoConnect') : t('sampleNoConnect'))] : []), ...mcp.map((c) => {
     const info = META.clients.find((x) => x.id === c.id);
     const can = META.autoConnect[c.id];
     return h('div', { class: 'connect-item' },
@@ -599,6 +646,7 @@ function renderConnect() {
         h('div', {}, h('h3', {}, h('span', { class: 'ai-name' }, aiChip(c.id), h('span', {}, info.name[lang]))),
           h('div', { class: 'muted small' }, c.lastSeenAt ? `${t('connected')} · ${t('lastSeen', fmtTime(c.lastSeenAt))}` : c.connectedAt ? `${t('waiting')} — ${t('restartHow')[c.id] || t('restartHow').default}` : (info.note?.[lang] || t('notConnected')))),
         h('div', { class: 'row' },
+          can && (STATUS.demo || STATUS.sample) ? h('span', { class: 'muted small' }, t('sampleRow')) : null,
           can && !STATUS.demo && !STATUS.sample ? h('button', { class: c.lastSeenAt || c.connectedAt ? '' : 'primary', onclick: guard(() => doConnect(c.id)) }, c.lastSeenAt || c.connectedAt ? t('reconnect') : t('connectBtn')) : null,
           can && !STATUS.demo && !STATUS.sample && (c.connectedAt || c.lastSeenAt) ? h('button', { class: 'ghost', onclick: guard(async () => { await api('/api/disconnect/' + c.id, { method: 'POST' }); toast(t('disconnectedOk', info.name[lang])); await refresh(); renderConnect(); }) }, t('disconnect')) : null)),
       h('details', {}, h('summary', { class: 'small muted' }, t('manual')), h('pre', { class: 'snip' }, META.snippets[c.id] || '')));
@@ -666,10 +714,10 @@ async function renderProfile() {
       h('ul', {}, sec.items.map((it) => h('li', {},
         h('span', {}, it.text),
         h('button', { class: 'ghost tiny', title: t('profHide'), onclick: guard(async () => { await api(`/api/items/${it.id}`, { method: 'PATCH', json: { profileHidden: true } }); renderProfile(); }) }, '✕ ' + t('profHide'))))))),
-    hidden.length ? h('details', { class: 'more' }, h('summary', {}, t('profHidden', hidden.length)),
+    ...(hidden.length ? [h('details', { class: 'more' }, h('summary', {}, t('profHidden', hidden.length)),
       h('ul', {}, hidden.map((it) => h('li', {}, h('span', { class: 'muted' }, it.text), ' ',
-        h('button', { class: 'ghost tiny', onclick: guard(async () => { await api(`/api/items/${it.id}`, { method: 'PATCH', json: { profileHidden: false } }); renderProfile(); }) }, t('profShow')))))) : null);
-  $('#profCopy').onclick = guard(async () => { await navigator.clipboard.writeText(p.text); toast(t('profCopied')); });
+        h('button', { class: 'ghost tiny', onclick: guard(async () => { await api(`/api/items/${it.id}`, { method: 'PATCH', json: { profileHidden: false } }); renderProfile(); }) }, t('profShow'))))))] : []));
+  $('#profCopy').onclick = guard(async (e) => { if (await copyText(p.text, null, e.currentTarget, t('copied'))) toast(t('profCopied')); });
 }
 
 // ---------------- Profile generator (web AIs, or any new AI) ----------------
@@ -787,7 +835,7 @@ async function renderWebConn() {
         h('div', { class: 'ai-name' }, aiChip(c.id), h('b', {}, clientName(c.id))),
         h('div', { class: 'row' },
           h('input', { class: 'wc-url', readonly: 'readonly', value: c.url, 'aria-label': clientName(c.id), onfocus: (e) => e.target.select() }),
-          h('button', { onclick: guard(async () => { await navigator.clipboard.writeText(c.url); toast(t('wcCopied')); }) }, t('wcCopy'))),
+          h('button', { onclick: guard(async (e) => { await copyText(c.url, e.currentTarget.previousElementSibling, e.currentTarget, t('wcCopied')); }) }, t('wcCopy'))),
         h('div', { class: 'row small' },
           h('label', {}, h('input', { type: 'checkbox', checked: c.write, onchange: guard(async (e) => { await api('/api/remote/write/' + c.id, { method: 'PUT', json: { write: e.target.checked } }); }) }), ' ', t('wcWrite')),
           h('button', { class: 'ghost tiny', onclick: guard(async () => { await api('/api/remote/rotate/' + c.id, { method: 'POST' }); toast(t('wcRotated')); renderWebConn(); }) }, t('wcRotate'))),
@@ -832,6 +880,7 @@ function switchTab(name) {
   if (location.hash.slice(1).split('&')[0] !== name) history.replaceState(null, '', name === 'home' ? location.pathname : '#' + name);
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + name));
+  window.scrollTo(0, 0);
   const run = guard(async () => {
     if (name === 'memory') await renderMemory();
     if (name === 'rules') renderRules();
@@ -898,7 +947,7 @@ setInterval(() => {
 
 try {
   META = await api('/api/meta');
-  if (!localStorage.getItem('mindferry-lang') && META.lang) lang = META.lang === 'zh' || navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  if (!localStorage.getItem('mindferry-lang') && (META.lang === 'zh' || META.lang === 'en')) lang = META.lang; // --lang or the last choice saved in MindFerry wins over the browser's language
   // Deep links: #memory, #rules, #connect, #settings, #home&card=chatgpt, #home&paste, …&lang=en
   const hp = new URLSearchParams(location.hash.slice(1));
   if (hp.get('lang') === 'zh' || hp.get('lang') === 'en') lang = hp.get('lang');
@@ -919,13 +968,11 @@ try {
 }
 
 // v0.2 wiring
-$('#genFor').addEventListener('change', guard((e) => openGenerator(e.target.value)));
+$('#genFor').addEventListener('change', guard((e) => openGenerator(e.target.value, GEN?.purpose)));
 $('#genCopy').addEventListener('click', guard(async (e) => {
   e.preventDefault();
-  await navigator.clipboard.writeText(GEN.text);
+  await copyText(GEN.text, $('#genText'), $('#genCopy'));
   await api(`/api/generate/${GEN.clientId}`, { method: 'POST', json: genBody(true) });
-  $('#genCopy').textContent = t('copied');
-  setTimeout(() => { $('#genCopy').textContent = t('genCopy'); }, 2500);
   refresh();
 }));
 $('#genDownload').addEventListener('click', (e) => {

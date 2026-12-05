@@ -55,7 +55,7 @@ nav button.active { background: var(--accent-soft); color: var(--accent-strong);
 .demo-banner button { margin-left: 6px; }
 
 main { max-width: 1100px; margin: 0 auto; padding: 26px 24px 40px; }
-.tab { display: none; } .tab.active { display: block; animation: tabIn .25s ease-out; }
+.tab { display: none; } .tab.active { display: block; animation: tabIn .16s ease-out; }
 @keyframes tabIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .hidden { display: none !important; }
 .muted { color: var(--muted); } .small { font-size: 13.5px; }
@@ -368,3 +368,6 @@ dialog.wide { width: min(980px, 94vw); }
 .wc-item .ai-name { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .wc-url { flex: 1; min-width: 240px; font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel-2); color: var(--text); }
 #smartCard select, #webConn select { margin-left: 4px; }
+.copy-note { margin: 8px 0 0; color: var(--warn); }
+.copy-fallback { width: 100%; margin-top: 8px; font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; background: var(--panel-2); color: var(--text); }
+#itemRows td.small button.link { white-space: nowrap; }

@@ -113,7 +113,11 @@ export function snippets() {
 }
 
 function run(cli, args) {
-  const r = spawnSync(cli, args, { encoding: 'utf8', timeout: 30000 });
+  // When MindFerry itself was started from inside Claude Code, the `claude` CLI refuses to run
+  // nested unless this marker is removed; it only affects this one child process.
+  const env = { ...process.env };
+  delete env.CLAUDECODE;
+  const r = spawnSync(cli, args, { encoding: 'utf8', timeout: 30000, env });
   if (r.error?.code === 'ENOENT') return { missing: true };
   return { ok: r.status === 0, out: (r.stdout || '') + (r.stderr || '') };
 }
@@ -153,7 +157,7 @@ export function connect(clientId) {
     const r = run(cli, CLI[clientId].add(c));
     if (r.missing) throw new FriendlyError('CONNECT_NO_CLI', { cli, name });
     if (!r.ok) throw new FriendlyError('CONNECT_FAILED', { name, detail: r.out.trim().split('\n').pop()?.slice(0, 160) || 'unknown error' });
-    return { ok: true, how: `${cli} mcp add`, undo: `mindferry disconnect ${clientId}` };
+    return { ok: true, how: `Claude Code's MCP list (${cli} mcp add --scope user)`, undo: `mindferry disconnect ${clientId}` };
   }
   if (clientId === 'codex') {
     const file = codexConfigPath();

@@ -122,6 +122,8 @@ try {
     case 'undo': {
       const r = await hub.undoSync();
       console.log(t(`已撤回 ${fmt(r.at)} 的同步，移除了 ${r.removed} 条。`, `Undid the sync from ${fmt(r.at)}; removed ${r.removed} fact(s).`));
+      for (const f of r.facts || []) console.log('  - ' + f);
+      if (r.facts?.length) console.log(t('  它们在「最近删除」里，还能找回。', '  They are in "Recently deleted" and can be brought back.'));
       break;
     }
     case 'export': {

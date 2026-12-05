@@ -5,7 +5,7 @@
     "chat": {
       "models": ["llama3.1:8b"],
       "messages": [
-        { "role": "user", "content": "I run a homelab with Proxmox and I prefer open-source tools.", "timestamp": 1746000000 },
+        { "role": "user", "content": "我在家里用 Proxmox 搭了个小服务器，我更喜欢开源工具。", "timestamp": 1746000000 },
         { "role": "assistant", "content": "Nice! Here are some ideas…", "timestamp": 1746000010 }
       ]
     }

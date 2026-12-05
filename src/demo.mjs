@@ -17,9 +17,12 @@ export async function loadDemo(hub, { lang = 'zh' } = {}) {
   await importFile(hub, ex(dir + 'claude-conversations.json'));
   await importFile(hub, ex(dir + 'claude-memories.json'));
   await importText(hub, readFileSync(ex(lang === 'en' ? 'demo-en/chatgpt-copied.txt' : 'single-chats/chatgpt-copied.txt'), 'utf8'));
-  await hub.submit('claude-code', [
+  await hub.submit('claude-code', lang === 'en' ? [
     { text: 'I prefer TypeScript and small, well-tested pull requests.', category: 'preferences' },
     { text: 'Working on Pebble, an open-source notes app (React + SQLite).', category: 'projects' },
+  ] : [
+    { text: '我喜欢小而有测试的 PR。', category: 'preferences' },
+    { text: 'Pebble 用 React + SQLite 写。', category: 'projects' },
   ]);
   await hub.setEnabled('codex', true);
   await hub.setEnabled('claude-web', true);

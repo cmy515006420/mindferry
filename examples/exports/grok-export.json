@@ -3,7 +3,7 @@
     {
       "conversation": { "id": "c1", "title": "Trip", "create_time": "2025-04-01T09:00:00Z" },
       "responses": [
-        { "response": { "sender": "human", "message": "I'm vegetarian. I take medication for anxiety, so keep plans calm.", "create_time": "2025-04-01T09:00:00Z" } },
+        { "response": { "sender": "human", "message": "我吃素。我在吃治焦虑的药，所以计划安排得轻松一点。", "create_time": "2025-04-01T09:00:00Z" } },
         { "response": { "sender": "ASSISTANT", "message": "Got it!", "create_time": "2025-04-01T09:00:03Z" } }
       ]
     }

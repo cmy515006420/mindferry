@@ -49,7 +49,7 @@ export function firstPerson(text) {
   t = t.replace(/^(?:the )?user's\b/i, 'My');
   t = t.replace(/^(?:the )?user (is|has|does|was|[a-z]+s)\b/i, (_, v) => 'I' + third(v.toLowerCase()));
   t = t.replace(/^(?:the )?user (?=(?:also |often |usually |really |never |always )?[a-z])/i, 'I ');
-  t = t.replace(/^(?:该)?用户(?=的|是|在|喜欢|偏好|不喜欢|正在|想|会|有|住|用|希望|习惯|讨厌|觉得|通常|经常|目前|最近)/, '我');
+  t = t.replace(/^(?:该)?用户(?!名|协议|数据|界面|体验|量|群)/, '我');
   return t;
 }
 

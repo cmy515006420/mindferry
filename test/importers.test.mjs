@@ -44,7 +44,7 @@ test('import: Claude zip (conversations + memories) — newer city wins over Cha
   assert.match(card, /上海/);
   assert.doesNotMatch(card, /杭州。/);
   assert.match(card, /Pebble/);
-  assert.match(card, /TypeScript over JavaScript/);
+  assert.match(card, /TypeScript 而不是 JavaScript/);
 });
 
 test('import: Gemini Takeout JSON — ID number masked and never shared', async () => {
@@ -65,12 +65,12 @@ test('import: Gemini Takeout HTML', async () => {
   assert.equal(r.imported['gemini-web'].new, 1);
 });
 
-test('import: Grok export — english, health filtered', async () => {
+test('import: Grok export — health filtered', async () => {
   const hub = new Hub(tmpDir());
   await importFile(hub, ex('grok-export.json'), { sync: true });
   const card = hub.card('claude-code').text;
-  assert.match(card, /vegetarian/);
-  assert.doesNotMatch(card, /anxiety/);
+  assert.match(card, /吃素/);
+  assert.doesNotMatch(card, /焦虑/);
 });
 
 test('import: unknown format needs a client; generic walker then works', async () => {
