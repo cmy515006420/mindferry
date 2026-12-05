@@ -1,0 +1,72 @@
+[
+  {
+    "title": "Sorting helper",
+    "create_time": 1735689600,
+    "update_time": 1735689700,
+    "mapping": {
+      "a": {
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Hi, I'm Alex Moreno, a frontend engineer. I live in Austin. Can you write me a quicksort?"
+            ]
+          },
+          "create_time": 1735689600
+        }
+      },
+      "b": {
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Sure! Here's a quicksort in TypeScript…"
+            ]
+          },
+          "create_time": 1735689610
+        }
+      },
+      "c": {
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "I'm allergic to peanuts, suggest some snacks. I love strong coffee."
+            ]
+          },
+          "create_time": 1735689650
+        }
+      }
+    }
+  },
+  {
+    "title": "Budget",
+    "create_time": 1736000000,
+    "update_time": 1736000100,
+    "mapping": {
+      "x": {
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "My salary is $95k and my wife works too. Please keep answers short."
+            ]
+          },
+          "create_time": 1736000000
+        }
+      }
+    }
+  }
+]

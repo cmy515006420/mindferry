@@ -1,0 +1,21 @@
+[
+  {
+    "title": "排序函数",
+    "create_time": 1735689600,
+    "update_time": 1735689700,
+    "mapping": {
+      "a": { "message": { "author": { "role": "system" }, "content": { "content_type": "text", "parts": [""] }, "create_time": null } },
+      "b": { "message": { "author": { "role": "user" }, "content": { "content_type": "text", "parts": ["你好，我叫林小雨，我是一名前端工程师。我住在杭州。帮我写一个快速排序？"] }, "create_time": 1735689600 } },
+      "c": { "message": { "author": { "role": "assistant" }, "content": { "content_type": "text", "parts": ["好的，我住在服务器里。这是代码……"] }, "create_time": 1735689610 } },
+      "d": { "message": { "author": { "role": "user" }, "content": { "content_type": "text", "parts": ["我对花生过敏，推荐点零食。我喜欢喝咖啡。"] }, "create_time": 1735689650 } }
+    }
+  },
+  {
+    "title": "Budget",
+    "create_time": 1736000000,
+    "update_time": 1736000100,
+    "mapping": {
+      "x": { "message": { "author": { "role": "user" }, "content": { "content_type": "text", "parts": ["我的月薪是两万，我老婆也在上班。请用中文回答，回答简洁一点。"] }, "create_time": 1736000000 } }
+    }
+  }
+]

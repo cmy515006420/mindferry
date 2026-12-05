@@ -1,0 +1,10 @@
+name: Idea / 建议
+description: Suggest an improvement / 提一个改进建议
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would make MindFerry better for you? / 怎样会更好用？
+    validations:
+      required: true

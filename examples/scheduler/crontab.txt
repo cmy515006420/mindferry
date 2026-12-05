@@ -1,0 +1,2 @@
+# Linux / macOS cron: sync every 6 hours at minute 17. Edit with `crontab -e`.
+17 */6 * * * /path/to/node /path/to/mindferry/bin/mindferry.mjs sync >/dev/null 2>&1

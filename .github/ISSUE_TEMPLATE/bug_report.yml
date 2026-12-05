@@ -1,0 +1,26 @@
+name: Bug report / 问题反馈
+description: Something doesn't work / 有东西不对
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please don't paste real chats or personal data.** Describe the problem, or use the fake files in `examples/`.
+        **请不要粘贴真实聊天记录或个人信息。** 描述问题即可，或用 `examples/` 里的虚构样例。
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / 发生了什么？
+      description: Include the exact message MindFerry showed. / 附上 MindFerry 显示的提示原文。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps / 步骤
+      placeholder: "1. Dropped a ChatGPT export…"
+  - type: input
+    id: env
+    attributes:
+      label: OS, Node version, MindFerry version / 系统、Node 版本、MindFerry 版本
+      placeholder: "macOS 15, node 22.12, mindferry 0.1.0 (mindferry version)"

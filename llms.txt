@@ -1,0 +1,22 @@
+# MindFerry
+
+> MindFerry is an open-source, local-only app that syncs what your AIs know about you across ChatGPT, Claude, Gemini, Grok, DeepSeek, Kimi, Doubao, Qwen, Claude Code, Codex, Claude Desktop, Gemini CLI and Cursor. Sync once, chat separately, sync again later. It imports official chat exports or pasted chats, extracts facts about the user (Chinese and English), masks secrets, applies per-AI privacy rules (Summary / Custom / Everything), and serves a context card to web AIs (copy & paste) and to local AIs through an MCP server. Node.js ≥ 22, zero dependencies, no network access, MIT license.
+
+Install and run: `npx -y github:cmy515006420/mindferry` (opens http://127.0.0.1:7788). Try with fake data: `npx -y github:cmy515006420/mindferry demo`. Connect a local AI: `npx -y github:cmy515006420/mindferry connect claude-code` (or codex, claude-desktop, gemini-cli, cursor).
+
+MCP tools: memory_pull (profile card + what's new), memory_push (save facts the user states), memory_search (facts; past conversations only with "Everything" access), memory_read_conversation, memory_status.
+
+## Docs
+
+- [README](https://github.com/cmy515006420/mindferry/blob/main/README.md): overview, quick start, supported AIs
+- [User guide](https://github.com/cmy515006420/mindferry/blob/main/docs/en/USER_GUIDE.md): exporting chats from each AI, syncing, rules
+- [Connecting local AIs](https://github.com/cmy515006420/mindferry/blob/main/docs/en/CONNECT_LOCAL_AIS.md): MCP setup for Claude Code, Codex, Claude Desktop, Gemini CLI, Cursor, any MCP client
+- [Privacy](https://github.com/cmy515006420/mindferry/blob/main/docs/en/PRIVACY.md) and [Threat model](https://github.com/cmy515006420/mindferry/blob/main/docs/en/THREAT_MODEL.md)
+- [AGENTS.md](https://github.com/cmy515006420/mindferry/blob/main/AGENTS.md): instructions for AI agents setting it up
+- [中文说明](https://github.com/cmy515006420/mindferry/blob/main/README.zh-CN.md)
+
+## Optional
+
+- [Design](https://github.com/cmy515006420/mindferry/blob/main/docs/en/DESIGN.md)
+- [Adapters](https://github.com/cmy515006420/mindferry/blob/main/docs/en/ADAPTERS.md)
+- [Comparison with other memory tools](https://github.com/cmy515006420/mindferry/blob/main/docs/en/COMPARISON.md)

@@ -1,0 +1,113 @@
+// Extract statements *about the user* from free text, plus attribute slots
+// used for conflict detection ("newer wins").
+import { sentences } from './text.mjs';
+
+// A sentence must match one of these to count as self-disclosure.
+const SELF_ZH = /(?<![帮给让替跟对叫请诉和与教问])我(?:现在|目前|一直|也|还|平时|已经|最近|刚|刚刚|每天|每周|每晚|周末|经常|常常|很少|从不)?(?:早上|晚上|中午|下午|上午)?(?:开始|在)?(?:学|练|养|做|写|读|跑|玩|打|退休|准备|打算|计划|吃|喝|住|是|叫|在|住|喜欢|不喜欢|讨厌|习惯|平时|一般|通常|正在|最近在|会|不会|用|今年|有|没有|偏好|更喜欢|希望你|想让你|擅长|熟悉|学过|做过|从事|负责|对.{1,8}过敏)|我(?:的)?(?:老婆|老公|妻子|丈夫|爱人|孩子|儿子|女儿|爸爸|妈妈|父母|朋友|同事|老板|男朋友|女朋友|孙子|孙女|外孙|外孙女|爷爷|奶奶|姥姥|姥爷|外公|外婆|老伴|儿媳|女婿)|我的[\u4e00-\u9fff]{1,4}(?:是|叫|在|有|很|比较)|我的(?:名字|职业|工作|专业|母语|爱好|生日|老婆|妻子|丈夫|老公|孩子|儿子|女儿|父母|手机|电话|邮箱|身份证|护照|工资|收入|公司|团队|项目|城市|家)|请(?:用|以).{0,4}(?:中文|英文|英语)|(?:回答|回复).{0,6}(?:简洁|简短|详细)/;
+const SELF_EN = /\b(?:i am|i'm|i've been|i've|i (?:(?:\w+ly|just|also|really|still|now|currently) )*(?:work|live|like|love|prefer|hate|dislike|usually|always|never|often|use|have|don't|do not|speak|was born|moved|study|studied|drink|eat|run|play|read|write|train|own|code|teach|travel|plan|cook|wake|go|enjoy|grew up|started|learned|practice|switched|joined|quit|got|take|suffer|struggle|feel|believe|support|vote|earn|make|owe|rent|commute|drive|ride|bike|swim|hike|sleep|meditate|volunteer|graduated|majored))\b|\bmy (?:name|job|role|wife|husband|son|daughter|kids?|grandson|granddaughter|grandkids?|grandchildren|partner|mom|dad|mother|father|company|team|project|city|hometown|native|salary|income|phone|email|passport|birthday|hobby|hobbies|favorite|favourite)\b|\bcall me\b|\bplease (?:always )?(?:reply|respond|answer|write|keep (?:your |the |all )?(?:answers|replies|responses)|use (?:simple|plain|british|american)|be (?:brief|concise|direct))\b/i;
+const QUESTION = /[?？]\s*$|吗[。！!]?$|^(?:what|how|why|can|could|would|is|are|do|does|did)\b|^(?:怎么|为什么|如何|能不能|可以帮)/i;
+// Hypotheticals and role-play are not facts about the user.
+const NOT_FACT = /(?:我是|我只是|作为)(?:一个|一款)?(?:AI|人工智能|语言模型|助手|聊天机器人)|\bas an ai\b|\bi(?:'m| am) (?:an? )?(?:ai|language model|assistant|chatbot)\b|假设|假如|如果我是|扮演|举个例子|比如说|例如|写一个.*(?:故事|小说)|\bimagine\b|\bpretend\b|\bsuppose\b|\bif i were\b|\bfor example\b|\brole-?play\b|\bwrite a (story|poem)\b/i;
+
+// Slot patterns: [slot, regex, valueGroup | fn]. Order matters (first match wins per slot).
+const SLOTS = [
+  ['identity.name', /我(?:叫|的名字是|的名字叫)\s*([一-鿿A-Za-z·]{1,12})/],
+  ['identity.name', /\b(?:my name is|call me)\s+([A-Z][\w'-]{1,20}(?: [A-Z][\w'-]{1,20})?)/i],
+  ['identity.age', /我今年\s*(\d{1,3})\s*岁/],
+  ['identity.age', /\bi(?:'m| am)\s+(\d{1,3})\s+years? old\b/i],
+  ['location.home', /我(?:现在)?(?:住在|定居在|生活在|搬到了?)\s*([一-鿿A-Za-z ]{1,16}?)(?:[，,。.！!；;]|$|，|的|了|工作)/],
+  ['location.home', /\bi (?:live|am based|'m based|moved) (?:in|to)\s+([A-Z][\w .'-]{1,30}?)(?:[,.;!]|$| and | with | now)/i],
+  ['work.employer', /我在\s*([一-鿿A-Za-z0-9 ]{1,16}?)\s*(?:工作|上班|任职)/],
+  ['work.employer', /\bi work (?:at|for)\s+([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3})/i],
+  ['work.role', /我(?:是一名|是一位|是个|是一个|的职业是|的工作是|从事)\s*([一-鿿A-Za-z ]{1,12}?(?:工程师|设计师|经理|程序员|开发者|研究员|老师|教师|医生|律师|会计|学生|作家|分析师|顾问|创始人|主管|编辑|记者|产品|运营|销售|工作))/],
+  ['work.role', /\bi(?:'m| am) an? ((?:senior |junior |lead |staff |principal )?[\w -]{0,20}?(?:engineer|developer|designer|manager|researcher|teacher|student|writer|analyst|consultant|founder|scientist|lawyer|doctor|nurse|editor|journalist|marketer|accountant|architect))\b/i],
+  ['work.role', /\bi work as an? ([\w -]{2,40}?)(?:[,.;!]|$| at | for )/i],
+  ['communication.language', /请(?:用|以)\s*(中文|英文|英语|简体中文|繁体中文)/, (m) => (/英/.test(m[1]) ? 'en' : 'zh')],
+  ['communication.language', /\b(?:reply|respond|answer|write)(?: to me)? in (english|chinese|mandarin)\b/i, (m) => (/english/i.test(m[1]) ? 'en' : 'zh')],
+  ['communication.length', /(?:回答|回复).{0,6}(简洁|简短|详细)/, (m) => (/详细/.test(m[1]) ? 'detailed' : 'concise')],
+  ['communication.length', /\b(?:be|keep (?:it|answers|replies)) (concise|brief|short|detailed)\b/i, (m) => (/detailed/i.test(m[1]) ? 'detailed' : 'concise')],
+];
+
+// Preferences: slot keyed by the object so "like X" vs "dislike X" conflict.
+const PREF_ZH = /我(不喜欢|讨厌|喜欢|更喜欢|最喜欢|爱)\s*([一-鿿A-Za-z0-9 ]{1,12}?)(?:[，,。.！!；;]|$|和|，)/;
+const PREF_EN = /\bi (don't like|do not like|dislike|hate|like|love|prefer|enjoy)\s+([\w -]{2,30}?)(?:[,.;!]|$| and | but | because )/i;
+
+function cleanVal(v) {
+  return String(v).trim().replace(/^(?:a|an|the)\s+/i, '').replace(/[。.,，！!；;]+$/, '').trim();
+}
+
+/** Extract attribute slot for a single statement, or null. */
+export function slotOf(sentence) {
+  for (const [slot, re, fn] of SLOTS) {
+    const m = sentence.match(re);
+    if (m) {
+      const value = fn ? fn(m) : cleanVal(m[1]);
+      if (value) return { slot, value: slot === 'identity.age' ? value : value };
+    }
+  }
+  let m = sentence.match(PREF_ZH);
+  if (m) {
+    const neg = /不喜欢|讨厌/.test(m[1]);
+    return { slot: 'pref:' + cleanVal(m[2]).toLowerCase(), value: neg ? 'dislike' : 'like' };
+  }
+  m = sentence.match(PREF_EN);
+  if (m) {
+    const neg = /don't|do not|dislike|hate/i.test(m[1]);
+    return { slot: 'pref:' + cleanVal(m[2]).toLowerCase(), value: neg ? 'dislike' : 'like' };
+  }
+  return null;
+}
+
+export function isSelfStatement(s) {
+  if (QUESTION.test(s) || NOT_FACT.test(s)) return false;
+  return SELF_ZH.test(s) || SELF_EN.test(s);
+}
+
+/**
+ * Extract self-statements from a chunk of user-authored text.
+ * @returns {{text: string, slot: string|null, value: string|null}[]}
+ */
+// Clauses that are requests to the AI, not facts.
+const REQUEST = /^(?:帮我|帮忙|请帮|推荐|给我|写|能不能|可以|你能|告诉我|看看|顺便|另外|谢谢|please|can you|could you|help|write|recommend|suggest|give me|show me|any\b|find|explain|make|tell me|thanks)/i;
+
+// A Chinese clause with the subject left out ("住在成都", "在上海工作", "退休前是老师").
+const IMPLICIT_ZH = /^(?:现在|目前|平时|也|还|已经|退休前|以前)?(?:住在|定居|生活在|搬到|在[一-鿿]{1,8}(?:工作|上班|上学|读书)|是|喜欢|擅长|每天|每周|周末)/;
+
+/** Split a sentence into fact-sized pieces: each self-statement clause plus its descriptive follow-ups. */
+function clauses(sentence) {
+  const parts = sentence.split(/(?<=[，,；;])\s*|\s+(?=and (?:I|I'm|I've)\b)/).filter((p) => p.trim());
+  if (parts.length < 2) return [sentence];
+  const out = [];
+  let cur = null;
+  for (const p of parts) {
+    if (isSelfStatement(p.replace(/[，,；;]$/, ''))) {
+      if (cur) out.push(cur);
+      cur = p;
+    } else if (cur && IMPLICIT_ZH.test(p) && isSelfStatement('我' + p.replace(/[，,；;]$/, ''))) {
+      // "我今年六十岁，退休前是老师，住在成都" → each clause is its own fact, subject restored.
+      out.push(cur);
+      cur = '我' + p;
+    } else if (cur && !REQUEST.test(p.trim().replace(/^(?:but|and|so|但是?|不过|所以|然后)\s*/i, '')) && !QUESTION.test(p.trim())) {
+      cur += (/^[A-Za-z0-9]/.test(p) ? ' ' : '') + p;
+    } else {
+      if (cur) out.push(cur);
+      cur = null;
+    }
+  }
+  if (cur) out.push(cur);
+  return out.map((c) => c.replace(/[，,；;]\s*$/, '').trim());
+}
+
+export function extractStatements(text) {
+  const out = [];
+  for (const s of sentences(text)) {
+    if (NOT_FACT.test(s) || (QUESTION.test(s) && !/[，,；;]/.test(s))) continue;
+    for (const raw of clauses(s)) {
+      const c = raw.replace(/^and\s+/i, '');
+      if (!isSelfStatement(c)) continue;
+      const sv = slotOf(c);
+      out.push({ text: c, slot: sv?.slot ?? null, value: sv?.value ?? null });
+    }
+  }
+  return out;
+}

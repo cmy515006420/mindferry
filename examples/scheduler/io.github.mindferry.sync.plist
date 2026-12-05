@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Runs `mindferry sync` every 6 hours. Replace /path/to/node and /path/to/mindferry.
+     Install:  cp this file ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.mindferry.sync.plist
+     Remove:   launchctl unload ~/Library/LaunchAgents/com.mindferry.sync.plist && rm that file -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.mindferry.sync</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/path/to/node</string>
+    <string>/path/to/mindferry/bin/mindferry.mjs</string>
+    <string>sync</string>
+  </array>
+  <key>StartInterval</key><integer>21600</integer>
+  <key>RunAtLoad</key><false/>
+</dict>
+</plist>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="mindferry-token" content="__MINDFERRY_TOKEN__">
+  <meta name="color-scheme" content="light dark">
+  <title>MindFerry</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><img src="logo.svg" alt="" width="26" height="26"> <span>MindFerry</span> <span class="brand-sub" data-i18n="brandSub"></span></div>
+    <nav role="tablist" aria-label="sections">
+      <button role="tab" data-tab="home" class="active" data-i18n="tabHome"></button>
+      <button role="tab" data-tab="memory" data-i18n="tabMemory"></button>
+      <button role="tab" data-tab="rules" data-i18n="tabRules"></button>
+      <button role="tab" data-tab="connect" data-i18n="tabConnect"></button>
+      <button role="tab" data-tab="settings" data-i18n="tabSettings"></button>
+    </nav>
+    <div class="top-actions"><button id="bigText" class="ghost small-btn"></button> <button id="lang" class="ghost small-btn" aria-label="Language / 语言">中文</button></div>
+  </header>
+  <div id="demoBanner" class="demo-banner hidden"></div>
+
+  <main>
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- HOME -->
+    <section id="tab-home" class="tab active">
+      <!-- First run -->
+      <div id="welcome" class="welcome hidden">
+        <h1 data-i18n="welcomeTitle"></h1>
+        <p class="lead" data-i18n="welcomeLead"></p>
+        <ol class="three-steps">
+          <li><b>1</b><span data-i18n="step1"></span></li>
+          <li><b>2</b><span data-i18n="step2"></span></li>
+          <li><b>3</b><span data-i18n="step3"></span></li>
+        </ol>
+      </div>
+
+      <div id="syncBar" class="sync-bar hidden">
+        <div>
+          <h1 data-i18n="heroTitle"></h1>
+          <p class="muted" id="lastSync"></p>
+          <p class="muted small" id="syncHint"></p>
+        </div>
+        <div class="sync-actions">
+          <button id="syncBtn" class="primary big" data-i18n="syncNow"></button>
+          <label class="muted small"><span data-i18n="autoSync"></span>
+            <select id="autoSync">
+              <option value="0" data-i18n="off"></option>
+              <option value="60" data-i18n="every1h"></option>
+              <option value="360" data-i18n="every6h"></option>
+              <option value="1440" data-i18n="every1d"></option>
+              <option value="10080" data-i18n="every7d"></option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div id="conflicts" class="conflicts hidden"></div>
+
+      <div class="add-row">
+        <div id="drop" class="drop" tabindex="0" role="button">
+          <div class="drop-icon" aria-hidden="true">⬇</div>
+          <strong data-i18n="dropTitle"></strong>
+          <span class="muted small" data-i18n="dropSub"></span>
+          <input type="file" id="fileInput" accept=".zip,.json,.html,.htm,.md,.txt" hidden multiple>
+        </div>
+        <div class="side-actions">
+          <button id="pasteBtn" class="big-secondary"><span aria-hidden="true">📋</span> <span data-i18n="pasteChat"></span></button>
+          <button id="demoBtn" class="big-secondary hidden"><span aria-hidden="true">✨</span> <span data-i18n="tryDemo"></span></button>
+          <a href="#" id="howExport" class="small" data-i18n="howExport"></a>
+        </div>
+      </div>
+
+      <section id="viewsSection" class="hidden">
+        <h2 data-i18n="viewsTitle"></h2>
+        <p class="muted small" data-i18n="viewsSub"></p>
+        <div id="views" class="views"></div>
+      </section>
+
+      <section id="aisSection">
+        <h2 data-i18n="yourAis"></h2>
+        <div id="clients" class="grid"></div>
+        <details id="moreAis" class="more">
+          <summary data-i18n="moreAis"></summary>
+          <div id="clientsMore" class="grid"></div>
+        </details>
+      </section>
+      <p class="muted small privacy" id="privacyNote"></p>
+    </section>
+
+    <!-- MEMORY -->
+    <section id="tab-memory" class="tab">
+      <div class="seg" role="radiogroup">
+        <button class="active" data-mem="facts" data-i18n="memFacts"></button>
+        <button data-mem="chats" data-i18n="memChats"></button>
+      </div>
+      <div class="toolbar">
+        <input id="q" type="search" data-i18n-ph="search" aria-label="search">
+        <select id="statusFilter" aria-label="filter">
+          <option value="active" data-i18n="stActive"></option>
+          <option value="superseded" data-i18n="stSuperseded"></option>
+          <option value="all" data-i18n="stAll"></option>
+        </select>
+        <span id="counts" class="muted small"></span>
+      </div>
+      <div id="factsPane">
+        <table class="items">
+          <thead><tr><th data-i18n="colText"></th><th data-i18n="colCategory"></th><th data-i18n="colSens"></th><th data-i18n="colFrom"></th><th></th></tr></thead>
+          <tbody id="itemRows"></tbody>
+        </table>
+        <p id="emptyItems" class="empty hidden" data-i18n="noItems"></p>
+      </div>
+      <div id="chatsPane" class="hidden">
+        <p class="muted small" data-i18n="chatsHint"></p>
+        <ul id="chatResults" class="chat-results"></ul>
+      </div>
+    </section>
+
+    <!-- RULES -->
+    <section id="tab-rules" class="tab">
+      <p class="muted" data-i18n="rulesIntro"></p>
+      <div class="rules-layout">
+        <ul id="ruleClients" class="side"></ul>
+        <div id="ruleEditor" class="card"></div>
+      </div>
+    </section>
+
+    <!-- CONNECT -->
+    <section id="tab-connect" class="tab">
+      <h2 data-i18n="localTitle"></h2>
+      <p class="muted" data-i18n="connectIntro"></p>
+      <div id="connectList"></div>
+      <h2 id="exportGuide" data-i18n="webTitle"></h2>
+      <div id="exportSteps" class="export-steps"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="tab">
+      <div class="card">
+        <h3 data-i18n="setLang"></h3>
+        <div class="row"><button data-setlang="zh">中文</button><button data-setlang="en">English</button></div>
+        <h3 data-i18n="setData"></h3>
+        <p class="muted small"><span data-i18n="setDataDir"></span> <code id="dataDir"></code></p>
+        <p class="muted small" id="archiveStats"></p>
+        <h3 data-i18n="setLog"></h3>
+        <p class="muted small" data-i18n="setLogSub"></p>
+        <ul id="globalLog" class="log"></ul>
+        <h3 class="danger-title" data-i18n="setWipe"></h3>
+        <p class="muted small" data-i18n="setWipeSub"></p>
+        <button id="wipeBtn" class="danger" data-i18n="setWipeBtn"></button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="cardDialog">
+    <form method="dialog">
+      <h3 id="cardTitle"></h3>
+      <p class="muted small" id="cardWhere"></p>
+      <textarea id="cardText" readonly rows="14"></textarea>
+      <p class="muted small" id="cardHint"></p>
+      <menu>
+        <button value="cancel" class="ghost" data-i18n="close"></button>
+        <button id="copyBtn" value="default" class="primary" data-i18n="copy"></button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="pasteDialog">
+    <form method="dialog" id="pasteForm">
+      <h3 data-i18n="pasteTitle"></h3>
+      <p class="muted small" data-i18n="pasteHelp"></p>
+      <textarea id="pasteText" rows="12" data-i18n-ph="pastePh"></textarea>
+      <label class="row"><span data-i18n="pasteFrom"></span> <select id="pasteClient"></select></label>
+      <menu>
+        <button value="cancel" class="ghost" data-i18n="close"></button>
+        <button id="pasteGo" value="default" class="primary" data-i18n="pasteGo"></button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="logDialog">
+    <form method="dialog">
+      <h3 id="logTitle"></h3>
+      <ul id="logList" class="log"></ul>
+      <menu><button value="cancel" class="ghost" data-i18n="close"></button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="pickDialog">
+    <form method="dialog">
+      <h3 data-i18n="pickSource"></h3>
+      <div id="pickButtons" class="pick"></div>
+      <menu><button value="cancel" class="ghost" data-i18n="close"></button></menu>
+    </form>
+  </dialog>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

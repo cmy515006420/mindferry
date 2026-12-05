@@ -1,0 +1,345 @@
+// The Hub: the one API that MCP, importers, CLI and UI all go through.
+//
+// Sync model ("sync once, chat separately, sync again later"):
+//   ingest()/submit() — a source hands in conversations or statements → archive + inbox
+//   sync()            — inbox → classify → merge (newer wins, conflicts flagged)
+//                       → per-AI outbox counts, last sync time, new counts
+//   pull()            — an AI receives its context card + what's new for it (marks delivered)
+//   search()/read()   — an AI with "Everything" access searches the raw archive
+// Every delivery to an AI is written to the access log ("who took what").
+import { Store, defaultDataDir, emptyState } from './store.mjs';
+import { Archive } from './archive.mjs';
+import { classify, CATEGORIES, SENSITIVITY } from './classify.mjs';
+import { extractStatements, slotOf } from './extract.mjs';
+import { mergeStatement } from './merge.mjs';
+import { CLIENTS, ensureClient, clientInfo, clientName } from './clients.mjs';
+import { outbox, normalizeRule, ruleFor, allowed, defaultRule, everythingRule } from './rules.mjs';
+import { buildCard, buildDelta } from './card.mjs';
+import { maskSecrets, hash, normalize, newId } from './text.mjs';
+import { FriendlyError } from './errors.mjs';
+import { tokens } from './archive.mjs';
+
+const MAX_LOG = 200;
+const MAX_ACCESS_LOG = 1000;
+const MAX_TEXT = 500;
+
+export class Hub {
+  constructor(dir = defaultDataDir()) {
+    this.store = new Store(dir);
+    this.archive = new Archive(dir);
+    this.dir = dir;
+  }
+
+  read() { return this.store.read(); }
+
+  /**
+   * Hand in statements from a source. Only new material is queued.
+   * @param {string} clientId
+   * @param {Array<string|{text:string, category?:string, sensitivity?:string, observedAt?:string}>} entries
+   * @param {{raw?: boolean, now?: string}} [opts] raw=true: entries are free text to extract from
+   */
+  async submit(clientId, entries, opts = {}) {
+    const now = opts.now || new Date().toISOString();
+    return this.store.update((state) => this.#queue(state, clientId, entries, opts, now));
+  }
+
+  #queue(state, clientId, entries, opts, now) {
+    const c = ensureClient(state, clientId);
+    c.enabled = true;
+    c.lastSeenAt = now;
+    let accepted = 0, duplicates = 0;
+    for (const e of entries) {
+      const base = typeof e === 'string' ? { text: e } : e;
+      const texts = opts.raw ? extractStatements(base.text).map((s) => s.text) : [base.text];
+      for (const raw of texts) {
+        if (!raw || !String(raw).trim()) continue;
+        const text = maskSecrets(String(raw).trim().slice(0, MAX_TEXT)).text; // mask before disk
+        const key = hash(clientId + '|' + normalize(text));
+        if (state.seen[key]) { duplicates++; continue; }
+        state.seen[key] = now.slice(0, 10);
+        state.inbox.push({
+          id: newId('in'), client: clientId, text,
+          category: base.category, sensitivity: base.sensitivity,
+          observedAt: base.observedAt || now, receivedAt: now,
+        });
+        accepted++;
+      }
+    }
+    return { accepted, duplicates, inbox: state.inbox.length };
+  }
+
+  /**
+   * Ingest parsed conversations from one source: archive every message, queue facts
+   * from the user's own messages (and vendor memory notes).
+   * @param {string} clientId
+   * @param {{messages: {role, text, at?, conv?, title?}[], memories?: {text, at?}[]}} parsed
+   */
+  async ingest(clientId, parsed, opts = {}) {
+    const now = opts.now || new Date().toISOString();
+    return this.store.update((state) => {
+      ensureClient(state, clientId);
+      const archived = this.archive.add(parsed.messages.map((m) => ({ ...m, client: clientId })));
+      const entries = [];
+      for (const m of parsed.messages) {
+        if (m.role === 'assistant') continue;
+        for (const s of extractStatements(m.text)) entries.push({ text: s.text, observedAt: m.at || undefined });
+      }
+      for (const m of parsed.memories || []) {
+        for (const line of String(m.text).split(/\n+|(?<=[.。])\s+/)) {
+          const t = line.replace(/^[-*•]\s*/, '').trim();
+          if (t.length >= 3) entries.push({ text: t, observedAt: m.at || undefined });
+        }
+      }
+      const q = this.#queue(state, clientId, entries, {}, now);
+      return { messages: parsed.messages.length, archived, statements: entries.length, new: q.accepted, duplicates: q.duplicates };
+    });
+  }
+
+  /** Run one sync. */
+  async sync(opts = {}) {
+    const now = opts.now || new Date().toISOString();
+    return this.store.update((state) => {
+      const counts = { processed: 0, added: 0, updated: 0, touched: 0, stale: 0, conflicts: 0 };
+      const inByClient = {};
+      const inbox = state.inbox.sort((a, b) => (a.observedAt < b.observedAt ? -1 : 1));
+      for (const e of inbox) {
+        const c = classify(e.text, { category: e.category, sensitivity: e.sensitivity });
+        const sv = slotOf(c.text);
+        const r = mergeStatement(state.items, { ...c, slot: sv?.slot, value: sv?.value, client: e.client, observedAt: e.observedAt }, now);
+        counts.processed++;
+        counts[r.action]++;
+        if (r.action === 'updated' && r.item.conflict) counts.conflicts++;
+        if (r.action === 'added' || r.action === 'updated') inByClient[e.client] = (inByClient[e.client] || 0) + 1;
+      }
+      state.inbox = [];
+
+      const perClient = {};
+      for (const info of CLIENTS) {
+        const cs = state.clients[info.id];
+        if (!cs?.enabled) continue;
+        const pending = outbox(state, info.id).length;
+        cs.lastSyncAt = now;
+        cs.lastIn = inByClient[info.id] || 0;
+        cs.lastOut = pending;
+        cs.pendingOut = pending;
+        perClient[info.id] = { in: cs.lastIn, out: pending };
+      }
+      const entry = { at: now, ...counts, perClient };
+      state.syncLog.unshift(entry);
+      state.syncLog.length = Math.min(state.syncLog.length, MAX_LOG);
+      state.lastSyncAt = now;
+      return entry;
+    });
+  }
+
+  #log(state, clientId, action, count, detail) {
+    state.accessLog.unshift({ at: new Date().toISOString(), client: clientId, action, count, detail: detail ? String(detail).slice(0, 120) : undefined });
+    state.accessLog.length = Math.min(state.accessLog.length, MAX_ACCESS_LOG);
+  }
+
+  /**
+   * Deliver to a client: full context card + delta since its last delivery.
+   * Marks everything currently allowed as delivered and logs it.
+   */
+  async pull(clientId, opts = {}) {
+    const now = opts.now || new Date().toISOString();
+    const mark = opts.markDelivered !== false;
+    return this.store.update((state) => {
+      const c = ensureClient(state, clientId);
+      c.enabled = true;
+      c.lastSeenAt = now;
+      if (c.paused) return { client: clientId, paused: true, card: '', delta: '', newCount: 0, newItems: [], lastSyncAt: c.lastSyncAt };
+      const fresh = outbox(state, clientId);
+      const first = !c.lastDeliveredAt;
+      const card = buildCard(state, clientId, now);
+      if (mark) {
+        const rule = ruleFor(c);
+        for (const i of state.items) if (allowed(i, clientId, rule)) c.delivered[i.id] = i.updatedAt;
+        const ids = new Set(state.items.map((i) => i.id));
+        for (const k of Object.keys(c.delivered)) if (!ids.has(k)) delete c.delivered[k];
+        c.pendingOut = 0;
+        c.lastDeliveredAt = now;
+        this.#log(state, clientId, opts.action || 'pull', card.itemIds.length);
+      }
+      return {
+        client: clientId,
+        card: card.text,
+        lang: card.lang,
+        delta: first ? (card.lang === 'zh' ? '（这是第一次读取，上面全部都是新的。）' : '(First pull: everything above is new.)') : buildDelta(fresh, card.lang),
+        newCount: fresh.length,
+        newItems: fresh.map((i) => ({ id: i.id, text: i.text, category: i.category, replaces: i.conflict?.previousText || null })),
+        lastSyncAt: c.lastSyncAt,
+      };
+    });
+  }
+
+  /** Search for a client: allowed facts always; raw conversations only with archive access. */
+  async search(clientId, query, { limit = 10 } = {}) {
+    return this.store.update((state) => {
+      const c = ensureClient(state, clientId);
+      c.enabled = true;
+      c.lastSeenAt = new Date().toISOString();
+      if (c.paused) throw new FriendlyError('PAUSED', { client: clientName(clientId) }, 403);
+      const rule = ruleFor(c);
+      const toks = tokens(query);
+      const facts = state.items
+        .filter((i) => allowed(i, clientId, rule))
+        .map((i) => ({ i, n: toks.filter((t) => i.text.toLowerCase().includes(t)).length }))
+        .filter((x) => x.n > 0)
+        .sort((a, b) => b.n - a.n)
+        .slice(0, limit)
+        .map(({ i }) => ({ text: i.text, category: i.category, sources: i.sources.map((s) => s.client) }));
+      const conversations = rule.archiveAccess ? this.archive.search(query, { limit }) : null;
+      this.#log(state, clientId, 'search', facts.length + (conversations?.length || 0), query);
+      return { facts, conversations, archiveAccess: rule.archiveAccess };
+    });
+  }
+
+  /** Read one archived conversation (archive access only). */
+  async readConversation(clientId, source, conv) {
+    return this.store.update((state) => {
+      const c = ensureClient(state, clientId);
+      if (c.paused) throw new FriendlyError('PAUSED', { client: clientName(clientId) }, 403);
+      if (!ruleFor(c).archiveAccess) throw new FriendlyError('ACCESS_FACTS_ONLY', { client: clientName(clientId) }, 403);
+      const msgs = this.archive.conversation(source, conv);
+      this.#log(state, clientId, 'read', msgs.length, `${source}/${conv}`);
+      return msgs;
+    });
+  }
+
+  status() {
+    const s = this.read();
+    const clients = CLIENTS.map((info) => {
+      const cs = s.clients[info.id];
+      return {
+        id: info.id,
+        kind: info.kind,
+        name: info.name,
+        note: info.note || null,
+        enabled: !!cs?.enabled,
+        paused: !!cs?.paused,
+        lastSyncAt: cs?.lastSyncAt || null,
+        lastSeenAt: cs?.lastSeenAt || null,
+        connectedAt: cs?.connectedAt || null,
+        lastDeliveredAt: cs?.lastDeliveredAt || null,
+        lastIn: cs?.lastIn || 0,
+        lastOut: cs?.lastOut || 0,
+        pendingOut: cs?.enabled ? outbox(s, info.id).length : 0,
+        known: s.items.filter((i) => i.status === 'active' && i.sources.some((x) => x.client === info.id)).length,
+        rule: ruleFor(cs),
+        customRule: !!cs?.rule,
+      };
+    });
+    const active = s.items.filter((i) => i.status === 'active');
+    const bySensitivity = Object.fromEntries(SENSITIVITY.map((k) => [k, active.filter((i) => i.sensitivity === k).length]));
+    const byCategory = Object.fromEntries(CATEGORIES.map((k) => [k, active.filter((i) => i.category === k).length]));
+    return {
+      dataDir: this.dir,
+      lastSyncAt: s.lastSyncAt || null,
+      inbox: s.inbox.length,
+      items: active.length,
+      conflicts: active.filter((i) => i.conflict && !i.conflict.acknowledged).length,
+      bySensitivity,
+      byCategory,
+      archive: this.archive.stats(),
+      clients,
+      settings: s.settings,
+      lastSync: s.syncLog[0] || null,
+      recovered: this.store.lastRecovery || null,
+    };
+  }
+
+  /** "How each AI sees you": active facts grouped by the AI they came from. */
+  views() {
+    const s = this.read();
+    const out = {};
+    for (const i of s.items) {
+      if (i.status !== 'active') continue;
+      for (const src of i.sources) {
+        (out[src.client] ||= []).push({ id: i.id, text: i.text, category: i.category, sensitivity: i.sensitivity });
+      }
+    }
+    return out;
+  }
+
+  accessLog({ client, limit = 100 } = {}) {
+    const s = this.read();
+    return s.accessLog.filter((e) => !client || e.client === client).slice(0, limit);
+  }
+
+  async setRule(clientId, rule) {
+    return this.store.update((state) => {
+      const c = ensureClient(state, clientId);
+      if (rule === null || rule?.preset === 'summary') c.rule = null;
+      else if (rule?.preset === 'everything') c.rule = everythingRule({ lang: rule.lang });
+      else c.rule = normalizeRule({ ...rule, preset: 'custom' });
+      return ruleFor(c);
+    });
+  }
+
+  async setEnabled(clientId, enabled) {
+    return this.store.update((state) => { ensureClient(state, clientId).enabled = !!enabled; });
+  }
+
+  /** Record that MindFerry registered itself in a local app's config (or removed itself). */
+  async setConnected(clientId, on) {
+    return this.store.update((state) => {
+      const c = ensureClient(state, clientId);
+      c.connectedAt = on ? new Date().toISOString() : null;
+      if (on) c.enabled = true;
+      else c.lastSeenAt = null;
+    });
+  }
+
+  async setPaused(clientId, paused) {
+    return this.store.update((state) => {
+      const c = ensureClient(state, clientId);
+      c.paused = !!paused;
+      this.#log(state, clientId, paused ? 'paused' : 'resumed', 0);
+      return { paused: c.paused };
+    });
+  }
+
+  async updateItem(id, patch) {
+    return this.store.update((state) => {
+      const i = state.items.find((x) => x.id === id);
+      if (!i) throw new FriendlyError('ITEM_NOT_FOUND', {}, 404);
+      const now = new Date().toISOString();
+      if (patch.delete) { state.items = state.items.filter((x) => x.id !== id); return { deleted: true }; }
+      if (patch.category && CATEGORIES.includes(patch.category)) i.category = patch.category;
+      if (patch.sensitivity && SENSITIVITY.includes(patch.sensitivity) && i.sensitivity !== 'secret' && patch.sensitivity !== 'secret') i.sensitivity = patch.sensitivity;
+      if (typeof patch.locked === 'boolean') i.locked = patch.locked;
+      if (typeof patch.text === 'string' && patch.text.trim()) i.text = maskSecrets(patch.text.trim().slice(0, MAX_TEXT)).text;
+      if (patch.ackConflict && i.conflict) i.conflict.acknowledged = true;
+      if (patch.category || patch.sensitivity || patch.text) i.userEdited = true;
+      i.updatedAt = now;
+      return i;
+    });
+  }
+
+  async updateSettings(patch) {
+    return this.store.update((state) => {
+      if (patch.autoSyncMinutes !== undefined) state.settings.autoSyncMinutes = Math.max(0, Math.min(10080, Number(patch.autoSyncMinutes) || 0));
+      if (patch.uiLang && ['zh', 'en'].includes(patch.uiLang)) state.settings.uiLang = patch.uiLang;
+      return state.settings;
+    });
+  }
+
+  /** Delete everything MindFerry stored (facts, archive, logs). Rules/settings reset too. */
+  async wipe() {
+    return this.store.update((state) => {
+      for (const k of Object.keys(state)) delete state[k];
+      Object.assign(state, emptyState());
+      this.archive.clear();
+      return { wiped: true };
+    });
+  }
+
+  card(clientId) {
+    const s = this.read();
+    if (!clientInfo(clientId)) throw new FriendlyError('UNKNOWN_CLIENT', { id: clientId });
+    return buildCard(s, clientId);
+  }
+}
+
+export { defaultRule };

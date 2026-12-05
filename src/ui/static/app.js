@@ -1,0 +1,579 @@
+// MindFerry UI. All user/imported text is inserted with textContent (never innerHTML).
+const TOKEN = document.querySelector('meta[name=mindferry-token]').content;
+
+const I18N = {
+  zh: {
+    brandSub: 'AI 记忆中介', tabHome: '首页', tabMemory: '记忆', tabRules: '分享规则', tabConnect: '接入', tabSettings: '设置',
+    sampleBanner: '现在看到的是示例人物「林小雨」的数据。拖入你自己的聊天记录时会自动清除。', clearSamples: '清除示例，开始用我自己的',
+    demoBanner: '演示模式：这里是虚构人物「林小雨」的数据，关掉后自动丢弃。',
+    welcomeTitle: '让你的每个 AI 都认识你', welcomeLead: '把和 ChatGPT、Claude、Gemini、Grok、DeepSeek、Kimi、豆包、通义等的聊天记录拖进来。MindFerry 在你自己的电脑上整理出「关于你」的信息，再按你的规则告诉其他 AI。',
+    step1: '拖入聊天记录或粘贴一段对话', step2: '自动整理、去重、标出敏感信息', step3: '一键复制给网页 AI；装在电脑上的 AI（如 Claude Code、Codex）自动读取',
+    heroTitle: '同步一次，各聊各的，过段时间再同步', syncNow: '立即同步', syncing: '同步中…',
+    autoSync: '自动同步', off: '关闭', every1h: '每小时', every6h: '每 6 小时', every1d: '每天', every7d: '每周',
+    lastSync: (t) => `上次同步：${t}`, never: '从未', neverSynced: '还没同步过',
+    syncDone: (r) => `同步完成：新增 ${r.added} 条，更新 ${r.updated} 条${r.conflicts ? `，${r.conflicts} 处前后说法不同（已用新的）` : ''}。`,
+    dropTitle: '把聊天记录拖到这里', dropSub: '官方导出的 .zip，或单个对话（.html .md .txt .json）· 只在本机处理 · 也可以点这里选文件',
+    pasteChat: '粘贴一段对话', tryDemo: '先用示例数据看看', howExport: '怎么导出聊天记录？',
+    importing: (n) => `正在读取 ${n}…`,
+    imported: (r) => Object.entries(r.imported).map(([c, v]) => `${clientName(c)}：读到 ${v.messages} 条消息，整理出 ${v.new} 条新信息`).join('；') + '。',
+    pickSource: '这段内容来自哪个 AI？',
+    conflictsTitle: '这些信息有了新说法（已用新的）', conflictLine: (o, n) => `「${o}」→「${n}」`, ack: '知道了',
+    viewsTitle: '各家 AI 眼中的你', viewsSub: '每个 AI 只知道你的一部分。同步之后，它们都会知道下面这些（按你的规则）。',
+    viewsPrivate: (n) => `🔒 另有 ${n} 条敏感信息，默认不分享`, viewsMore: (n) => `…还有 ${n} 条`,
+    yourAis: '你的 AI', moreAis: '添加更多 AI', kindMcp: '本地应用', kindWeb: '网页',
+    connected: '已接入 ✓', waiting: '已登记，等它第一次来取', waitingHint: (n) => `重启之后问它：「你知道我什么？」`, notConnected: '未接入', paused: '已暂停', factsFrom: (n) => `来自它 ${n} 条`,
+    lastIn: '收到', lastOut: '待发给它',
+    copyCard: '复制给它', viewCard: '它看到的内容', connectBtn: '一键接入', pause: '暂停分享', resume: '恢复分享', logBtn: '取用记录',
+    importOrPaste: '导入 / 粘贴',
+    presetLabel: { summary: '只给摘要', custom: '自定义', everything: '全部' },
+    privacyNote: (d) => `数据只存在这台电脑上，MindFerry 不联网（具体位置见「设置」页）。健康、财务、证件号、他人隐私、联系方式和拿不准的，默认不分享；证件号、银行卡号、密钥在保存前就已打码，任何设置都不会分享。`,
+    memFacts: '整理出的信息', memChats: '原始对话', search: '搜索…', stActive: '当前有效', stSuperseded: '已被新说法替代', stAll: '全部',
+    colText: '内容', colCategory: '类别', colSens: '敏感度', colFrom: '来源', noItems: '还没有信息。先回首页拖入聊天记录，或点「先用示例数据看看」。',
+    chatsHint: '搜索你导入过的全部对话（包括 AI 的回复）。只有你设为「全部」的 AI 才能搜到这里。', open: '打开', noChats: '没有找到。',
+    counts: (n) => `${n} 条`, lock: '永不分享', unlock: '取消锁定', del: '删除', confirmDel: '删除这条信息？',
+    replaced: (t) => `替代了：${t}`,
+    rulesIntro: '每个 AI 选一次就好，之后全自动。不确定就用「只给摘要」。',
+    pSummary: '只给摘要（推荐）', pSummaryD: '只分享安全的信息：职业、偏好、项目、城市等。',
+    pCustom: '自定义', pCustomD: '自己勾选可以分享的类别。',
+    pEverything: '全部', pEverythingD: '包括健康、财务等敏感信息，还能搜索你的原始对话。只给你最信任的 AI。',
+    confirmEverything: (n) => `确定把全部信息（包括敏感信息和原始对话）开放给 ${n} 吗？证件号和密钥仍然不会给。`,
+    ruleCats: '允许分享的类别', ruleMax: '最高敏感度', ruleUncertain: '也分享「拿不准」的', ruleOthers: '接收来自其他 AI 的信息', ruleArchive: '允许搜索原始对话',
+    ruleChars: '卡片字数上限', ruleLang: '卡片语言', langAuto: '自动', save: '保存', saved: '已保存', preview: '预览它会看到什么',
+    localTitle: '装在电脑上的 AI', connectIntro: '点「一键接入」，MindFerry 会把自己登记到这个应用里（会先备份原设置，随时可以断开）。接好后重启那个应用，它就能自动读取和保存你的信息。',
+    disconnect: '断开', reconnect: '重新接入', demoNoConnect: '现在是演示模式，不能接入（演示数据关掉就没了）。关掉演示后，直接运行 mindferry 再来接入。', manual: '手动配置（给懂技术的人）', syncHint: '导入时已经自动同步过了。以后导入新的聊天记录、或者电脑上的 AI 保存了新信息时，会自动再同步；想立刻同步就点这个按钮。', bigText: '大字', normalText: '标准字号', closeMsg: '关闭',
+    restartHow: { 'claude-code': '重启方法：在 Claude Code 的窗口里输入 /exit 按回车退出，再输入 claude 按回车，开一个新对话。', codex: '重启方法：如果是 Codex 命令行窗口，在窗口里同时按 control 和 C（按两次）退出，再输入 codex 按回车；如果是 Codex 桌面应用，完全退出（Mac 按 command+Q）再重新打开。', 'gemini-cli': '重启方法：在 Gemini CLI 的窗口里输入 /quit 按回车退出，再输入 gemini 按回车。', 'claude-desktop': '重启方法：完全退出 Claude 桌面版（Mac 按 command+Q），再重新打开。', cursor: '重启方法：完全退出 Cursor（Mac 按 command+Q），再重新打开。', default: '重启方法：完全退出这个应用再重新打开。' }, connectedOk: (n) => `已登记到 ${n}。`, disconnectedOk: (n) => `已断开 ${n}。`,
+    lastSeen: (t) => `上次来取：${t}`,
+    webTitle: '网页 AI：怎么拿到聊天记录',
+    exportSteps: {
+      chatgpt: ['设置 → 数据管控 → 导出数据', '邮件里下载 zip', '整个 zip 拖进来'],
+      'claude-web': ['设置 → 隐私 → 导出数据', '邮件里下载 zip', '整个 zip 拖进来'],
+      'gemini-web': ['打开 takeout.google.com', '只勾选「我的活动」，并在其中只选「Gemini Apps」', '导出后把 zip 拖进来'],
+      'grok-web': ['Grok 设置 → 数据 → 下载你的数据', '下载后把文件拖进来'],
+      deepseek: ['设置 → 数据管理 → 导出所有对话', '把下载的文件拖进来'],
+      kimi: ['打开一个对话，在文字上点右键 →「全选」→「复制」', '点首页「粘贴一段对话」'],
+      doubao: ['打开一个对话，全选并复制', '点首页「粘贴一段对话」'],
+      qwen: ['打开一个对话，全选并复制', '点首页「粘贴一段对话」'],
+      'local-llm': ['Open WebUI：设置 → 数据库 → 导出全部聊天', '把 JSON 拖进来'],
+    },
+    exportNote: '各家界面可能会变，大致位置就在「设置」里的「数据 / 隐私」。单个对话也可以直接全选复制再粘贴。',
+    pasteTitle: '粘贴一段对话', pasteHelp: '在 AI 网页里打开那段对话，在对话文字上点鼠标右键 →「全选」，再右键 →「复制」，然后在下面的框里右键 →「粘贴」。（快捷键：Mac 按住 command 键再按 A、C、V；Windows 用 Ctrl。）', pastePh: '粘贴到这里…',
+    pasteFrom: '来自', autoDetect: '自动识别', pasteGo: '导入',
+    cardWhere: {
+      chatgpt: '粘贴到：ChatGPT → 设置 → 个性化 → 自定义指令（或新对话的第一句）', 'claude-web': '粘贴到：Claude → 设置 → 个人资料偏好（或某个 Project 的说明）',
+      'gemini-web': '粘贴到：Gemini 网页 → 左上角「发起新对话」→ 在输入框里粘贴（Mac 按 command+V，Windows 按 Ctrl+V）→ 发送；也可以放进一个 Gem 的说明。整张卡全部粘贴，# 号不用删。', kimi: '粘贴到：Kimi 网页 → 左上角「新建会话」→ 在输入框里粘贴（Mac 按 command+V，Windows 按 Ctrl+V）→ 发送。整张卡全部粘贴，# 号不用删。', doubao: '粘贴到：豆包 → 左边「新对话」→ 在输入框里粘贴 → 发送。整张卡全部粘贴，# 号不用删。', qwen: '粘贴到：通义 → 「新建对话」→ 在输入框里粘贴 → 发送。整张卡全部粘贴，# 号不用删。', deepseek: '粘贴到：DeepSeek → 左上角「开启新对话」→ 在输入框里粘贴 → 发送。整张卡全部粘贴，# 号不用删。', 'grok-web': '粘贴到：Grok → 新对话 → 在输入框里粘贴 → 发送（也可以放进 设置 → 自定义）。整张卡全部粘贴。', default: '粘贴到：在它的网页上新建一个对话，把整张卡粘贴进输入框（Mac 按 command+V，Windows 按 Ctrl+V），发送。# 号不用删。',
+    },
+    close: '关闭', copy: '复制', copied: '已复制，去粘贴吧', cardHint: (n, t) => `它会看到 ${t} 条信息${n > t ? `（共 ${n} 条可分享，受字数上限）` : ''}。`,
+    logTitle: (n) => `${n} 的取用记录`, logEmpty: '还没有取用过。',
+    logAction: { pull: '读取了资料卡', 'card copied': '复制了资料卡', search: '搜索', read: '读取了对话', paused: '你暂停了分享', resumed: '你恢复了分享' },
+    logLine: (a, n) => `${a}${n ? `（${n} 条）` : ''}`,
+    setLang: '语言', setData: '数据', setDataDir: '数据文件夹：', archiveStats: (s) => `共 ${s.messages} 条对话消息，来自 ${s.conversations} 个对话。`,
+    setLog: '谁拿走了什么', setLogSub: '每个 AI 每次读取都会记在这里。', setWipe: '删除全部数据', setWipeSub: '删除 MindFerry 保存的所有信息、对话和记录，无法恢复。',
+    setWipeBtn: '删除全部数据', confirmWipe: '确定删除 MindFerry 里的全部数据吗？这无法恢复。', wiped: '已全部删除。',
+    cat: { identity: '基本信息', work: '工作职业', skills: '技能', projects: '项目', preferences: '偏好习惯', communication: '沟通方式', location: '所在地', contact: '联系方式', health: '健康', finance: '财务', ids: '证件号码', others: '他人信息', other: '其他' },
+    sens: { public: '公开', personal: '个人', sensitive: '敏感', secret: '机密', uncertain: '拿不准' },
+  },
+  en: {
+    brandSub: 'cross-AI memory', tabHome: 'Home', tabMemory: 'Memory', tabRules: 'Sharing', tabConnect: 'Connect', tabSettings: 'Settings',
+    sampleBanner: 'You are looking at a made-up sample person. It is cleared automatically when you import your own chats.', clearSamples: 'Clear samples and start',
+    demoBanner: 'Demo mode: this is a made-up person. It is thrown away when you close MindFerry.',
+    welcomeTitle: 'Let every AI you use know you', welcomeLead: 'Drop in your chats with ChatGPT, Claude, Gemini, Grok, DeepSeek and others. MindFerry works out what they know about you — on your own computer — and tells your other AIs, following your rules.',
+    step1: 'Drop in a chat export or paste one chat', step2: 'Sorted, de-duplicated, sensitive bits flagged', step3: 'Copy to web AIs; AI apps on your computer (Claude Code, Codex…) read it automatically',
+    heroTitle: 'Sync once. Chat separately. Sync again later.', syncNow: 'Sync now', syncing: 'Syncing…',
+    autoSync: 'Auto-sync', off: 'Off', every1h: 'Hourly', every6h: 'Every 6 h', every1d: 'Daily', every7d: 'Weekly',
+    lastSync: (t) => `Last sync: ${t}`, never: 'never', neverSynced: 'Not synced yet',
+    syncDone: (r) => `Synced: ${r.added} new, ${r.updated} updated${r.conflicts ? `; ${r.conflicts} changed fact(s) — the newer one wins` : ''}.`,
+    dropTitle: 'Drop your chats here', dropSub: 'An official export .zip, or a single chat (.html .md .txt .json) · processed on this computer · or click to choose',
+    pasteChat: 'Paste a conversation', tryDemo: 'Try it with sample data', howExport: 'How do I export my chats?',
+    importing: (n) => `Reading ${n}…`,
+    imported: (r) => Object.entries(r.imported).map(([c, v]) => `${clientName(c)}: read ${v.messages} message(s), found ${v.new} new fact(s)`).join('; ') + '.',
+    pickSource: 'Which AI is this from?',
+    conflictsTitle: 'Some facts changed (the newer one is used)', conflictLine: (o, n) => `"${o}" → "${n}"`, ack: 'Got it',
+    viewsTitle: 'How each AI sees you', viewsSub: 'Each AI only knows part of you. After a sync, they all know what follows (as your rules allow).',
+    viewsPrivate: (n) => `🔒 ${n} sensitive fact(s), not shared by default`, viewsMore: (n) => `…and ${n} more`,
+    yourAis: 'Your AIs', moreAis: 'Add more AIs', kindMcp: 'App', kindWeb: 'Web',
+    connected: 'Connected ✓', waiting: 'Registered — waiting for its first visit', waitingHint: (n) => `After restarting, ask it: "What do you know about me?"`, notConnected: 'Not connected', paused: 'Paused', factsFrom: (n) => `${n} fact(s) from it`,
+    lastIn: 'received', lastOut: 'to send',
+    copyCard: 'Copy for it', viewCard: 'What it sees', connectBtn: 'Connect', pause: 'Pause sharing', resume: 'Resume sharing', logBtn: 'Access log',
+    importOrPaste: 'Import / paste',
+    presetLabel: { summary: 'Summary', custom: 'Custom', everything: 'Everything' },
+    privacyNote: (d) => `Your data stays on this computer (the exact folder is on the Settings page); MindFerry never goes online. Health, finance, ID numbers, other people, contact details and anything uncertain are not shared by default; ID/card numbers and keys are masked before saving and are never shared.`,
+    memFacts: 'Facts', memChats: 'Conversations', search: 'Search…', stActive: 'Current', stSuperseded: 'Replaced by newer', stAll: 'All',
+    colText: 'Fact', colCategory: 'Category', colSens: 'Sensitivity', colFrom: 'From', noItems: 'Nothing yet. Drop in a chat export on Home, or try the sample data.',
+    chatsHint: 'Search everything you imported (AI replies included). Only AIs you set to "Everything" can search this.', open: 'Open', noChats: 'No results.',
+    counts: (n) => `${n} items`, lock: 'Never share', unlock: 'Unlock', del: 'Delete', confirmDel: 'Delete this fact?',
+    replaced: (t) => `replaces: ${t}`,
+    rulesIntro: 'Choose once per AI; everything else is automatic. If unsure, keep "Summary".',
+    pSummary: 'Summary (recommended)', pSummaryD: 'Safe facts only: work, preferences, projects, city…',
+    pCustom: 'Custom', pCustomD: 'Pick the categories yourself.',
+    pEverything: 'Everything', pEverythingD: 'Includes health, money and other sensitive facts, and lets it search your past chats. Only for an AI you fully trust.',
+    confirmEverything: (n) => `Give ${n} everything, including sensitive facts and your past conversations? ID numbers and keys are still never shared.`,
+    ruleCats: 'Categories to share', ruleMax: 'Max sensitivity', ruleUncertain: 'Also share "uncertain" facts', ruleOthers: 'Accept facts from other AIs', ruleArchive: 'May search past conversations',
+    ruleChars: 'Card length limit', ruleLang: 'Card language', langAuto: 'Auto', save: 'Save', saved: 'Saved', preview: 'Preview what it sees',
+    localTitle: 'AI apps on your computer', connectIntro: 'Click "Connect" and MindFerry registers itself in that app (your previous settings are backed up; disconnect any time). Restart the app afterwards and it will read and save your facts automatically.',
+    disconnect: 'Disconnect', reconnect: 'Reconnect', demoNoConnect: 'This is demo mode, so connecting is off (the demo data disappears when it closes). Close the demo, run mindferry normally, then connect.', manual: 'Manual setup (for technical users)', syncHint: 'Importing already synced everything. MindFerry syncs again by itself when you import more or an AI app saves something new; click to sync right now.', bigText: 'Larger text', normalText: 'Normal text', closeMsg: 'Close',
+    restartHow: { 'claude-code': 'To restart: in the terminal running Claude Code type /exit, then run claude again for a new session.', codex: 'To restart: in the Codex terminal window press Ctrl+C twice, then type codex and press Enter. If you use the Codex desktop app, quit it completely (⌘Q on a Mac) and open it again.', 'gemini-cli': 'To restart: type /quit in Gemini CLI, then run gemini again.', 'claude-desktop': 'To restart: quit Claude Desktop completely (⌘Q on a Mac) and open it again.', cursor: 'To restart: quit Cursor completely (⌘Q on a Mac) and open it again.', default: 'To restart: quit the app completely and open it again.' }, connectedOk: (n) => `Registered in ${n}.`, disconnectedOk: (n) => `${n} disconnected.`,
+    lastSeen: (t) => `Last visit: ${t}`,
+    webTitle: 'Web AIs: how to get your chats',
+    exportSteps: {
+      chatgpt: ['Settings → Data controls → Export data', 'Download the zip from the email', 'Drop the whole zip in'],
+      'claude-web': ['Settings → Privacy → Export data', 'Download the zip from the email', 'Drop the whole zip in'],
+      'gemini-web': ['Open takeout.google.com', 'Select only "My Activity", and within it only "Gemini Apps"', 'Export, then drop the zip in'],
+      'grok-web': ['Grok Settings → Data → Download your data', 'Drop the file in'],
+      deepseek: ['Settings → Data → Export all chats', 'Drop the file in'],
+      kimi: ['Open a chat, right-click the text → Select All → Copy', 'Click "Paste a conversation" on Home'],
+      doubao: ['Open a chat, select all and copy', 'Click "Paste a conversation" on Home'],
+      qwen: ['Open a chat, select all and copy', 'Click "Paste a conversation" on Home'],
+      'local-llm': ['Open WebUI: Settings → Database → Export all chats', 'Drop the JSON in'],
+    },
+    exportNote: 'Menus change from time to time; look under Settings → Data / Privacy. For a single chat, select all, copy and paste.',
+    pasteTitle: 'Paste a conversation', pasteHelp: 'Open the conversation on the AI\'s website. Right-click the chat text → "Select All", right-click → "Copy", then right-click the box below → "Paste". (Shortcuts: ⌘A ⌘C ⌘V on a Mac, Ctrl+A Ctrl+C Ctrl+V on Windows.)', pastePh: 'Paste here…',
+    pasteFrom: 'From', autoDetect: 'Detect automatically', pasteGo: 'Import',
+    cardWhere: {
+      chatgpt: 'Paste into: ChatGPT → Settings → Personalization → Custom instructions (or the first message of a chat)', 'claude-web': 'Paste into: Claude → Settings → Profile preferences (or a Project\'s instructions)',
+      'gemini-web': 'Paste into: the first message of a chat, or a Gem\'s instructions', default: 'Paste into: start a new chat on its website, paste the whole card into the message box (⌘V on a Mac, Ctrl+V on Windows) and send it. Keep the # signs — they are fine.',
+    },
+    close: 'Close', copy: 'Copy', copied: 'Copied — now paste it', cardHint: (n, t) => `It will see ${t} fact(s)${n > t ? ` (of ${n} shareable; length limit)` : ''}.`,
+    logTitle: (n) => `Access log: ${n}`, logEmpty: 'Nothing taken yet.',
+    logAction: { pull: 'read the profile card', 'card copied': 'card copied', search: 'searched', read: 'read a conversation', paused: 'you paused sharing', resumed: 'you resumed sharing' },
+    logLine: (a, n) => `${a}${n ? ` (${n})` : ''}`,
+    setLang: 'Language', setData: 'Data', setDataDir: 'Data folder:', archiveStats: (s) => `${s.messages} archived messages from ${s.conversations} conversations.`,
+    setLog: 'Who took what', setLogSub: 'Every read by every AI is recorded here.', setWipe: 'Delete everything', setWipeSub: 'Deletes all facts, conversations and logs MindFerry stored. This cannot be undone.',
+    setWipeBtn: 'Delete everything', confirmWipe: 'Delete all MindFerry data? This cannot be undone.', wiped: 'Everything was deleted.',
+    cat: { identity: 'About me', work: 'Work', skills: 'Skills', projects: 'Projects', preferences: 'Preferences', communication: 'Communication', location: 'Location', contact: 'Contact', health: 'Health', finance: 'Finance', ids: 'ID numbers', others: 'Other people', other: 'Other' },
+    sens: { public: 'Public', personal: 'Personal', sensitive: 'Sensitive', secret: 'Secret', uncertain: 'Uncertain' },
+  },
+};
+
+let lang = localStorage.getItem('mindferry-lang') || (navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en');
+let META = null, STATUS = null, ruleClient = 'claude-code', memMode = 'facts';
+const t = (k, ...a) => { const v = I18N[lang][k]; return typeof v === 'function' ? v(...a) : v ?? k; };
+const $ = (s) => document.querySelector(s);
+const clientInfoOk = (id) => !!META?.clients.some((c) => c.id === id);
+const clientName = (id) => META?.clients.find((c) => c.id === id)?.name[lang] || id;
+const fmtTime = (iso) => (iso ? new Date(iso).toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : t('never'));
+
+function h(tag, attrs = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (['checked', 'disabled', 'selected', 'value', 'open'].includes(k)) el[k] = v;
+    else el.setAttribute(k, v);
+  }
+  for (const c of children.flat()) if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return el;
+}
+
+class ApiError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
+async function api(path, opts = {}) {
+  let res;
+  try {
+    res = await fetch(path, { ...opts, headers: { 'X-MindFerry-Token': TOKEN, ...(opts.json ? { 'Content-Type': 'application/json' } : {}), ...(opts.headers || {}) }, body: opts.json ? JSON.stringify(opts.json) : opts.body });
+  } catch {
+    throw new ApiError('OFFLINE', lang === 'zh' ? 'MindFerry 已关闭。下一步：在终端里重新运行 mindferry，然后刷新本页。' : 'MindFerry is not running. Next step: run mindferry again in your terminal, then refresh this page.');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(data.error || 'INTERNAL', data.message?.[lang] || res.statusText);
+  return data;
+}
+
+let toastTimer;
+function toast(text, error = false) {
+  const n = $('#toast');
+  const stack = error && !n.classList.contains('hidden') && n.classList.contains('error');
+  if (stack) { n.querySelector('.toast-close')?.remove(); n.append(h('br'), text); } else n.textContent = text;
+  n.classList.toggle('error', error);
+  n.classList.remove('hidden');
+  n.append(' ', h('button', { class: 'toast-close', 'aria-label': t('closeMsg'), onclick: () => n.classList.add('hidden') }, '×'));
+  clearTimeout(toastTimer);
+  if (!error) toastTimer = setTimeout(() => n.classList.add('hidden'), 9000); // errors stay until closed
+}
+const guard = (fn) => async (...a) => { try { await fn(...a); } catch (e) { toast('⚠ ' + e.message, true); } };
+
+function applyI18n() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = lang === 'zh' ? 'MindFerry · AI 记忆中介' : 'MindFerry · cross-AI memory';
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  $('#lang').textContent = lang === 'zh' ? 'English' : '中文';
+}
+
+// ---------------- Home ----------------
+async function refresh() {
+  STATUS = await api('/api/status');
+  const empty = STATUS.items === 0 && STATUS.archive.messages === 0;
+  $('#welcome').classList.toggle('hidden', !empty);
+  $('#syncBar').classList.toggle('hidden', empty);
+  $('#demoBtn').classList.toggle('hidden', !empty);
+  const banner = $('#demoBanner');
+  banner.classList.toggle('hidden', !STATUS.demo && !STATUS.sample);
+  if (STATUS.sample) banner.replaceChildren(t('sampleBanner'), ' ', h('button', { class: 'small-btn', onclick: guard(async () => { await api('/api/sample/clear', { method: 'POST' }); await refresh(); }) }, t('clearSamples')));
+  else banner.textContent = t('demoBanner');
+  $('#lastSync').textContent = STATUS.lastSyncAt ? t('lastSync', fmtTime(STATUS.lastSyncAt)) : t('neverSynced');
+  $('#autoSync').value = String(STATUS.settings.autoSyncMinutes || 0);
+  $('#privacyNote').textContent = t('privacyNote', STATUS.dataDir);
+  $('#syncBtn').title = t('syncHint');
+  $('#syncHint').textContent = t('syncHint');
+  renderClients();
+  await Promise.all([renderViews(), renderConflicts()]);
+}
+
+async function renderViews() {
+  const views = await api('/api/views');
+  const sources = Object.keys(views).filter((k) => views[k].length);
+  $('#viewsSection').classList.toggle('hidden', !sources.length);
+  $('#views').replaceChildren(...sources.map((src) => {
+    const all = views[src];
+    const open = all.filter((i) => ['public', 'personal'].includes(i.sensitivity));
+    const hidden = all.length - open.length;
+    const shown = open.slice(0, 6);
+    return h('div', { class: 'view' },
+      h('h3', {}, lang === 'zh' ? [h('b', {}, clientName(src)), ' 眼中的你'] : ['How ', h('b', {}, clientName(src)), ' sees you']),
+      h('ul', {},
+        shown.map((i) => h('li', {}, i.text)),
+        open.length > shown.length ? h('li', { class: 'private' }, t('viewsMore', open.length - shown.length)) : null,
+        hidden ? h('li', { class: 'private' }, t('viewsPrivate', hidden)) : null));
+  }));
+}
+
+function clientCard(c) {
+  const info = META.clients.find((x) => x.id === c.id);
+  const isMcp = c.kind === 'mcp';
+  const status = c.paused ? h('span', { class: 'badge paused' }, t('paused'))
+    : isMcp ? h('span', { class: 'badge' + (c.lastSeenAt ? ' ok' : c.connectedAt ? ' wait' : '') }, c.lastSeenAt ? t('connected') : c.connectedAt ? t('waiting') : t('notConnected'))
+      : h('span', { class: 'badge' }, t('kindWeb'));
+  const actions = [];
+  if (!c.enabled) {
+    if (isMcp) actions.push(h('button', { class: 'primary', onclick: guard(() => (STATUS.demo || STATUS.sample ? switchTab('connect') : doConnect(c.id))) }, t('connectBtn')));
+    else actions.push(h('button', { onclick: () => openPaste(c.id) }, t('importOrPaste')));
+  } else {
+    if (!isMcp) actions.push(h('button', { class: 'primary', onclick: guard(() => openCard(c.id)) }, t('copyCard')));
+    else if (!c.lastSeenAt && !c.connectedAt) actions.push(h('button', { class: 'primary', onclick: guard(() => (STATUS.demo || STATUS.sample ? switchTab('connect') : doConnect(c.id))) }, t('connectBtn')));
+    else if (!c.lastSeenAt) actions.push(h('div', { class: 'muted small hint' }, (t('restartHow')[c.id] || t('restartHow').default)));
+    else actions.push(h('button', { onclick: guard(() => openCard(c.id, true)) }, t('viewCard')));
+    actions.push(h('button', { class: 'ghost', onclick: guard(async () => { await api(`/api/clients/${c.id}/paused`, { method: 'PUT', json: { paused: !c.paused } }); refresh(); }) }, c.paused ? t('resume') : t('pause')));
+    actions.push(h('button', { class: 'ghost', onclick: guard(() => openLog(c.id)) }, t('logBtn')));
+  }
+  return h('div', { class: 'client' },
+    h('h3', {}, info.name[lang], status),
+    info.note ? h('div', { class: 'muted small' }, info.note[lang]) : null,
+    c.enabled ? h('div', { class: 'muted small' }, isMcp && c.lastSeenAt ? t('lastSeen', fmtTime(c.lastSeenAt)) : t('lastSync', fmtTime(c.lastSyncAt))) : null,
+    c.enabled ? h('div', { class: 'stats' },
+      h('span', {}, h('b', {}, c.known), ' ', h('span', { class: 'muted small' }, lang === 'zh' ? '条来自它' : 'from it')),
+      h('span', {}, h('b', {}, '+' + c.pendingOut), ' ', h('span', { class: 'muted small' }, t('lastOut'))),
+      h('button', { class: 'badge ' + (c.rule.preset === 'everything' ? 'all' : ''), title: t('tabRules'), onclick: () => { ruleClient = c.id; switchTab('rules'); } }, t('presetLabel')[c.rule.preset])) : null,
+    h('div', { class: 'actions' }, actions));
+}
+
+function renderClients() {
+  const on = STATUS.clients.filter((c) => c.enabled);
+  const off = STATUS.clients.filter((c) => !c.enabled);
+  $('#aisSection h2').classList.toggle('hidden', !on.length);
+  $('#clients').replaceChildren(...on.map(clientCard));
+  $('#clientsMore').replaceChildren(...off.map(clientCard));
+  $('#moreAis').open = !on.length;
+}
+
+async function renderConflicts() {
+  const box = $('#conflicts');
+  if (!STATUS.conflicts) { box.classList.add('hidden'); return; }
+  const { items } = await api('/api/items?status=active');
+  const open = items.filter((i) => i.conflict && !i.conflict.acknowledged);
+  box.replaceChildren(
+    h('h4', {}, t('conflictsTitle')),
+    h('ul', {}, open.map((i) => h('li', {}, t('conflictLine', i.conflict.previousText, i.text), ' ',
+      h('button', { class: 'link', onclick: guard(async () => { await api(`/api/items/${i.id}`, { method: 'PATCH', json: { ackConflict: true } }); refresh(); }) }, t('ack'))))));
+  box.classList.toggle('hidden', !open.length);
+}
+
+const doSync = guard(async () => {
+  const b = $('#syncBtn');
+  b.disabled = true; b.textContent = t('syncing');
+  try { toast(t('syncDone', await api('/api/sync', { method: 'POST' }))); await refresh(); }
+  finally { b.disabled = false; b.textContent = t('syncNow'); }
+});
+
+async function importFiles(files, client) {
+  for (const f of files) {
+    toast(t('importing', f.name));
+    try {
+      const r = await api('/api/import' + (client ? `?client=${client}` : ''), { method: 'POST', body: f, headers: { 'X-Filename': encodeURIComponent(f.name) } });
+      toast(t('imported', r));
+    } catch (e) {
+      if (e.code === 'FILE_UNRECOGNIZED') pickSource((id) => importFiles([f], id));
+      else toast('⚠ ' + f.name + ' — ' + e.message, true);
+    }
+  }
+  await refresh();
+}
+
+function pickSource(then) {
+  $('#pickButtons').replaceChildren(...META.clients.filter((c) => c.kind === 'web').map((c) =>
+    h('button', { type: 'button', onclick: () => { $('#pickDialog').close(); then(c.id); } }, c.name[lang])));
+  $('#pickDialog').showModal();
+}
+
+function openPaste(client) {
+  $('#pasteClient').replaceChildren(
+    h('option', { value: '' }, t('autoDetect')),
+    ...META.clients.filter((c) => c.kind === 'web').map((c) => h('option', { value: c.id, selected: c.id === client }, c.name[lang])));
+  $('#pasteText').value = '';
+  $('#pasteDialog').showModal();
+  $('#pasteText').focus();
+}
+
+async function submitPaste(e) {
+  e.preventDefault();
+  const text = $('#pasteText').value;
+  const client = $('#pasteClient').value || undefined;
+  try {
+    const r = await api('/api/paste', { method: 'POST', json: { text, client } });
+    $('#pasteDialog').close();
+    toast(t('imported', r));
+    await refresh();
+  } catch (err) {
+    if (err.code === 'FILE_UNRECOGNIZED') { $('#pasteDialog').close(); pickSource(async (id) => { try { const r = await api('/api/paste', { method: 'POST', json: { text, client: id } }); toast(t('imported', r)); await refresh(); } catch (e2) { toast('⚠ ' + e2.message, true); } }); }
+    else toast('⚠ ' + err.message, true);
+  }
+}
+
+async function openCard(id, viewOnly = false) {
+  const card = await api('/api/card/' + id);
+  $('#cardTitle').textContent = clientName(id);
+  $('#toast').classList.add('hidden');
+  $('#cardWhere').textContent = viewOnly ? '' : (t('cardWhere')[id] || t('cardWhere').default);
+  $('#cardText').value = card.text;
+  $('#cardHint').textContent = t('cardHint', card.total, card.itemIds.length);
+  const copy = $('#copyBtn');
+  copy.classList.toggle('hidden', viewOnly);
+  copy.textContent = t('copy');
+  copy.onclick = guard(async (e) => {
+    e.preventDefault();
+    try { await navigator.clipboard.writeText(card.text); } catch { $('#cardText').select(); document.execCommand('copy'); }
+    await api(`/api/card/${id}/delivered`, { method: 'POST' });
+    copy.textContent = t('copied');
+    refresh();
+  });
+  $('#cardDialog').showModal();
+  $('#cardText').scrollTop = 0;
+  (viewOnly ? $('#cardDialog button[value=cancel]') : copy).focus();
+}
+
+async function openLog(id) {
+  const { log } = await api('/api/access-log?client=' + id);
+  $('#logTitle').textContent = t('logTitle', clientName(id));
+  $('#logList').replaceChildren(...(log.length ? log.map(logLi) : [h('li', { class: 'muted' }, t('logEmpty'))]));
+  $('#logDialog').showModal();
+}
+const logLi = (e) => h('li', {}, h('span', { class: 'muted' }, fmtTime(e.at) + ' · '), h('b', {}, clientName(e.client)), ' ',
+  t('logLine', t('logAction')[e.action] || e.action, e.count), e.detail ? h('span', { class: 'muted' }, ` “${e.detail}”`) : null);
+
+async function doConnect(id) {
+  const r = await api('/api/connect/' + id, { method: 'POST' });
+  toast(t('connectedOk', clientName(id)) + (r.backup ? (lang === 'zh' ? '（原设置已备份）' : ' (backup saved) ') : ' ') + (t('restartHow')[id] || t('restartHow').default) + ' ' + t('waitingHint', clientName(id)));
+  await refresh();
+  if (document.querySelector('nav button.active').dataset.tab === 'connect') renderConnect();
+}
+
+// ---------------- Memory ----------------
+async function renderMemory() {
+  $('#factsPane').classList.toggle('hidden', memMode !== 'facts');
+  $('#chatsPane').classList.toggle('hidden', memMode !== 'chats');
+  $('#statusFilter').classList.toggle('hidden', memMode !== 'facts');
+  document.querySelectorAll('[data-mem]').forEach((b) => b.classList.toggle('active', b.dataset.mem === memMode));
+  return memMode === 'facts' ? renderItems() : renderChats();
+}
+
+async function renderItems() {
+  const q = encodeURIComponent($('#q').value.trim());
+  const { items } = await api(`/api/items?status=${$('#statusFilter').value}&q=${q}`);
+  $('#counts').textContent = t('counts', items.length);
+  $('#emptyItems').classList.toggle('hidden', items.length > 0);
+  const patch = guard(async (id, body) => { await api(`/api/items/${id}`, { method: 'PATCH', json: body }); renderItems(); });
+  $('#itemRows').replaceChildren(...items.map((i) => h('tr', { class: i.locked ? 'locked' : '' },
+    h('td', {}, i.text, i.conflict ? h('span', { class: 'tag-conflict' }, t('replaced', i.conflict.previousText)) : null),
+    h('td', {}, h('select', { 'aria-label': t('colCategory'), onchange: (e) => patch(i.id, { category: e.target.value }) },
+      META.categories.map((c) => h('option', { value: c, selected: c === i.category }, t('cat')[c])))),
+    h('td', {}, i.sensitivity === 'secret' ? h('span', { class: 'sens-secret' }, t('sens').secret)
+      : h('select', { class: 'sens-' + i.sensitivity, 'aria-label': t('colSens'), onchange: (e) => patch(i.id, { sensitivity: e.target.value }) },
+        META.sensitivities.filter((s) => s !== 'secret').map((s) => h('option', { value: s, selected: s === i.sensitivity }, t('sens')[s])))),
+    h('td', { class: 'small muted' }, i.sources.map((s) => clientName(s.client)).join(', ')),
+    h('td', { class: 'small' },
+      h('button', { class: 'link', onclick: () => patch(i.id, { locked: !i.locked }) }, i.locked ? t('unlock') : t('lock')), ' · ',
+      h('button', { class: 'link', onclick: () => { if (confirm(t('confirmDel'))) patch(i.id, { delete: true }); } }, t('del'))))));
+}
+
+async function renderChats() {
+  const q = $('#q').value.trim();
+  const { results } = await api('/api/archive?q=' + encodeURIComponent(q));
+  $('#counts').textContent = q ? t('counts', results.length) : '';
+  $('#chatResults').replaceChildren(...(q && !results.length ? [h('li', { class: 'muted' }, t('noChats'))] : results.map((r) => h('li', {},
+    h('div', { class: 'meta' }, `${clientName(r.client)} · ${r.title || ''} · ${r.role === 'user' ? (lang === 'zh' ? '你' : 'you') : 'AI'} · ${fmtTime(r.at)} `,
+      r.conv ? h('button', { class: 'link', onclick: guard(() => openConversation(r.client, r.conv, r.title)) }, t('open')) : null),
+    h('div', {}, r.snippet)))));
+}
+
+async function openConversation(client, conv, title) {
+  const { messages } = await api(`/api/conversation?client=${encodeURIComponent(client)}&conv=${encodeURIComponent(conv)}`);
+  $('#logTitle').textContent = `${clientName(client)} · ${title || ''}`;
+  $('#logList').replaceChildren(...messages.map((m) => h('li', {}, h('b', {}, m.role === 'user' ? (lang === 'zh' ? '你：' : 'You: ') : clientName(client) + ': '), m.text)));
+  $('#logDialog').showModal();
+}
+
+// ---------------- Rules ----------------
+function renderRules() {
+  $('#ruleClients').replaceChildren(...STATUS.clients.map((c) => h('li', {},
+    h('button', { class: c.id === ruleClient ? 'active' : '', onclick: () => { ruleClient = c.id; renderRules(); } },
+      h('span', {}, clientName(c.id)), h('span', { class: 'badge' + (c.rule.preset === 'everything' ? ' all' : '') }, t('presetLabel')[c.rule.preset])))));
+  const c = STATUS.clients.find((x) => x.id === ruleClient);
+  const r = c.rule;
+  const setPreset = guard(async (preset) => {
+    if (preset === 'everything' && r.preset !== 'everything' && !confirm(t('confirmEverything', clientName(ruleClient)))) return;
+    await api('/api/rules/' + ruleClient, { method: 'PUT', json: preset === 'custom' ? { ...r, preset: 'custom' } : { preset } });
+    toast(t('saved')); await refresh(); renderRules();
+  });
+  const presets = h('div', { class: 'presets' },
+    [['summary', 'pSummary', 'pSummaryD'], ['custom', 'pCustom', 'pCustomD'], ['everything', 'pEverything', 'pEverythingD']].map(([p, k, d]) =>
+      h('button', { type: 'button', class: 'preset' + (r.preset === p ? ' active' : ''), 'aria-pressed': String(r.preset === p), onclick: () => setPreset(p) }, h('b', {}, t(k)), h('span', {}, t(d)))));
+  const cats = META.categories.filter((x) => x !== 'ids');
+  const custom = h('form', { class: r.preset === 'custom' ? '' : 'hidden', onsubmit: guard(async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    await api('/api/rules/' + ruleClient, { method: 'PUT', json: {
+      preset: 'custom', categories: fd.getAll('cat'), maxSensitivity: fd.get('max'), includeUncertain: fd.get('unc') === 'on',
+      acceptFromOthers: fd.get('oth') === 'on', archiveAccess: fd.get('arc') === 'on', maxChars: Number(fd.get('chars')), lang: fd.get('lang'),
+    } });
+    toast(t('saved')); await refresh(); renderRules();
+  }) },
+    h('strong', {}, t('ruleCats')),
+    h('div', { class: 'cats' }, cats.map((k) => h('label', {}, h('input', { type: 'checkbox', name: 'cat', value: k, checked: r.categories.includes(k) }), ' ', t('cat')[k]))),
+    h('div', { class: 'row' },
+      h('label', {}, t('ruleMax') + ' ', h('select', { name: 'max' }, ['public', 'personal', 'sensitive'].map((s) => h('option', { value: s, selected: s === r.maxSensitivity }, t('sens')[s])))),
+      h('label', {}, t('ruleChars') + ' ', h('input', { type: 'number', name: 'chars', min: 200, max: 20000, step: 100, value: String(r.maxChars) })),
+      h('label', {}, t('ruleLang') + ' ', h('select', { name: 'lang' }, [['auto', t('langAuto')], ['zh', '中文'], ['en', 'English']].map(([v, l]) => h('option', { value: v, selected: v === r.lang }, l))))),
+    h('div', { class: 'row' },
+      h('label', {}, h('input', { type: 'checkbox', name: 'unc', checked: r.includeUncertain }), ' ', t('ruleUncertain')),
+      h('label', {}, h('input', { type: 'checkbox', name: 'oth', checked: r.acceptFromOthers }), ' ', t('ruleOthers')),
+      h('label', {}, h('input', { type: 'checkbox', name: 'arc', checked: r.archiveAccess }), ' ', t('ruleArchive'))),
+    h('div', { class: 'row' }, h('button', { class: 'primary', type: 'submit' }, t('save'))));
+  $('#ruleEditor').replaceChildren(h('h3', {}, clientName(ruleClient)), presets, custom,
+    h('div', { class: 'row' }, h('button', { type: 'button', class: 'ghost', onclick: guard(() => openCard(ruleClient, true)) }, t('preview'))));
+}
+
+// ---------------- Connect ----------------
+function renderConnect() {
+  const mcp = STATUS.clients.filter((c) => c.kind === 'mcp');
+  $('#connectList').replaceChildren(...(STATUS.demo || STATUS.sample ? [h('p', { class: 'conflicts' }, STATUS.demo ? t('demoNoConnect') : t('sampleBanner'))] : []), ...mcp.map((c) => {
+    const info = META.clients.find((x) => x.id === c.id);
+    const can = META.autoConnect[c.id];
+    return h('div', { class: 'connect-item' },
+      h('header', {},
+        h('div', {}, h('h3', {}, info.name[lang]),
+          h('div', { class: 'muted small' }, c.lastSeenAt ? `${t('connected')} · ${t('lastSeen', fmtTime(c.lastSeenAt))}` : c.connectedAt ? `${t('waiting')} — ${t('restartHow')[c.id] || t('restartHow').default}` : (info.note?.[lang] || t('notConnected')))),
+        h('div', { class: 'row' },
+          can && !STATUS.demo && !STATUS.sample ? h('button', { class: c.lastSeenAt || c.connectedAt ? '' : 'primary', onclick: guard(() => doConnect(c.id)) }, c.lastSeenAt || c.connectedAt ? t('reconnect') : t('connectBtn')) : null,
+          can && !STATUS.demo && !STATUS.sample && (c.connectedAt || c.lastSeenAt) ? h('button', { class: 'ghost', onclick: guard(async () => { await api('/api/disconnect/' + c.id, { method: 'POST' }); toast(t('disconnectedOk', info.name[lang])); await refresh(); renderConnect(); }) }, t('disconnect')) : null)),
+      h('details', {}, h('summary', { class: 'small muted' }, t('manual')), h('pre', { class: 'snip' }, META.snippets[c.id] || '')));
+  }));
+  $('#exportSteps').replaceChildren(
+    ...Object.entries(t('exportSteps')).map(([id, steps]) => h('div', { class: 'card' }, h('h3', {}, clientName(id)), h('ol', { class: 'small' }, steps.map((s) => h('li', {}, s))))),
+    h('p', { class: 'muted small' }, t('exportNote')));
+}
+
+// ---------------- Settings ----------------
+async function renderSettings() {
+  $('#dataDir').textContent = STATUS.dataDir;
+  $('#archiveStats').textContent = t('archiveStats', STATUS.archive);
+  const { log } = await api('/api/access-log');
+  $('#globalLog').replaceChildren(...(log.length ? log.slice(0, 100).map(logLi) : [h('li', { class: 'muted' }, t('logEmpty'))]));
+}
+
+// ---------------- wiring ----------------
+function switchTab(name) {
+  if (location.hash.slice(1).split('&')[0] !== name) history.replaceState(null, '', name === 'home' ? location.pathname : '#' + name);
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + name));
+  const run = guard(async () => {
+    if (name === 'memory') await renderMemory();
+    if (name === 'rules') renderRules();
+    if (name === 'connect') renderConnect();
+    if (name === 'settings') await renderSettings();
+  });
+  run();
+}
+
+function applyZoom() {
+  const big = localStorage.getItem('mindferry-big') === '1';
+  document.documentElement.style.zoom = big ? '1.4' : '';
+  document.documentElement.classList.toggle('big', big);
+  $('#bigText').textContent = big ? t('normalText') : t('bigText');
+}
+
+function setLang(l) {
+  lang = l;
+  localStorage.setItem('mindferry-lang', lang);
+  api('/api/settings', { method: 'PUT', json: { uiLang: lang } }).catch(() => {});
+  applyI18n();
+  applyZoom();
+  refresh().then(() => switchTab(document.querySelector('nav button.active').dataset.tab)).catch((e) => toast('⚠ ' + e.message, true));
+}
+
+document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+$('#lang').addEventListener('click', () => setLang(lang === 'zh' ? 'en' : 'zh'));
+$('#bigText').addEventListener('click', () => { localStorage.setItem('mindferry-big', localStorage.getItem('mindferry-big') === '1' ? '0' : '1'); applyZoom(); });
+document.querySelectorAll('[data-setlang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.setlang)));
+$('#syncBtn').addEventListener('click', doSync);
+$('#autoSync').addEventListener('change', guard((e) => api('/api/settings', { method: 'PUT', json: { autoSyncMinutes: Number(e.target.value) } })));
+$('#pasteBtn').addEventListener('click', () => openPaste());
+$('#pasteForm').addEventListener('submit', submitPaste);
+$('#demoBtn').addEventListener('click', guard(async () => { await api('/api/demo', { method: 'POST', json: { lang } }); await refresh(); }));
+$('#howExport').addEventListener('click', (e) => { e.preventDefault(); switchTab('connect'); setTimeout(() => $('#exportGuide').scrollIntoView({ behavior: 'smooth' }), 50); });
+$('#wipeBtn').addEventListener('click', guard(async () => {
+  if (!confirm(t('confirmWipe'))) return;
+  await api('/api/wipe', { method: 'POST', json: { confirm: 'DELETE' } });
+  toast(t('wiped')); await refresh(); renderSettings();
+}));
+document.querySelectorAll('[data-mem]').forEach((b) => b.addEventListener('click', () => { memMode = b.dataset.mem; guard(renderMemory)(); }));
+const drop = $('#drop');
+drop.addEventListener('click', () => $('#fileInput').click());
+drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#fileInput').click(); } });
+$('#fileInput').addEventListener('change', (e) => { importFiles([...e.target.files]); e.target.value = ''; });
+drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); importFiles([...e.dataTransfer.files]); });
+// Dropping anywhere on the page works too (no accidental navigation to the file).
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('drop', (e) => { if (!drop.contains(e.target)) { e.preventDefault(); if (e.dataTransfer?.files?.length) importFiles([...e.dataTransfer.files]); } });
+let qTimer;
+$('#q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(guard(renderMemory), 220); });
+$('#statusFilter').addEventListener('change', guard(renderItems));
+setInterval(() => {
+  const tab = document.querySelector('nav button.active').dataset.tab;
+  if (document.hidden || document.querySelector('dialog[open]') || !['home', 'connect'].includes(tab)) return;
+  const waiting = STATUS?.clients?.some((c) => c.connectedAt && !c.lastSeenAt);
+  if (!waiting && (Date.now() - (window.__lastAuto || 0)) < 15000) return;
+  window.__lastAuto = Date.now();
+  refresh().then(() => { if (tab === 'connect') renderConnect(); }).catch(() => {});
+}, 4000);
+
+try {
+  META = await api('/api/meta');
+  if (!localStorage.getItem('mindferry-lang') && META.lang) lang = META.lang === 'zh' || navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  // Deep links: #memory, #rules, #connect, #settings, #home&card=chatgpt, #home&paste, …&lang=en
+  const hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.get('lang') === 'zh' || hp.get('lang') === 'en') lang = hp.get('lang');
+  applyI18n();
+  applyZoom();
+  if (STATUS === null && META) api('/api/settings', { method: 'PUT', json: { uiLang: lang } }).catch(() => {});
+  await refresh();
+  const tab = [...hp.keys()].find((k) => ['home', 'memory', 'rules', 'connect', 'settings'].includes(k));
+  if (tab && tab !== 'home') switchTab(tab);
+  if (hp.get('rule') && clientInfoOk(hp.get('rule'))) { ruleClient = hp.get('rule'); switchTab('rules'); }
+  if (hp.get('card') && clientInfoOk(hp.get('card'))) await openCard(hp.get('card'));
+  if (hp.has('paste')) openPaste();
+  if (hp.get('q')) { $('#q').value = hp.get('q'); if (hp.get('mem') === 'chats') memMode = 'chats'; await renderMemory(); }
+} catch (e) {
+  applyI18n();
+  toast('⚠ ' + e.message, true);
+}

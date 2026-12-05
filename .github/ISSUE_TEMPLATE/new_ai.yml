@@ -1,0 +1,15 @@
+name: Support another AI / 支持新的 AI
+description: Ask for an importer or a connector / 请求新的导入格式或接入方式
+labels: [adapter]
+body:
+  - type: input
+    id: ai
+    attributes:
+      label: Which AI? / 哪个 AI？
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How can its chats be exported, or does it support MCP? / 它怎么导出聊天记录，或者支持 MCP 吗？
+      description: Describe the export file's structure (field names), not its contents. / 描述导出文件的结构（字段名），不要贴内容。

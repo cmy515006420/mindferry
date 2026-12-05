@@ -1,0 +1,12 @@
+[
+  {
+    "id": "ds-0001",
+    "title": "学英语",
+    "inserted_at": "2025-05-02T12:00:00+08:00",
+    "mapping": {
+      "root": { "id": "root", "message": null },
+      "1": { "id": "1", "message": { "inserted_at": "2025-05-02T12:00:00+08:00", "model": "deepseek-chat", "fragments": [ { "type": "REQUEST", "content": "我在准备雅思，目标 7 分。每天早上背单词。" } ] } },
+      "2": { "id": "2", "message": { "inserted_at": "2025-05-02T12:00:09+08:00", "model": "deepseek-chat", "fragments": [ { "type": "THINK", "content": "用户在备考…" }, { "type": "RESPONSE", "content": "好的！我是一个AI助手，这是一份计划……" } ] } }
+    }
+  }
+]

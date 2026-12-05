@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+  "name": "io.github.cmy515006420/mindferry",
+  "title": "MindFerry",
+  "description": "Local cross-AI memory: sync what ChatGPT, Claude, Gemini and coding agents know about you.",
+  "repository": { "url": "https://github.com/cmy515006420/mindferry", "source": "github" },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "mindferry",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" },
+      "packageArguments": [
+        { "type": "positional", "value": "mcp" },
+        { "type": "named", "name": "--client", "value": "other-mcp" }
+      ]
+    }
+  ]
+}

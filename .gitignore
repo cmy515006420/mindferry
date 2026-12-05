@@ -1,0 +1,18 @@
+node_modules/
+.local-data/
+.private-denylist
+*.log
+.DS_Store
+/tmp/
+*.zip
+!examples/**/*.zip
+.claude/
+# internal working docs (never published)
+进度.md
+HANDOFF.md
+产品圣经.md
+里程碑.md
+docs/发布/
+docs/测试/
+docs/预判与预案.md
+docs/收尾.md
