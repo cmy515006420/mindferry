@@ -19,7 +19,11 @@
 
 - **Copy** buttons say when they worked; if the browser blocks copying, the text is selected so you can press Ctrl+C / ⌘C.
 - **Connect** shows which config file changed and where its backup is.
-- **Let a connected AI help tidy up**: unless that AI has **Everything**, private sentences (health, money, IDs, other people, contact details) are blanked before it reads them, and a paused AI is refused.
+- **Let a connected AI help tidy up**: each sentence is checked against that AI's own rule and blanked if it couldn't receive it; web AIs can't be the organizer; a paused AI is refused.
+- Religion, politics, sexuality, criminal record and immigration status are treated as sensitive; more medicine and health words are recognised.
+- **Delete for good** also covers AI replies that repeat the words, copies kept by **Delete everything**, and later imports of the same sentence.
+- One-click connect for Claude Code works when a custom data folder is set; `.ndjson` files import; `--data=dir` style flags work and unknown flags are refused.
+- Extraction: lead-ins ("Actually…", 其实…), Chinese changes (我不吃素了, 搬到…), quoted documents and role-play, compound sentences.
 - **Web connection**: every call inside a JSON-RPC batch counts toward the rate limit, and batches are capped at 20 calls.
 - If `store.json` is damaged, MindFerry falls back to the last-good copy instead of starting empty.
 - **About me**: lines are in the first person, duplicates are merged, and time-bound lines carry their date.
