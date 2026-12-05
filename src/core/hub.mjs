@@ -341,6 +341,11 @@ export class Hub {
     return this.store.update((state) => {
       if (patch.autoSyncMinutes !== undefined) state.settings.autoSyncMinutes = Math.max(0, Math.min(10080, Number(patch.autoSyncMinutes) || 0));
       if (patch.uiLang && ['zh', 'en'].includes(patch.uiLang)) state.settings.uiLang = patch.uiLang;
+      if (typeof patch.watchDownloads === 'boolean') {
+        if (patch.watchDownloads && !state.settings.watchDownloads) state.settings.watchSince = new Date().toISOString();
+        state.settings.watchDownloads = patch.watchDownloads;
+      }
+      if (typeof patch.watchDir === 'string' && patch.watchDir.trim()) state.settings.watchDir = patch.watchDir.trim();
       return state.settings;
     });
   }

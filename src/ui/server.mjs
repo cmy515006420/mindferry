@@ -12,6 +12,7 @@ import { CATEGORIES, SENSITIVITY } from '../core/classify.mjs';
 import { defaultRule } from '../core/rules.mjs';
 import { toMarkdown } from '../core/export.mjs';
 import { Remote } from '../remote.mjs';
+import { DownloadWatcher } from '../watch.mjs';
 import { FriendlyError, toFriendly } from '../core/errors.mjs';
 import { snippets, connect, disconnect, canAutoConnect } from '../connect.mjs';
 import { loadDemo } from '../demo.mjs';
@@ -62,6 +63,8 @@ export function createApp(hub, { port, demo = false, lang = 'zh', remotePort = n
   // Real install with the sample person loaded: the first real import clears the samples.
   const clearSamples = async () => { if (sampleLoaded()) await hub.wipe({ keepCopy: false }); };
   const remote = new Remote(hub, { port: remotePort ?? (port ? port + 11 : 0) });
+  const watcher = new DownloadWatcher(hub);
+  if (!demo && hub.read().settings?.watchDownloads) watcher.start();
   const known = (id) => { if (!clientInfo(id)) throw new FriendlyError('UNKNOWN_CLIENT', { id }, 404); return id; };
 
   async function api(req, res, url) {
@@ -162,7 +165,13 @@ export function createApp(hub, { port, demo = false, lang = 'zh', remotePort = n
     if (M === 'POST' && p.startsWith('/api/connect/') && sampleLoaded()) throw new FriendlyError('SAMPLE_LOADED', {}, 409);
     if (M === 'POST' && (r = m(/^\/api\/connect\/([\w-]+)$/))) { const out = connect(known(r[1])); await hub.setConnected(r[1], true); return send(res, 200, out); }
     if (M === 'POST' && (r = m(/^\/api\/disconnect\/([\w-]+)$/))) { const out = disconnect(known(r[1])); await hub.setConnected(r[1], false); return send(res, 200, out); }
-    if (M === 'PUT' && p === '/api/settings') return send(res, 200, await hub.updateSettings(await json(req)));
+    if (M === 'PUT' && p === '/api/settings') {
+      const body = await json(req);
+      if (demo) delete body.watchDownloads;
+      const out = await hub.updateSettings(body);
+      if (out.watchDownloads) watcher.start(); else watcher.stop();
+      return send(res, 200, out);
+    }
     if (M === 'POST' && p === '/api/demo') {
       if (hub.status().items > 0 && !demo) throw new FriendlyError('BAD_REQUEST');
       const body = await json(req);
@@ -205,7 +214,7 @@ export function createApp(hub, { port, demo = false, lang = 'zh', remotePort = n
       return send(res, f.status || 500, f.toJSON());
     }
   });
-  return { server, token, remote };
+  return { server, token, remote, watcher };
 }
 
 /** Background auto-sync while the UI runs (settings.autoSyncMinutes > 0). */
