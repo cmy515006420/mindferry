@@ -26,6 +26,9 @@
 - Extraction: lead-ins ("Actually…", 其实…), Chinese changes (我不吃素了, 搬到…), quoted documents and role-play, compound sentences.
 - Chinese extraction picks up much more: hometown (老家), "I'm not…" (不是/不再), weekday routines (每周三…), reply rules (以后…用…, 别用表格), "我觉得我…"; small talk, shopping tasks and filler (lol, 笑死) are ignored.
 - **Make one for an AI**: Copy and Save as a file wait for the preview to finish, so they always match what you see.
+- Picking an AI to help tidy up now shows what it will read and asks first.
+- **About me** sections share their room, and a section that still has more says so ("+N more").
+- `mindferry --help` and other read-only commands no longer create an empty data folder.
 - **Web connection**: every call inside a JSON-RPC batch counts toward the rate limit, and batches are capped at 20 calls.
 - If `store.json` is damaged, MindFerry falls back to the last-good copy instead of starting empty.
 - **About me**: lines are in the first person, duplicates are merged, and time-bound lines carry their date.
