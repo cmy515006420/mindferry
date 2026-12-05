@@ -85,7 +85,7 @@ Missing one? Adding an AI is a small change: see [ADAPTERS](docs/en/ADAPTERS.md)
 
 - **Your data stays on your computer**, in one folder (`~/.mindferry` on Mac and Linux, `%USERPROFILE%\.mindferry` on Windows). No account, no analytics, no update checks.
 - **Sensitive things aren't shared unless you say so.** Health, money, ID numbers, other people, contact details and anything MindFerry isn't sure about stay private by default.
-- **Secrets are masked before they're even saved.** ID, passport and card numbers, API keys and passwords become placeholders like `[ssn:••••20]` and can never be shared.
+- **ID numbers and keys are masked on import.** ID, passport and card numbers, API keys and passwords become placeholders like `[ssn:••••20]` before anything is saved, and never go into any profile or card. (Phone numbers and emails are not masked; they're kept private by default.)
 - **Each AI gets just what it needs.** Coding assistants don't get your city; chat AIs get the general safe set. You can widen or narrow this per AI, or give one AI **Everything**.
 - **You can see and undo things.** Every read is logged, any AI can be paused, deleted facts can be restored, and **Delete everything** keeps a recoverable copy for 7 days unless you choose **Delete for good**.
 
@@ -165,7 +165,7 @@ The npm package isn't published yet, so run commands through `npx -y github:cmy5
 
 ### Architecture
 
-Node.js ≥ 22, ES modules, zero runtime dependencies, no build step. Rule-based extraction (English and Chinese), no LLM. Importers → masked archive + inbox → `sync()` (classify, merge, newer wins) → per-AI rules → profile / card / MCP. Details: [DESIGN](docs/en/DESIGN.md). How it compares with other memory tools: [COMPARISON](docs/en/COMPARISON.md). Plans: [ROADMAP](docs/en/ROADMAP.md).
+Node.js ≥ 22, ES modules, zero runtime dependencies, no build step. Core extraction is rule-based (English and Chinese), so no LLM is needed. Optional smarter tidy-ups, off by default, can use a model on your own computer or one AI you pick. Importers → masked archive + inbox → `sync()` (classify, merge, newer wins) → per-AI rules → profile / card / MCP. Details: [DESIGN](docs/en/DESIGN.md). How it compares with other memory tools: [COMPARISON](docs/en/COMPARISON.md). Plans: [ROADMAP](docs/en/ROADMAP.md).
 
 CI runs the unit tests and a smoke test (start the app, import, sync, MCP handshake) on macOS, Windows and Linux.
 

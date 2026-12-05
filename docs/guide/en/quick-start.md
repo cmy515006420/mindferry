@@ -31,4 +31,4 @@ Download your chat history from ChatGPT, Claude, Gemini, Grok or DeepSeek ([how,
 
 That's it. Later, drop in a fresh export and click **Sync now**; only what's new is added.
 
-Questions? See the [FAQ](faq.md). Want more control? See [Advanced](advanced.md).
+Day to day, see [Everyday use](everyday.md). Questions? See the [FAQ](faq.md). Want more control? See [Advanced](advanced.md).

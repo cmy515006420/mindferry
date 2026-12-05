@@ -31,7 +31,9 @@ Not by itself. MindFerry has no account, no server, no analytics and no update c
 
 ## Does it use an AI model or an LLM?
 
-No. Facts are picked out with rules, offline, in English and Chinese. It's fast, free and private, but it misses some facts and occasionally keeps an odd one. You can edit, re-categorize, lock (**Never share**) or delete any fact. An optional local model is on the [roadmap](../../en/ROADMAP.md).
+Not by default. Facts are picked out with rules, offline, in English and Chinese. It's fast, free and private, but it misses some facts and occasionally keeps an odd one. You can edit, re-categorize, lock (**Never share**) or delete any fact.
+
+For a better tidy-up, **Settings** has two optional extras, both off until you turn them on: **Tidy up with my local model** (you install Ollama or LM Studio; it runs only on your computer), and **Let a connected AI help tidy up** (the AI you pick reads your messages in batches; unless it has **Everything**, sentences about health, money, IDs, other people and contact details are blanked first).
 
 ## How do I back up or move to a new computer?
 
@@ -57,7 +59,7 @@ Yes. Every change is tested on macOS, Windows and Linux (unit tests plus a smoke
 It's off unless you turn it on, and then:
 
 - each AI gets its own address with a long random token; anyone without it gets nothing;
-- it's read-only by default and follows that AI's sharing rule; health, money, ID numbers and the like stay out unless you allowed them;
+- it's read-only by default and follows that AI's sharing rule; health and money stay out unless you allowed them, and ID numbers, keys and passwords never go out;
 - only the MCP endpoint is exposed, never the management page;
 - requests are rate-limited and every read is in the **Access log**;
 - it stops when you click **Turn off**, when the time you chose runs out, or when MindFerry closes.

@@ -2,7 +2,7 @@
 
 # 进阶用法
 
-**你会得到：** 命令行、导出成 Obsidian / Logseq 笔记库、可选的网页连接，以及任意 AI 应用的配置方法。不用这些也完全可以正常使用 MindFerry。
+这一页讲命令行、导出成 Obsidian / Logseq 笔记库、可选的网页连接，以及怎么把任意 AI 应用接入 MindFerry。不看这些，也完全能正常用。
 
 - [命令行](#命令行)
 - [导出成 Obsidian 或 Logseq 笔记库](#导出成-obsidian-或-logseq-笔记库)
@@ -72,7 +72,7 @@ mf export ~/Documents/MindFerry
 3. **在那个 AI 的连接器设置里添加**一个自定义 MCP 服务器，认证选「无」（令牌已经在地址里）。要选传输方式时，选 Streamable HTTP。
 
 需要知道：
-- 每个 AI 有自己的地址和令牌。默认**只读**，除非你给那个 AI 勾上「允许它保存新的事实」；用的是那个 AI 自己的分享规则。
+- 每个 AI 有自己的地址和令牌。默认**只读**，除非你给那个 AI 勾上允许它保存新信息的选项；用的是那个 AI 自己的分享规则。
 - 快速隧道每次启动都会换一个新域名，所以重新打开连接后，要去 AI 的设置里更新地址。快速隧道只适合测试，不保证一直在线。
 - 你点「关闭」、时间到了或 MindFerry 关闭时，连接就断开。
 - 地址如果泄露了，在 MindFerry 里点那个 AI 的「换一个新地址」，旧地址立刻失效。
@@ -88,7 +88,7 @@ mf export ~/Documents/MindFerry
 | Le Chat | Connectors → + Add Connector → Custom MCP Connector。 | 只有管理员能加（免费版、Pro、学生版里你自己就是管理员）。必须是 HTTPS。 | 其他 MCP 应用 |
 | Perplexity | Plugins → Add custom → Add MCP connector → Remote。 | Perplexity 没写明哪些套餐。在组织里需要管理员允许。 | 其他 MCP 应用 |
 | Gemini 网页版 | 设置 → Connected Apps → Custom apps → Add a custom app。 | 仅美国、18 岁以上、个人账号、英文界面。不登录的连接器能否接受，未核实。 | Gemini |
-| DeepSeek、Kimi、Microsoft Copilot（个人） | 没找到自定义连接器功能。 | — | 改用「关于我」→「生成一份发给新的 AI」。 |
+| DeepSeek、Kimi、Microsoft Copilot（个人） | 没找到自定义连接器功能。 | — | 改用「关于我」→「生成一份发给某个 AI」。 |
 
 官方说明：[Claude](https://support.claude.com/en/articles/11175166) · [ChatGPT](https://help.openai.com/en/articles/12584461) · [Grok](https://docs.grok.com/grok/connectors) · [Le Chat](https://docs.mistral.ai/le-chat/knowledge-integrations/connectors/mcp-connectors) · [Perplexity](https://www.perplexity.ai/help-center/en/articles/13915507) · [Gemini](https://support.google.com/gemini/answer/17209137) · [Cloudflare 快速隧道](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)
 
@@ -96,7 +96,7 @@ mf export ~/Documents/MindFerry
 
 ## 任意 MCP 客户端的配置
 
-Claude Code、Codex、Claude 桌面版、Gemini CLI、Cursor：用「一键接入」（或 `mf connect <ai>`）。它会改这些地方：
+Claude Code、Codex、Claude 桌面版、Gemini CLI、Cursor：用「一键接入」（或 `mf connect <ai>`）。接入时会改这些地方，完成后页面会告诉你改了哪个文件、备份存在哪：
 
 | 应用 | 改动 |
 |---|---|

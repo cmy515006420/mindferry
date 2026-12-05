@@ -11,17 +11,26 @@ Everything is in one folder: `~/.mindferry` on Mac and Linux, `%USERPROFILE%\.mi
 | File | Contents |
 |---|---|
 | `store.json` | Facts about you, your rules per AI, sync history, recently deleted facts, and the access log |
+| `store.json.prev` | The last-good copy of `store.json`, used if the main file gets damaged |
 | `archive.jsonl` | Messages from the chats you imported (yours and the AI's), for search |
 | `deleted-<time>/` | Only after **Delete everything**: a recoverable copy, removed after 7 days or when you click **Delete for good** |
 | `app/` | Only if you connected an app after starting with `npx`: a copy of MindFerry's code |
 
-Before anything is written, ID, passport and card numbers, US SSNs, API keys and passwords are replaced by placeholders like `[api-key:••••]`, in facts *and* in the archive.
+Before anything is written, these are replaced by placeholders like `[cn-id:••••12]` or `[api-key:••••]`, in facts *and* in the archive:
+
+- Chinese ID numbers (18 digits), passport numbers (when the word "passport" or 护照 is next to them), bank card numbers, US SSNs;
+- API keys (OpenAI, Anthropic, GitHub, AWS, Google, Slack styles) and passwords (written as "password is …" or 密码是…).
+
+The real number is never kept. A sentence that had one is marked secret and is never shared with any AI.
+
+**Phone numbers and email addresses are not masked.** They're kept as you wrote them, marked as contact details (sensitive), not shared by default, and never put in **About me**. An AI you set to **Everything** can see them, including in your saved chats.
 
 ## What MindFerry does not do
 
 - No account, no analytics, no crash reporting, no update checks. MindFerry makes no network requests of its own.
 - It does not log into websites or control your browser. You export or copy; it reads files you give it.
-- It does not run any AI model. Extraction is rule-based and offline.
+- It doesn't need an AI model. Extraction is rule-based and runs offline on your computer.
+- Two optional extras, both off until you turn them on: tidy up with a model running on your own computer (Ollama or LM Studio, reached only at `127.0.0.1`), or let one AI you pick read your messages a batch at a time. Unless that AI has **Everything**, sentences about health, money, IDs, other people and contact details are blanked out before it reads them.
 - The page binds to `127.0.0.1` only, checks the `Host` and `Origin` headers, and requires a random per-start token, so other websites and other devices on your network can't read it.
 
 ## What each AI can get
@@ -32,17 +41,17 @@ By default each AI gets **just what it needs**:
 - Chat AIs: the same plus your city.
 - Never by default: health, money, ID numbers, other people, contact details, or facts MindFerry isn't sure about.
 
-You can change this per AI on the **Sharing** tab: **Summary** (the default above), **Custom** (pick categories and the highest sensitivity), or **Everything** (all facts including sensitive ones, plus searching and reading your past conversations).
+You can change this per AI on the **Sharing** tab: **Summary** (the default above), **Custom** (pick categories and the highest sensitivity), or **Everything** (sensitive facts too, plus searching and reading your past conversations). Even **Everything** never includes the two things below.
 
 The **About me** profile never contains health, money, ID numbers, contact details or other people, whatever the rule says, and you can leave any line out. The profile generator unticks sensitive items and tells you why; you can still tick them on purpose.
 
-Never shared under any rule: ID, passport and card numbers, keys and passwords (they're masked anyway), and facts you marked **Never share**.
+Never shared under any rule: facts with an ID, passport or card number, a key or a password (and the numbers themselves were masked before saving), and facts you marked **Never share**.
 
 Every time an AI reads your profile, searches or reads a conversation, it's written to the **Access log**. **Pause sharing** stops an AI from getting anything until you resume.
 
 ## The optional web connection
 
-Off by default. If you turn it on, AI websites you add it to can read your profile over the internet, through a Cloudflare quick tunnel, using an address with a secret token. It's read-only unless you tick **Allow it to save new facts** for that AI, follows that AI's rule, only exposes the MCP endpoint, and stops when you click **Turn off**, when the time runs out, when MindFerry closes. Treat the address like a password. See the [threat model](THREAT_MODEL.md#the-optional-web-connection).
+Off by default. If you turn it on, AI websites you add it to can read your profile over the internet, through a Cloudflare quick tunnel, using an address with a secret token. It's read-only unless you tick **Allow it to save new facts** for that AI, follows that AI's rule, only exposes the MCP endpoint, and stops when you click **Turn off**, when the time runs out, or when MindFerry closes. Treat the address like a password. See the [threat model](THREAT_MODEL.md#the-optional-web-connection).
 
 ## Once you share, it's theirs
 
@@ -50,7 +59,8 @@ When you paste a profile into ChatGPT, or an AI reads it over MCP, that AI's pro
 
 ## Deleting
 
-- One fact: **Delete** on the **Memory** tab. It goes to **Recently deleted**, where you can **Restore** it.
+- One fact: **Delete** on the **Memory** tab. It goes to **Recently deleted** (the link below the table on **Memory**), where you can **Restore** it.
+- One fact, for good: in **Recently deleted**, click **Delete for good**. This removes the fact, replaces its sentence with `[removed]` wherever the same words appear in your saved chats (`archive.jsonl`), and drops the last-good copy so it can't come back from there. It can't be undone.
 - One sync: **Undo this sync**, or `mindferry undo`.
 - Everything: **Settings → Delete everything**. A copy is kept for 7 days (**Bring back the deleted data**), unless you click **Delete for good**. Or delete the data folder yourself.
 - Undo app connections: **Connect → Disconnect**, or `mindferry disconnect <app>`.

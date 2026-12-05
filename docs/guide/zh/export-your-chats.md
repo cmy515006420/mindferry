@@ -2,7 +2,7 @@
 
 # 导出聊天记录
 
-**你会得到：** 一个装着聊天记录的文件，拖到 MindFerry 页面上就行。现在导一次，以后想同步时再导。
+照着下面的表导出，你会拿到一个装着聊天记录的文件，拖到 MindFerry 页面上就行。现在导一次，以后想同步时再导。
 
 各家菜单经常变。标了「未核实」的行来自第三方教程或旧页面，没有找到当前的官方帮助页，可能已经变了。路径最后一次核对是 2026 年 12 月。界面是中文时，菜单名会是对应的中文。
 
@@ -14,7 +14,7 @@
 | Grok | grok.com → 设置 → Data Controls → 下载，或 accounts.x.ai/data。**未核实。** | 未核实 | 一个数据文件（格式未核实），拖进来。 | [x.ai/legal/faq](https://x.ai/legal/faq) |
 | DeepSeek | 设置 → 数据 → 导出数据。**未核实：没找到官方页面。** | 未核实 | 未核实。拖进来。 | 没找到 |
 | Open WebUI（Ollama 等） | 设置 → 数据库 → 导出全部聊天。**可能已变。** | 立刻 | 一个 `.json` 文件，拖进来。 | [docs.openwebui.com](https://docs.openwebui.com/) |
-| Kimi、豆包、通义千问 | 没找到官方导出步骤。**未核实。** | — | — | — |
+| Kimi、豆包、通义千问 | 没找到官方导出步骤。**未核实。** | — | 改用下面的粘贴；让它们认识你，见[快速上手](quick-start.md#豆包kimi通义千问怎么用)。 | — |
 | Microsoft Copilot（个人账号） | account.microsoft.com/privacy → Copilot → Copilot 应用活动历史 → 导出全部活动历史。 | 立刻 | 一个 `.csv` 文件。MindFerry 暂时读不了，请改用粘贴。 | [support.microsoft.com](https://support.microsoft.com/en-us/privacy/manage-your-copilot-activity-history-in-the-privacy-dashboard) |
 | Meta AI | meta.ai → 头像 → 设置 → 数据和隐私 → 管理你的信息 → 下载你的信息。 | 邮件发链接，最长 30 天。 | HTML 或 JSON。没有和 MindFerry 测试过：认不出来的话请改用粘贴。 | [meta.com/help](https://www.meta.com/help/artificial-intelligence/1314808549771571/) |
 | Le Chat（Mistral） | admin.mistral.ai/account/export → Export。产品可能已改名。 | 直接下载 | 没写格式。没有和 MindFerry 测试过。 | [help.mistral.ai](https://help.mistral.ai/en/articles/347623) |

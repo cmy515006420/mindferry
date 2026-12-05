@@ -8,6 +8,14 @@ If you're an AI agent writing one for a user: ask them for the *structure* of th
 
 ## 1. Importers (an AI whose chats can be exported)
 
+**Try the generic importer first.** Many JSON, JSONL and CSV shapes MindFerry has never seen already work, as long as each message has a speaker (`role`, `sender`, `author`, `from`, ...) and some text (`text`, `content`, `message`, ...), or each row is a question/answer pair. Just name the AI:
+
+```bash
+mindferry import file --client <id>     # e.g. --client kimi
+```
+
+If facts show up, you're done: no code needed. Write an importer only if that finds nothing or gets the speakers wrong.
+
 An importer turns a file into messages. Add a parser to `src/importers/index.mjs`:
 
 ```js
@@ -28,9 +36,17 @@ function parseMyAI(json) {
 }
 ```
 
+A parser returns `{ client, messages, memories }`:
+
+- `client`: the AI's id from `src/core/clients.mjs` (or `null` to let the user pick).
+- `messages`: `{ role, text, at, conv, title }`. `role` is `'user'` or `'assistant'`; `at` is an ISO time or `null`.
+- `memories`: `{ text, at }` lines from the AI's own memory feature (each line is saved as a fact about the user).
+
+`importFile()` passes that to `hub.ingest(client, parsed)`, which archives the messages, pulls statements out of the user's messages and memories, and returns `{ messages, archived, statements, new, duplicates }` (counts). `importFile()` itself returns `{ file, imported: { <client>: <that object> } }`, plus `sync` when it ran a sync.
+
 Then:
 
-1. Recognize the file in `detect(name, data)` by its shape, not only by its file name.
+1. Recognize the file in `detect(name, data)` by its shape, not only by its file name. For JSON, add your check next to the other shape checks (the `if ('mapping' in s)` lines, or the Grok check after them), **before** the last line, `return { generic: json }`. Order matters: the first check that matches wins, so put narrow checks before loose ones, and don't make yours so loose that it grabs another AI's file.
 2. Add the AI to `src/core/clients.mjs` (`kind: 'web'`, names in both languages, an optional `detect` regex for pasted text).
 3. Add its export steps to the UI (`exportSteps` in `src/ui/static/app.js`, both languages) and a row to [Export your chats](../guide/en/export-your-chats.md) and its [Chinese version](../guide/zh/export-your-chats.md), with the official help link.
 4. Add a **made-up** sample to `examples/exports/` and a test in `test/importers.test.mjs`. Never commit a real export.

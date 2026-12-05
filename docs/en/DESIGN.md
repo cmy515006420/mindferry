@@ -69,4 +69,4 @@ An AI shouldn't load the user's whole memory to answer one question. The MCP too
 
 ## Why rule-based extraction?
 
-It runs anywhere, instantly, offline and for free, and the user's chats never go to a model. The cost is recall: it misses facts phrased unusually. The roadmap has an optional local-model extractor that keeps everything on the machine.
+It runs anywhere, instantly, offline and for free, and no LLM is needed, so the user's chats don't have to go to any model. The cost is recall: it misses facts phrased unusually. Two optional smart tiers help with that, both off by default: **Tidy up with my local model** (`src/core/llm.mjs`, Ollama or LM Studio at `127.0.0.1` only), and **Let a connected AI help tidy up**, where one AI the user picks reads not-yet-tidied messages in batches over MCP and saves what it finds with `memory_push`. Unless that AI has **Everything**, private sentences are blanked before it reads them.

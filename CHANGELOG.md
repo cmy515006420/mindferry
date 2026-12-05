@@ -9,13 +9,26 @@
 - **Step-by-step MCP tools**: `get_user_profile` (start here: a few hundred tokens plus a catalog) and `memory_browse` (one category), alongside `memory_pull`, `memory_search`, `memory_read_conversation`, `memory_push` and `memory_status`.
 - **Sync summary** after every sync or import ("N new · Y AIs will get them · Z private facts kept on this computer") with **Undo this sync**; `mindferry undo`.
 - **Recovery**: deleted facts can be restored from **Recently deleted**; **Delete everything** keeps a recoverable copy for 7 days unless **Delete for good**.
+- **Delete for good** for one fact (**Memory → Recently deleted**): removes the fact, and its sentence from the local chat archive and from the last-good copy. Cannot be undone.
 - **Export everything** as Markdown or JSON, or `mindferry export <folder>` for an Obsidian / Logseq vault.
-- **Optional web connection** (off by default) so AI websites that support custom MCP connectors can fetch memory themselves: per-AI address with a long random token, read-only by default (saving can be allowed per AI), rate-limited, logged, Stop anytime, auto-off after 1 hour or 1 day, ends when the computer sleeps or MindFerry closes. A public HTTPS address via a Cloudflare quick tunnel if `cloudflared` is installed. Only the MCP endpoint is exposed.
-- CLI commands: `profile`, `items`, `undo`, `export`.
+- **Optional web connection** (off by default) so AI websites that support custom MCP connectors can fetch memory themselves: per-AI address with a long random token, read-only by default (saving can be allowed per AI), rate-limited, logged, **Turn off** anytime; stays on for 1 hour, 4 hours, 1 day or until MindFerry closes, and always ends when MindFerry closes. A public HTTPS address via a Cloudflare quick tunnel if `cloudflared` is installed. Only the MCP endpoint is exposed.
+- CLI commands: `profile`, `items`, `undo`, `export`, `forget [--for-good]`, `restore`, `lock` / `unlock`, `pause` / `resume`, `rule <ai> summary|everything`, `conflicts`.
 - Smoke test in CI on macOS, Windows and Linux.
+
+### Fixed
+
+- **Copy** buttons say when they worked; if the browser blocks copying, the text is selected so you can press Ctrl+C / ⌘C.
+- **Connect** shows which config file changed and where its backup is.
+- **Let a connected AI help tidy up**: unless that AI has **Everything**, private sentences (health, money, IDs, other people, contact details) are blanked before it reads them, and a paused AI is refused.
+- **Web connection**: every call inside a JSON-RPC batch counts toward the rate limit, and batches are capped at 20 calls.
+- If `store.json` is damaged, MindFerry falls back to the last-good copy instead of starting empty.
+- **About me**: lines are in the first person, duplicates are merged, and time-bound lines carry their date.
+- Passing states ("I'm tired today") are no longer saved as facts about you.
+- "I'm not X anymore" replaces the older "I'm X".
 
 ### Changed
 
+- **Auto-sync** choices: off, hourly, every 6 hours, daily or weekly.
 - **Per-AI defaults, "just what it needs"**: coding agents (Claude Code, Codex, Cursor, Gemini CLI) no longer get location; chat AIs get the general safe set; **Everything** is still one click.
 - Documentation reorganized: English first, a one-page Quick Start per language, an export table with official links, Advanced and FAQ pages. The old user guide and "connect local AIs" pages were replaced by these.
 

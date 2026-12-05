@@ -205,7 +205,7 @@ Object.assign(I18N.zh, {
   wcHours: '开多久', wcH1: '1 小时', wcH4: '4 小时', wcH24: '1 天', wcH0: '一直开着', wcStart: '打开', wcStop: '关闭',
   wcNoTunnel: '要让网页 AI 连得上，需要先装一个免费的小工具 cloudflared（Cloudflare 官方，不用注册），装好后重新点「打开」。', wcGet: '去官方页面下载',
   wcAddrNote: '每次重新打开，地址都会变；记得到 AI 的设置里更新。',
-  wcCopy: '复制地址', wcCopied: '地址已复制', wcWrite: '允许它保存新的事实', wcRotate: '换一个新地址', wcRotated: '旧地址已作废',
+  wcCopy: '复制地址', wcCopied: '地址已复制', wcWrite: '允许它保存新的信息', wcRotate: '换一个新地址', wcRotated: '旧地址已作废',
   wcHow: (n) => `怎么在 ${n} 里添加`, wcMayChange: '（菜单名称可能已经变了）',
   wcDemo: '演示模式下不能打开网页连接。',
   wcSteps: {
@@ -216,7 +216,7 @@ Object.assign(I18N.zh, {
   smartTitle: '更聪明的整理（可选）',
   smartSub: '默认只用内置规则，所有东西都不离开这台电脑。下面两种更聪明的方式都要你自己打开。',
   smartLocal: (k, m) => `找到了这台电脑上的 ${k} 模型「${m}」。`, smartTidy: '用我电脑上的模型整理一遍', smartTidying: '正在整理，可能要几分钟……',
-  smartTidied: (r) => `整理完了：看了 ${r.messages} 条消息，找到 ${r.facts} 条新事实。`,
+  smartTidied: (r) => `整理完了：看了 ${r.messages} 条消息，找到 ${r.facts} 条新信息。`,
   smartEmbedOnly: '找到了本地模型程序，但里面的模型只能做搜索、不能聊天，所以没法整理。装一个能聊天的模型后再来。',
   smartNone: '如果你装了 Ollama 或 LM Studio，MindFerry 可以用它更好地读懂聊天记录，内容同样不离开这台电脑。',
   smartOrg: '让一个已连接的 AI 帮忙整理', smartOrgOff: '不用（推荐）',
