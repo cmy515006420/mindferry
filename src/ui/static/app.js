@@ -144,6 +144,48 @@ const I18N = {
   },
 };
 
+// v0.2 strings (profile, generator, sync summary, safety)
+Object.assign(I18N.zh, {
+  tabProfile: '关于我',
+  profTitle: '关于我', profSub: '任何 AI（哪怕是全新的）读了这一页，就知道你是什么样的人。只用你自己说过的话；健康、财务、证件、联系方式、他人信息不会进来。',
+  profEmpty: '还没有内容。先回首页拖入聊天记录。', profHide: '不放进档案', profHidden: (n) => `已从档案里拿掉 ${n} 条`, profShow: '放回档案',
+  profGive: '生成一份发给新的 AI', profCopyAll: '复制整页', profCopied: '已复制。粘贴到任何 AI 的第一句话里就行。',
+  genTitle: (n) => `发给 ${n} 的档案`, genNewAi: '新的 AI', genFor: '发给', genPurpose: '用途',
+  purpose: { all: '全部', work: '工作', coding: '编程', study: '学习', life: '生活' },
+  genHint: '已经按用途帮你勾好了。想多给一点或少给一点，直接点勾选框。', genCount: (n, c, m) => `已选 ${n} 条 · ${c} 字${c > m ? '' : ''}`,
+  genCondensed: (m) => `内容较多，已自动精简到 ${m} 字以内（这个 AI 的建议长度）。`,
+  genCopy: '复制', genDownload: '下载 .md', genNew: '新', genSelectAll: '全选', genSelectNone: '全不选',
+  reason: { health: '健康信息', finance: '财务信息', others: '涉及他人', contact: '联系方式', sensitive: '比较私密', uncertain: '拿不准', locked: '你锁定了', secret: '号码/密钥，永不分享' },
+  holdNote: '默认没勾，因为：',
+  doneTitle: '同步好啦', doneLine: (r) => `新增 ${r.added} 条${r.updated ? `，更新 ${r.updated} 条` : ''} · ${r.ais} 个 AI 会收到 · ${r.kept} 条私密信息留在本机`,
+  doneNothing: '没有新内容，一切都是最新的。', doneProfile: '看看「关于我」', doneUndo: '撤回这次同步', undone: (n) => `已撤回，移除了 ${n} 条。`, doneClose: '好的',
+  trashTitle: '最近删除', trashEmpty: '没有删除过的信息。', restore: '恢复', restored: '已恢复。',
+  wipeKept: (d) => `已删除。${d} 天内可以在「设置」里找回；想彻底清除，点「永久清除」。`, recoverWiped: '找回删除的全部数据', purgeWiped: '永久清除', purged: '已永久清除。',
+  exportTitle: '导出全部数据', exportSub: '想换电脑、备份或者不用了，都可以把全部信息带走。', exportMd: '导出为 Markdown', exportJson: '导出为 JSON',
+  advTitle: '高级', advSub: '给喜欢折腾的人：命令行、配置片段、本地接口。不用这些也完全没问题。',
+  deletedUndo: '已删除。', undo: '撤销',
+});
+Object.assign(I18N.en, {
+  tabProfile: 'About me',
+  profTitle: 'About me', profSub: "Any AI, even a brand-new one, can read this page and know what kind of person you are. Built only from things you said. Health, money, ID numbers, contact details and other people never go in.",
+  profEmpty: 'Nothing yet. Go to Home and drop in some chats first.', profHide: 'Leave out', profHidden: (n) => `${n} left out of the profile`, profShow: 'Put back',
+  profGive: 'Make one for a new AI', profCopyAll: 'Copy the page', profCopied: 'Copied. Paste it as the first message in any AI.',
+  genTitle: (n) => `Profile for ${n}`, genNewAi: 'A new AI', genFor: 'For', genPurpose: 'Use it for',
+  purpose: { all: 'Everything', work: 'Work', coding: 'Coding', study: 'Study', life: 'Life' },
+  genHint: "Already ticked for this use. Tick or untick anything you like.", genCount: (n, c) => `${n} selected · ${c} characters`,
+  genCondensed: (m) => `Shortened to fit ${m} characters (the suggested length for this AI).`,
+  genCopy: 'Copy', genDownload: 'Download .md', genNew: 'new', genSelectAll: 'All', genSelectNone: 'None',
+  reason: { health: 'health', finance: 'money', others: 'about someone else', contact: 'contact details', sensitive: 'private', uncertain: 'not sure', locked: 'you locked it', secret: 'a number or key: never shared' },
+  holdNote: 'Not ticked: ',
+  doneTitle: 'All synced', doneLine: (r) => `${r.added} new${r.updated ? `, ${r.updated} updated` : ''} · ${r.ais} AI${r.ais === 1 ? '' : 's'} will get them · ${r.kept} private fact${r.kept === 1 ? '' : 's'} kept on this computer`,
+  doneNothing: 'Nothing new. Everything is up to date.', doneProfile: 'See "About me"', doneUndo: 'Undo this sync', undone: (n) => `Undone: ${n} fact${n === 1 ? '' : 's'} removed.`, doneClose: 'OK',
+  trashTitle: 'Recently deleted', trashEmpty: 'Nothing deleted.', restore: 'Restore', restored: 'Restored.',
+  wipeKept: (d) => `Deleted. You can bring it back from Settings for ${d} days; to remove it for good, click "Delete for good".`, recoverWiped: 'Bring back the deleted data', purgeWiped: 'Delete for good', purged: 'Deleted for good.',
+  exportTitle: 'Export everything', exportSub: 'New computer, a backup, or leaving: take all your data with you.', exportMd: 'Export as Markdown', exportJson: 'Export as JSON',
+  advTitle: 'Advanced', advSub: 'For tinkerers: command line, config snippets, local API. You never need these.',
+  deletedUndo: 'Deleted.', undo: 'Undo',
+});
+
 let lang = localStorage.getItem('mindferry-lang') || (navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en');
 let META = null, STATUS = null, ruleClient = 'claude-code', memMode = 'facts';
 const t = (k, ...a) => { const v = I18N[lang][k]; return typeof v === 'function' ? v(...a) : v ?? k; };
@@ -248,7 +290,7 @@ function clientCard(c) {
     if (isMcp) actions.push(h('button', { class: 'primary', onclick: guard(() => (STATUS.demo || STATUS.sample ? switchTab('connect') : doConnect(c.id))) }, t('connectBtn')));
     else actions.push(h('button', { onclick: () => openPaste(c.id) }, t('importOrPaste')));
   } else {
-    if (!isMcp) actions.push(h('button', { class: 'primary', onclick: guard(() => openCard(c.id)) }, t('copyCard')));
+    if (!isMcp) actions.push(h('button', { class: 'primary', onclick: guard(() => openGenerator(c.id)) }, t('copyCard')));
     else if (!c.lastSeenAt && !c.connectedAt) actions.push(h('button', { class: 'primary', onclick: guard(() => (STATUS.demo || STATUS.sample ? switchTab('connect') : doConnect(c.id))) }, t('connectBtn')));
     else if (!c.lastSeenAt) actions.push(h('div', { class: 'muted small hint' }, (t('restartHow')[c.id] || t('restartHow').default)));
     else actions.push(h('button', { onclick: guard(() => openCard(c.id, true)) }, t('viewCard')));
@@ -290,7 +332,7 @@ async function renderConflicts() {
 const doSync = guard(async () => {
   const b = $('#syncBtn');
   b.disabled = true; b.textContent = t('syncing');
-  try { toast(t('syncDone', await api('/api/sync', { method: 'POST' }))); await refresh(); }
+  try { const r = await api('/api/sync', { method: 'POST' }); await refresh(); showDone(r); }
   finally { b.disabled = false; b.textContent = t('syncNow'); }
 });
 
@@ -299,13 +341,15 @@ async function importFiles(files, client) {
     toast(t('importing', f.name));
     try {
       const r = await api('/api/import' + (client ? `?client=${client}` : ''), { method: 'POST', body: f, headers: { 'X-Filename': encodeURIComponent(f.name) } });
-      toast(t('imported', r));
+      $('#toast').classList.add('hidden');
+      if (r.sync) { lastDone = r.sync; doneNotes.push(t('imported', r)); }
     } catch (e) {
       if (e.code === 'FILE_UNRECOGNIZED') pickSource((id) => importFiles([f], id));
       else toast('⚠ ' + f.name + ' — ' + e.message, true);
     }
   }
   await refresh();
+  if (lastDone) { showDone(lastDone, doneNotes.splice(0)); lastDone = null; }
 }
 
 function pickSource(then) {
@@ -330,8 +374,8 @@ async function submitPaste(e) {
   try {
     const r = await api('/api/paste', { method: 'POST', json: { text, client } });
     $('#pasteDialog').close();
-    toast(t('imported', r));
     await refresh();
+    showDone(r.sync, [t('imported', r)]);
   } catch (err) {
     if (err.code === 'FILE_UNRECOGNIZED') { $('#pasteDialog').close(); pickSource(async (id) => { try { const r = await api('/api/paste', { method: 'POST', json: { text, client: id } }); toast(t('imported', r)); await refresh(); } catch (e2) { toast('⚠ ' + e2.message, true); } }); }
     else toast('⚠ ' + err.message, true);
@@ -489,6 +533,135 @@ async function renderSettings() {
   $('#globalLog').replaceChildren(...(log.length ? log.slice(0, 100).map(logLi) : [h('li', { class: 'muted' }, t('logEmpty'))]));
 }
 
+// ---------------- Sync summary (a good ending for every sync) ----------------
+let lastDone = null;
+const doneNotes = [];
+function showDone(r, notes = []) {
+  const box = $('#done');
+  if (!r) return;
+  const nothing = !r.added && !r.updated;
+  box.replaceChildren(
+    h('div', { class: 'done-mascot', 'aria-hidden': 'true' }, mascot(nothing ? 'idle' : 'happy')),
+    h('div', { class: 'done-body' },
+      h('h2', {}, t('doneTitle')),
+      h('p', {}, nothing ? t('doneNothing') : t('doneLine', r)),
+      ...notes.map((n) => h('p', { class: 'muted small' }, n)),
+      h('div', { class: 'row' },
+        nothing ? null : h('button', { class: 'primary', onclick: () => { box.classList.add('hidden'); switchTab('profile'); } }, t('doneProfile')),
+        r.canUndo && !nothing ? h('button', { class: 'ghost', onclick: guard(async () => { const u = await api('/api/sync/undo', { method: 'POST' }); box.classList.add('hidden'); toast(t('undone', u.removed)); await refresh(); }) }, t('doneUndo')) : null,
+        h('button', { class: 'ghost', onclick: () => box.classList.add('hidden') }, t('doneClose')))));
+  box.classList.remove('hidden', 'pop');
+  void box.offsetWidth;
+  box.classList.add('pop');
+  box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+}
+
+// ---------------- Mascot: Ferry, a little paper boat that carries memory notes ----------------
+function mascot(mood = 'idle') {
+  const ns = 'http://www.w3.org/2000/svg';
+  const wrap = document.createElement('span');
+  wrap.className = 'mascot mascot-' + mood;
+  const img = document.createElement('img');
+  img.src = `mascot-${mood}.svg`;
+  img.alt = '';
+  img.width = 96; img.height = 96;
+  wrap.append(img);
+  return wrap;
+}
+
+// ---------------- About me ----------------
+async function renderProfile() {
+  const [p, { items }] = await Promise.all([api('/api/profile?lang=' + lang), api('/api/items?status=active')]);
+  const hidden = items.filter((i) => i.profileHidden);
+  const box = $('#profileBody');
+  if (!p.itemIds.length) { box.replaceChildren(h('div', { class: 'empty-state' }, mascot('idle'), h('p', {}, t('profEmpty')))); return; }
+  box.replaceChildren(
+    ...p.sections.map((sec) => h('div', { class: 'prof-sec' },
+      h('h3', {}, sec.title),
+      h('ul', {}, sec.items.map((it) => h('li', {},
+        h('span', {}, it.text),
+        h('button', { class: 'ghost tiny', title: t('profHide'), onclick: guard(async () => { await api(`/api/items/${it.id}`, { method: 'PATCH', json: { profileHidden: true } }); renderProfile(); }) }, '✕ ' + t('profHide'))))))),
+    hidden.length ? h('details', { class: 'more' }, h('summary', {}, t('profHidden', hidden.length)),
+      h('ul', {}, hidden.map((it) => h('li', {}, h('span', { class: 'muted' }, it.text), ' ',
+        h('button', { class: 'ghost tiny', onclick: guard(async () => { await api(`/api/items/${it.id}`, { method: 'PATCH', json: { profileHidden: false } }); renderProfile(); }) }, t('profShow')))))) : null);
+  $('#profCopy').onclick = guard(async () => { await navigator.clipboard.writeText(p.text); toast(t('profCopied')); });
+}
+
+// ---------------- Profile generator (web AIs, or any new AI) ----------------
+let GEN = null;
+async function openGenerator(clientId = 'new-ai', purpose = null) {
+  const g = await api(`/api/generator?client=${encodeURIComponent(clientId)}&lang=${lang}${purpose ? '&purpose=' + purpose : ''}`);
+  GEN = { clientId, purpose: g.purpose, items: g.items, maxChars: g.maxChars };
+  const sel = $('#genFor');
+  sel.replaceChildren(h('option', { value: 'new-ai' }, t('genNewAi')),
+    ...META.clients.filter((c) => c.kind === 'web').map((c) => h('option', { value: c.id, selected: c.id === clientId }, c.name[lang])));
+  sel.value = clientId;
+  $('#genTitle').textContent = t('genTitle', clientId === 'new-ai' ? t('genNewAi') : clientName(clientId));
+  $('#genWhere').textContent = clientId === 'new-ai' ? t('cardWhere').default : (t('cardWhere')[clientId] || t('cardWhere').default);
+  $('#genPurposes').replaceChildren(...['all', 'work', 'coding', 'study', 'life'].map((k) =>
+    h('button', { type: 'button', class: 'chip' + (k === GEN.purpose ? ' on' : ''), 'aria-pressed': String(k === GEN.purpose), onclick: guard(() => openGenerator(GEN.clientId, k)) }, t('purpose')[k])));
+  renderGenList();
+  await renderGenPreview();
+  if (!$('#genDialog').open) $('#genDialog').showModal();
+  $('#genCopy').focus();
+}
+
+function renderGenList() {
+  const groups = new Map();
+  for (const x of GEN.items) { const k = x.reason ? 'held' : x.category; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
+  const keys = [...groups.keys()].sort((a, b) => (a === 'held') - (b === 'held'));
+  $('#genList').replaceChildren(...keys.map((k) => {
+    const list = groups.get(k);
+    const allOn = list.filter((x) => x.canTick).every((x) => x.ticked);
+    return h('fieldset', { class: 'gen-group' + (k === 'held' ? ' held' : '') },
+      h('legend', {},
+        h('label', {}, h('input', { type: 'checkbox', checked: allOn, disabled: !list.some((x) => x.canTick), onchange: (e) => { for (const x of list) if (x.canTick) x.ticked = e.target.checked; renderGenList(); renderGenPreview(); } }),
+          ' ', k === 'held' ? (lang === 'zh' ? '私密，默认不给' : 'Private, not given by default') : t('cat')[k] || k)),
+      list.map((x) => h('label', { class: 'gen-item' + (x.canTick ? '' : ' locked') },
+        h('input', { type: 'checkbox', checked: x.ticked, disabled: !x.canTick, onchange: (e) => { x.ticked = e.target.checked; renderGenPreview(); } }),
+        h('span', {}, x.text),
+        x.isNew ? h('span', { class: 'badge new' }, t('genNew')) : null,
+        x.reason ? h('span', { class: 'why' }, t('holdNote') + t('reason')[x.reason]) : null)));
+  }));
+}
+
+let genTimer;
+function renderGenPreview() {
+  clearTimeout(genTimer);
+  return new Promise((done) => { genTimer = setTimeout(async () => {
+    const r = await api(`/api/generate/${GEN.clientId}`, { method: 'POST', json: genBody(false) });
+    GEN.text = r.text;
+    $('#genText').value = r.text;
+    $('#genText').scrollTop = 0;
+    $('#genCount').textContent = t('genCount', r.ticked, r.chars, r.maxChars);
+    $('#genCondensed').textContent = r.condensed ? t('genCondensed', r.maxChars) : '';
+    done();
+  }, 120); });
+}
+
+function genBody(copied) {
+  const on = GEN.items.filter((x) => x.ticked).map((x) => x.id);
+  const off = GEN.items.filter((x) => !x.ticked).map((x) => x.id);
+  return { purpose: GEN.purpose, on, off, lang, copied };
+}
+
+// ---------------- Settings: export, trash, recover ----------------
+async function download(path, name, type) {
+  const res = await fetch(path, { headers: { 'X-MindFerry-Token': TOKEN } });
+  const blob = new Blob([await res.text()], { type });
+  const a = h('a', { href: URL.createObjectURL(blob), download: name });
+  document.body.append(a); a.click(); a.remove();
+}
+
+async function renderSafety() {
+  const tr = await api('/api/trash');
+  $('#trashList').replaceChildren(...(tr.items.length ? tr.items.slice(0, 30).map((x) => h('li', {}, h('span', {}, x.text), ' ',
+    h('button', { class: 'ghost tiny', onclick: guard(async () => { await api(`/api/trash/${x.id}/restore`, { method: 'POST' }); toast(t('restored')); renderSafety(); refresh(); }) }, t('restore'))))
+    : [h('li', { class: 'muted' }, t('trashEmpty'))]));
+  const has = tr.deleted.length > 0;
+  $('#wipedRow').classList.toggle('hidden', !has);
+}
+
 // ---------------- wiring ----------------
 function switchTab(name) {
   if (location.hash.slice(1).split('&')[0] !== name) history.replaceState(null, '', name === 'home' ? location.pathname : '#' + name);
@@ -498,7 +671,8 @@ function switchTab(name) {
     if (name === 'memory') await renderMemory();
     if (name === 'rules') renderRules();
     if (name === 'connect') renderConnect();
-    if (name === 'settings') await renderSettings();
+    if (name === 'settings') { await renderSettings(); await renderSafety(); }
+    if (name === 'profile') await renderProfile();
   });
   run();
 }
@@ -531,8 +705,8 @@ $('#demoBtn').addEventListener('click', guard(async () => { await api('/api/demo
 $('#howExport').addEventListener('click', (e) => { e.preventDefault(); switchTab('connect'); setTimeout(() => $('#exportGuide').scrollIntoView({ behavior: 'smooth' }), 50); });
 $('#wipeBtn').addEventListener('click', guard(async () => {
   if (!confirm(t('confirmWipe'))) return;
-  await api('/api/wipe', { method: 'POST', json: { confirm: 'DELETE' } });
-  toast(t('wiped')); await refresh(); renderSettings();
+  const w = await api('/api/wipe', { method: 'POST', json: { confirm: 'DELETE' } });
+  toast(w.recoverable ? t('wipeKept', w.keepDays) : t('wiped')); await refresh(); renderSettings(); renderSafety();
 }));
 document.querySelectorAll('[data-mem]').forEach((b) => b.addEventListener('click', () => { memMode = b.dataset.mem; guard(renderMemory)(); }));
 const drop = $('#drop');
@@ -567,13 +741,38 @@ try {
   applyZoom();
   if (STATUS === null && META) api('/api/settings', { method: 'PUT', json: { uiLang: lang } }).catch(() => {});
   await refresh();
-  const tab = [...hp.keys()].find((k) => ['home', 'memory', 'rules', 'connect', 'settings'].includes(k));
+  const tab = [...hp.keys()].find((k) => ['home', 'profile', 'memory', 'rules', 'connect', 'settings'].includes(k));
   if (tab && tab !== 'home') switchTab(tab);
   if (hp.get('rule') && clientInfoOk(hp.get('rule'))) { ruleClient = hp.get('rule'); switchTab('rules'); }
-  if (hp.get('card') && clientInfoOk(hp.get('card'))) await openCard(hp.get('card'));
+  if (hp.get('card') && clientInfoOk(hp.get('card'))) await (META.clients.find((c) => c.id === hp.get('card')).kind === 'web' ? openGenerator(hp.get('card')) : openCard(hp.get('card'), true));
+  if (hp.get('gen')) await openGenerator(hp.get('gen'), hp.get('purpose'));
   if (hp.has('paste')) openPaste();
   if (hp.get('q')) { $('#q').value = hp.get('q'); if (hp.get('mem') === 'chats') memMode = 'chats'; await renderMemory(); }
 } catch (e) {
   applyI18n();
   toast('⚠ ' + e.message, true);
 }
+
+// v0.2 wiring
+$('#genFor').addEventListener('change', guard((e) => openGenerator(e.target.value)));
+$('#genCopy').addEventListener('click', guard(async (e) => {
+  e.preventDefault();
+  await navigator.clipboard.writeText(GEN.text);
+  await api(`/api/generate/${GEN.clientId}`, { method: 'POST', json: genBody(true) });
+  $('#genCopy').textContent = t('copied');
+  setTimeout(() => { $('#genCopy').textContent = t('genCopy'); }, 2500);
+  refresh();
+}));
+$('#genDownload').addEventListener('click', (e) => {
+  e.preventDefault();
+  const a = h('a', { href: URL.createObjectURL(new Blob([GEN.text], { type: 'text/markdown' })), download: lang === 'zh' ? '关于我.md' : 'about-me.md' });
+  document.body.append(a); a.click(); a.remove();
+  api(`/api/generate/${GEN.clientId}`, { method: 'POST', json: genBody(true) }).catch(() => {});
+});
+$('#genAll').addEventListener('click', (e) => { e.preventDefault(); for (const x of GEN.items) if (x.canTick) x.ticked = true; renderGenList(); renderGenPreview(); });
+$('#genNone').addEventListener('click', (e) => { e.preventDefault(); for (const x of GEN.items) x.ticked = false; renderGenList(); renderGenPreview(); });
+$('#profGive').addEventListener('click', guard(() => openGenerator('new-ai')));
+$('#exportMd').addEventListener('click', guard(() => download('/api/export?format=md', 'mindferry-export.md', 'text/markdown')));
+$('#exportJson').addEventListener('click', guard(() => download('/api/export?format=json', 'mindferry-export.json', 'application/json')));
+$('#recoverWiped').addEventListener('click', guard(async () => { await api('/api/deleted/restore', { method: 'POST' }); toast(t('restored')); await refresh(); renderSettings(); renderSafety(); }));
+$('#purgeWiped').addEventListener('click', guard(async () => { if (!confirm(t('confirmWipe'))) return; await api('/api/deleted/purge', { method: 'POST' }); toast(t('purged')); renderSafety(); }));

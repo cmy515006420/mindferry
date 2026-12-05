@@ -73,7 +73,8 @@ export function renderProfile(list, { lang = 'en', maxChars = 2500, opener = tru
     }
     const keys = [...PROFILE_SECTIONS.map((s) => 'sec:' + s), ...[...groups.keys()].filter((k) => k.startsWith('cat:'))];
     for (const k of keys) {
-      const g = (groups.get(k) || []).slice(0, perSection);
+      const WHO = ['identity', 'work', 'location', 'preferences', 'other'];
+      const g = (groups.get(k) || []).slice().sort((a, b) => (k === 'sec:who' ? WHO.indexOf(a.category) - WHO.indexOf(b.category) : 0)).slice(0, perSection);
       if (!g.length) continue;
       const title = k.startsWith('sec:') ? SECTION_TITLES[k.slice(4)][lang] : CATEGORY_LABELS[k.slice(4)][lang];
       text += `\n## ${title}\n`;

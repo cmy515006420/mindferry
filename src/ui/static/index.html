@@ -14,6 +14,7 @@
     <div class="brand"><img src="logo.svg" alt="" width="26" height="26"> <span>MindFerry</span> <span class="brand-sub" data-i18n="brandSub"></span></div>
     <nav role="tablist" aria-label="sections">
       <button role="tab" data-tab="home" class="active" data-i18n="tabHome"></button>
+      <button role="tab" data-tab="profile" data-i18n="tabProfile"></button>
       <button role="tab" data-tab="memory" data-i18n="tabMemory"></button>
       <button role="tab" data-tab="rules" data-i18n="tabRules"></button>
       <button role="tab" data-tab="connect" data-i18n="tabConnect"></button>
@@ -59,6 +60,8 @@
         </div>
       </div>
 
+      <div id="done" class="done hidden" role="status" aria-live="polite"></div>
+
       <div id="conflicts" class="conflicts hidden"></div>
 
       <div class="add-row">
@@ -90,6 +93,21 @@
         </details>
       </section>
       <p class="muted small privacy" id="privacyNote"></p>
+    </section>
+
+    <!-- ABOUT ME -->
+    <section id="tab-profile" class="tab">
+      <div class="prof-head">
+        <div>
+          <h2 data-i18n="profTitle"></h2>
+          <p class="muted" data-i18n="profSub"></p>
+        </div>
+        <div class="row">
+          <button id="profGive" class="primary" data-i18n="profGive"></button>
+          <button id="profCopy" class="ghost" data-i18n="profCopyAll"></button>
+        </div>
+      </div>
+      <div id="profileBody" class="card prof-body"></div>
     </section>
 
     <!-- MEMORY -->
@@ -149,10 +167,21 @@
         <h3 data-i18n="setLog"></h3>
         <p class="muted small" data-i18n="setLogSub"></p>
         <ul id="globalLog" class="log"></ul>
+        <h3 data-i18n="exportTitle"></h3>
+        <p class="muted small" data-i18n="exportSub"></p>
+        <div class="row"><button id="exportMd" data-i18n="exportMd"></button><button id="exportJson" class="ghost" data-i18n="exportJson"></button></div>
+        <h3 data-i18n="trashTitle"></h3>
+        <ul id="trashList" class="log"></ul>
         <h3 class="danger-title" data-i18n="setWipe"></h3>
         <p class="muted small" data-i18n="setWipeSub"></p>
         <button id="wipeBtn" class="danger" data-i18n="setWipeBtn"></button>
+        <div id="wipedRow" class="row hidden"><button id="recoverWiped" data-i18n="recoverWiped"></button><button id="purgeWiped" class="ghost" data-i18n="purgeWiped"></button></div>
       </div>
+      <details class="card more" id="advanced">
+        <summary data-i18n="advTitle"></summary>
+        <p class="muted small" data-i18n="advSub"></p>
+        <div id="advBody"></div>
+      </details>
     </section>
   </main>
 
@@ -165,6 +194,33 @@
       <menu>
         <button value="cancel" class="ghost" data-i18n="close"></button>
         <button id="copyBtn" value="default" class="primary" data-i18n="copy"></button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="genDialog" class="wide">
+    <form method="dialog">
+      <h3 id="genTitle"></h3>
+      <div class="gen-top">
+        <label class="row"><span data-i18n="genFor"></span> <select id="genFor"></select></label>
+        <div class="row"><span data-i18n="genPurpose"></span> <span id="genPurposes" class="chips"></span></div>
+      </div>
+      <p class="muted small" data-i18n="genHint"></p>
+      <div class="gen-cols">
+        <div class="gen-pick">
+          <div class="row tiny-row"><button id="genAll" class="ghost tiny" data-i18n="genSelectAll"></button><button id="genNone" class="ghost tiny" data-i18n="genSelectNone"></button></div>
+          <div id="genList"></div>
+        </div>
+        <div class="gen-preview">
+          <textarea id="genText" readonly rows="16" aria-label="preview"></textarea>
+          <p class="muted small"><span id="genCount"></span> <span id="genCondensed"></span></p>
+          <p class="muted small" id="genWhere"></p>
+        </div>
+      </div>
+      <menu>
+        <button value="cancel" class="ghost" data-i18n="close"></button>
+        <button id="genDownload" class="ghost" data-i18n="genDownload"></button>
+        <button id="genCopy" class="primary" data-i18n="genCopy"></button>
       </menu>
     </form>
   </dialog>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Ferry">
+  <path d="M8 96 Q22 88 36 96 T64 96 T92 96 T120 96" fill="none" stroke="#9cc9ff" stroke-width="4" stroke-linecap="round"/>
+  <!-- sparkles -->
+  <path d="M22 30 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#ffd66b"/>
+  <path d="M100 22 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#b9a7ff"/>
+  <g transform="rotate(6 66 44)">
+    <rect x="50" y="20" width="34" height="34" rx="5" fill="#ffd66b"/>
+    <path d="M57 37 l6 6 12 -13" fill="none" stroke="#3fae6a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <line x1="60" y1="54" x2="60" y2="70" stroke="#8a6a3a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M18 68 H102 L88 90 Q60 98 32 90 Z" fill="#ff9fb2"/>
+  <path d="M18 68 H102 L96 77 H24 Z" fill="#ffb8c6"/>
+  <!-- happy closed eyes -->
+  <path d="M44 81 Q48 76 52 81" fill="none" stroke="#3b2a3a" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M68 81 Q72 76 76 81" fill="none" stroke="#3b2a3a" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M54 85 Q60 92 66 85 Z" fill="#3b2a3a"/>
+  <ellipse cx="40" cy="86" rx="4" ry="2.4" fill="#ff7f99" opacity=".6"/>
+  <ellipse cx="80" cy="86" rx="4" ry="2.4" fill="#ff7f99" opacity=".6"/>
+</svg>
