@@ -49,6 +49,9 @@ const allowValues = existsSync('.privacy-allow')
 const deny = existsSync('.private-denylist')
   ? readFileSync('.private-denylist', 'utf8').split('\n').map((s) => s.trim()).filter(Boolean)
   : [];
+// Latin words match as whole words (so a short name doesn't hit "compare"); CJK words match anywhere.
+const denyRe = deny.map((w) => new RegExp(/^[\w.-]+$/.test(w) ? `\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b` : w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
+const hitDeny = (text) => denyRe.some((re) => re.test(text));
 
 const files = [...new Set(git('ls-files', '-c', '--others', '--exclude-standard').split('\n').filter(Boolean))];
 const findings = [];
@@ -60,8 +63,8 @@ for (const f of files) {
   if (text.includes('\u0000')) continue; // binary
   const lines = text.split('\n');
   lines.forEach((line, i) => {
-    for (const w of deny) {
-      if (line.toLowerCase().includes(w.toLowerCase())) findings.push([f, i + 1, 'denylist', '***']);
+    {
+      if (hitDeny(line)) findings.push([f, i + 1, 'denylist', '***']);
     }
     if (line.includes(ALLOW_MARK) || ALLOW_FILES.some((r) => r.test(f))) return;
     for (const [name, re, ok] of PATTERNS) {
@@ -71,7 +74,7 @@ for (const f of files) {
       }
     }
   });
-  for (const w of deny) if (f.toLowerCase().includes(w.toLowerCase())) findings.push([f, 0, 'denylist-in-path', '***']);
+  if (hitDeny(f)) findings.push([f, 0, 'denylist-in-path', '***']);
 }
 
 // --history: also scan every line ever added in any commit (needed before going public).
@@ -85,7 +88,7 @@ if (HISTORY) {
     if (!line.startsWith('+') || line.startsWith('+++')) continue;
     const body = line.slice(1);
     const where = `${commit}:${file}`;
-    for (const w of deny) if (body.toLowerCase().includes(w.toLowerCase())) findings.push([where, 0, 'history-denylist', '***']);
+    if (hitDeny(body)) findings.push([where, 0, 'history-denylist', '***']);
     if (body.includes(ALLOW_MARK) || ALLOW_FILES.some((r) => r.test(file))) continue;
     for (const [name, re, ok] of PATTERNS) {
       for (const m of body.matchAll(re)) {
