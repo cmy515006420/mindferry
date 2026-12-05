@@ -120,3 +120,28 @@ test('delete for good removes the words from facts, trash, the chat archive and 
   await importText(hub, 'I am a carpenter. I take sertraline for depression.', { client: 'chatgpt', sync: true });
   assert.ok(!hub.read().items.some((i) => /sertraline/.test(i.text)), 'importing the same chat again does not bring it back');
 });
+
+test('CLI: forget / restore / lock / pause / rule / conflicts work on facts by id', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { mkdtempSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const dir = mkdtempSync(join(tmpdir(), 'mf-cli-'));
+  const hub = new Hub(dir);
+  await hub.submit('claude-code', [{ text: 'I love bouldering on weekends.', category: 'preferences' }]);
+  await hub.sync();
+  const id = hub.read().items[0].id;
+  const run = (...a) => spawnSync(process.execPath, ['bin/mindferry.mjs', '--data', dir, '--lang', 'en', ...a], { encoding: 'utf8' });
+  assert.match(run('lock', id).stdout, /Locked/);
+  assert.equal(new Hub(dir).read().items[0].locked, true);
+  assert.match(run('forget', id).stdout, /Recently deleted/);
+  assert.match(run('restore', id).stdout, /Restored/);
+  assert.equal(run('forget', 'nope').status, 2);
+  assert.match(run('pause', 'codex').stdout, /Paused/);
+  assert.equal(new Hub(dir).read().clients.codex.paused, true);
+  assert.match(run('rule', 'chatgpt', 'everything').stdout, /everything/);
+  assert.equal(run('rule', 'chatgpt', 'bogus').status, 2);
+  assert.match(run('conflicts').stdout, /Nothing changed/);
+  assert.match(run('forget', id, '--for-good').stdout, /for good/);
+  assert.equal(new Hub(dir).read().items.length, 0);
+});

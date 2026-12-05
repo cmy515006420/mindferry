@@ -128,7 +128,7 @@ function parseOpenWebUI(json) {
 // message (a speaker + some text), group them by the nearest object that looks like a chat.
 const SPEAKER_USER = /^(user|human|me|you|customer|prompt|question|user_message|human_message|q)$/i;
 const SPEAKER_AI = /^(assistant|ai|bot|model|gpt|chatbot|answer|response|a|assistant_message|ai_message|copilot|gemini|claude|grok|deepseek|kimi|doubao|qwen)$/i;
-const TEXT_KEYS = ['text', 'content', 'message', 'body', 'value', 'prompt', 'response', 'markdown', 'msg'];
+const TEXT_KEYS = ['text', 'content', 'message', 'body', 'value', 'prompt', 'response', 'markdown', 'msg', 'said', 'utterance'];
 function textOf(o) {
   for (const k of TEXT_KEYS) {
     const v = o[k];
@@ -160,13 +160,13 @@ export function parseGeneric(json, client) {
     if (sp === 'skip') return;
     if (sp) {
       const t = textOf(o);
-      if (t.trim()) { messages.push({ role: sp, text: t, at: toIso(o.created_at || o.create_time || o.createdAt || o.timestamp || o.time || o.date), conv, title }); return; }
+      if (t.trim()) { messages.push({ role: sp, text: t, at: toIso(o.created_at || o.create_time || o.createdAt || o.timestamp || o.time || o.date || o.at), conv, title }); return; }
     }
     // A pair object: {question, answer} / {prompt, response} / {input, output}
     const q = o.question ?? o.prompt ?? o.input ?? o.query;
     const a = o.answer ?? o.response ?? o.output ?? o.reply ?? o.completion;
     if (typeof q === 'string' && q.trim() && (typeof a === 'string' || a === undefined) && !sp) {
-      const at = toIso(o.created_at || o.timestamp || o.time || o.date);
+      const at = toIso(o.created_at || o.timestamp || o.time || o.date || o.at);
       messages.push({ role: 'user', text: q, at, conv, title });
       if (typeof a === 'string' && a.trim()) messages.push({ role: 'assistant', text: a, at, conv, title });
       return;

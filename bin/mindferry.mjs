@@ -15,7 +15,7 @@ const { tmpdir } = await import('node:os');
 const args = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf('--' + name); return i >= 0 ? args[i + 1] : undefined; };
 const has = (name) => args.includes('--' + name);
-const BOOL = new Set(['--no-open', '--yes', '--json', '--help', '--version']);
+const BOOL = new Set(['--no-open', '--yes', '--json', '--help', '--version', '--for-good']);
 const positional = [];
 for (let i = 0; i < args.length; i++) {
   if (args[i].startsWith('--')) { if (!BOOL.has(args[i])) i++; continue; }
@@ -52,6 +52,12 @@ const HELP = `MindFerry ${VERSION} — ${t('同步一次，各聊各的，过段
   mindferry profile [ai]         ${t('打印「关于我」档案（给某个 AI 时按它的权限删减）', 'print the "About me" profile (trimmed to what an AI may see)')}
   mindferry items [--json] [--q 词]  ${t('列出全部信息', 'list all facts')}
   mindferry undo                 ${t('撤回最近一次同步', 'undo the last sync')}
+  mindferry forget <id> [--for-good]  ${t('删除一条（进「最近删除」；--for-good 连原句一起彻底删）', 'delete a fact (to "Recently deleted"; --for-good also erases its sentence)')}
+  mindferry restore <id>         ${t('从「最近删除」找回', 'bring a fact back from "Recently deleted"')}
+  mindferry lock|unlock <id>     ${t('永不分享 / 恢复分享', 'never share / share again')}
+  mindferry pause|resume <ai>    ${t('暂停或恢复给某个 AI', 'pause or resume an AI')}
+  mindferry rule <ai> summary|everything  ${t('设置某个 AI 能看多少', 'set how much an AI may see')}
+  mindferry conflicts            ${t('列出有新说法的信息', 'list facts that changed')}
   mindferry export <dir|file.md|file.json>  ${t('导出全部数据（文件夹 = Obsidian/Logseq 笔记库）', 'export everything (a folder = an Obsidian / Logseq vault)')}
   mindferry connect <ai>         ${t('把本地 AI 接到 MindFerry（可撤销）', 'connect a local AI app (reversible)')}
   mindferry disconnect <ai>      ${t('撤销接入', 'undo connect')}
@@ -83,6 +89,15 @@ const needClient = (raw, kind) => {
   const why = CLIENT_IDS.includes(id) ? t(`「${raw}」是网页 AI，不能这样接入`, `"${raw}" is a web AI and can't be connected this way`) : t(`不认识「${raw}」`, `Unknown AI "${raw}"`);
   console.error('✗ ' + why + (best && best[1] <= 3 ? t(`。你是不是想写：${best[0]}`, `. Did you mean: ${best[0]}`) : ''));
   console.error(t('可以用：', 'Choose from: ') + pool.join(', '));
+  process.exit(2);
+};
+
+// Find a fact by its id or the start of it (as printed by `mindferry items`).
+const needItem = (raw, pool) => {
+  if (!raw) { console.error(t(`请写上信息的编号，先用 mindferry items 查看。`, `Give the fact's id; see them with mindferry items.`)); process.exit(2); }
+  const hits = pool.filter((i) => i.id === raw || i.id.startsWith(raw));
+  if (hits.length === 1) return hits[0].id;
+  console.error(hits.length ? t('有好几条以它开头，多写几个字符。', 'Several facts start with that; type a few more characters.') : t(`找不到「${raw}」。用 mindferry items 查看编号。`, `No fact "${raw}". See ids with mindferry items.`));
   process.exit(2);
 };
 
@@ -124,6 +139,55 @@ try {
       console.log(t(`已撤回 ${fmt(r.at)} 的同步，移除了 ${r.removed} 条。`, `Undid the sync from ${fmt(r.at)}; removed ${r.removed} fact(s).`));
       for (const f of r.facts || []) console.log('  - ' + f);
       if (r.facts?.length) console.log(t('  它们在「最近删除」里，还能找回。', '  They are in "Recently deleted" and can be brought back.'));
+      break;
+    }
+    case 'forget':
+    case 'restore':
+    case 'lock':
+    case 'unlock': {
+      const trashed = hub.trash();
+      const active = hub.read().items.filter((i) => i.status === 'active');
+      const pool = cmd === 'restore' ? trashed : cmd === 'forget' && has('for-good') ? [...active, ...trashed] : active;
+      const id = needItem(rest[0], pool);
+      if (cmd === 'forget' && has('for-good')) {
+        await hub.forgetForGood(id);
+        console.log(t('已彻底删除，原句也从本机聊天存档里抹掉了。', 'Deleted for good; its sentence was erased from the local chat archive too.'));
+      } else if (cmd === 'forget') {
+        await hub.updateItem(id, { delete: true });
+        console.log(t('已删除，在「最近删除」里还能找回：mindferry restore ' + id, 'Deleted. It is in "Recently deleted": mindferry restore ' + id));
+      } else if (cmd === 'restore') {
+        await hub.restoreItem(id);
+        console.log(t('已找回。', 'Restored.'));
+      } else {
+        await hub.updateItem(id, { locked: cmd === 'lock' });
+        console.log(cmd === 'lock' ? t('已锁定：任何 AI 都拿不到这条。', 'Locked: no AI gets this fact.') : t('已恢复分享（按各 AI 的规则）。', 'Shared again (following each AI\'s rule).'));
+      }
+      break;
+    }
+    case 'pause':
+    case 'resume': {
+      const id = needClient(rest[0]);
+      await hub.setPaused(id, cmd === 'pause');
+      console.log(cmd === 'pause' ? t(`已暂停：${id} 现在什么都拿不到。`, `Paused: ${id} gets nothing now.`) : t(`已恢复：${id}。`, `Resumed: ${id}.`));
+      break;
+    }
+    case 'rule': {
+      const id = needClient(rest[0]);
+      const preset = String(rest[1] || '').toLowerCase();
+      if (!['summary', 'everything'].includes(preset)) {
+        console.error(t('写 summary（默认，只给安全的信息）或 everything（全部，含原始对话搜索）。细调请用界面里的「分享规则」。',
+          'Use summary (the default: safe facts only) or everything (all, including searching raw chats). For finer control use "Sharing rules" in the app.'));
+        process.exit(2);
+      }
+      const r = await hub.setRule(id, { preset });
+      console.log(t(`${id} 现在：${preset}`, `${id} is now: ${preset}`) + (r?.categories ? `  (${r.categories.join(', ')})` : ''));
+      break;
+    }
+    case 'conflicts': {
+      const list = hub.read().items.filter((i) => i.status === 'active' && i.conflict && !i.conflict.acknowledged);
+      if (has('json')) { console.log(JSON.stringify(list, null, 2)); break; }
+      if (!list.length) console.log(t('没有新说法。', 'Nothing changed.'));
+      for (const i of list) console.log(`${i.id}  「${i.conflict.previousText}」 → 「${i.text}」`);
       break;
     }
     case 'export': {
