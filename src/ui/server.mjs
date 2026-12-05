@@ -10,6 +10,7 @@ import { importFile, importText } from '../importers/index.mjs';
 import { CLIENTS, clientInfo } from '../core/clients.mjs';
 import { CATEGORIES, SENSITIVITY } from '../core/classify.mjs';
 import { defaultRule } from '../core/rules.mjs';
+import { toMarkdown } from '../core/export.mjs';
 import { FriendlyError, toFriendly } from '../core/errors.mjs';
 import { snippets, connect, disconnect, canAutoConnect } from '../connect.mjs';
 import { loadDemo } from '../demo.mjs';
@@ -58,7 +59,7 @@ export function createApp(hub, { port, demo = false, lang = 'zh' }) {
   };
   const sampleLoaded = () => !demo && !!hub.read().settings?.sampleData;
   // Real install with the sample person loaded: the first real import clears the samples.
-  const clearSamples = async () => { if (sampleLoaded()) await hub.wipe(); };
+  const clearSamples = async () => { if (sampleLoaded()) await hub.wipe({ keepCopy: false }); };
   const known = (id) => { if (!clientInfo(id)) throw new FriendlyError('UNKNOWN_CLIENT', { id }, 404); return id; };
 
   async function api(req, res, url) {
@@ -78,6 +79,31 @@ export function createApp(hub, { port, demo = false, lang = 'zh' }) {
     if (M === 'POST' && (r = m(/^\/api\/card\/([\w-]+)\/delivered$/))) {
       const out = await hub.pull(known(r[1]), { action: 'card copied' });
       return send(res, 200, { newCount: out.newCount });
+    }
+    if (M === 'GET' && p === '/api/profile') {
+      const c = url.searchParams.get('client');
+      return send(res, 200, hub.profile(c ? known(c) : null, { lang: url.searchParams.get('lang') || null }));
+    }
+    if (M === 'GET' && p === '/api/generator') {
+      const c = url.searchParams.get('client') || 'new-ai';
+      if (c !== 'new-ai') known(c);
+      return send(res, 200, hub.generator(c, url.searchParams.get('purpose'), url.searchParams.get('lang')));
+    }
+    if (M === 'POST' && (r = m(/^\/api\/generate\/([\w-]+)$/))) {
+      if (r[1] !== 'new-ai') known(r[1]);
+      const b = await json(req);
+      return send(res, 200, await hub.generate(r[1], { purpose: b.purpose, on: Array.isArray(b.on) ? b.on : [], off: Array.isArray(b.off) ? b.off : [], lang: b.lang === 'zh' ? 'zh' : 'en', copied: !!b.copied }));
+    }
+    if (M === 'POST' && p === '/api/sync/undo') return send(res, 200, await hub.undoSync());
+    if (M === 'GET' && p === '/api/trash') return send(res, 200, { items: hub.trash(), deleted: hub.deletedCopies() });
+    if (M === 'POST' && (r = m(/^\/api\/trash\/([\w-]+)\/restore$/))) return send(res, 200, await hub.restoreItem(r[1]));
+    if (M === 'POST' && p === '/api/deleted/restore') return send(res, 200, await hub.restoreDeleted());
+    if (M === 'POST' && p === '/api/deleted/purge') { hub.purgeDeleted(0); return send(res, 200, { ok: true }); }
+    if (M === 'GET' && p === '/api/export') {
+      const fmt = url.searchParams.get('format') === 'md' ? 'md' : 'json';
+      const data = hub.exportAll();
+      if (fmt === 'json') return send(res, 200, data);
+      return send(res, 200, toMarkdown(data, hub.profile(null).text), 'text/markdown; charset=utf-8');
     }
     if (M === 'POST' && p === '/api/import') {
       const buf = await readBody(req, MAX_UPLOAD);
@@ -135,7 +161,7 @@ export function createApp(hub, { port, demo = false, lang = 'zh' }) {
     }
     if (M === 'POST' && p === '/api/sample/clear') {
       if (!sampleLoaded()) throw new FriendlyError('BAD_REQUEST');
-      return send(res, 200, await hub.wipe());
+      return send(res, 200, await hub.wipe({ keepCopy: false }));
     }
     if (M === 'POST' && p === '/api/wipe') {
       const body = await json(req);
@@ -202,6 +228,7 @@ async function isMindFerryAt(url) {
 }
 
 export async function startServer(hub, { port = 7788, open = true, lang = 'en', demo = false } = {}) {
+  try { hub.purgeDeleted(); } catch {}
   const { server } = createApp(hub, { port, demo, lang });
   const url = `http://127.0.0.1:${port}/`;
   try {

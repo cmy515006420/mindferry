@@ -49,6 +49,10 @@ const HELP = `MindFerry ${VERSION} — ${t('同步一次，各聊各的，过段
   mindferry sync                 ${t('执行一次同步', 'run one sync')}
   mindferry status               ${t('每个 AI 的上次同步时间和新增条数', 'last sync time and counts per AI')}
   mindferry card <ai>            ${t('打印某个 AI 的上下文卡', "print an AI's context card")}
+  mindferry profile [ai]         ${t('打印「关于我」档案（给某个 AI 时按它的权限删减）', 'print the "About me" profile (trimmed to what an AI may see)')}
+  mindferry items [--json] [--q 词]  ${t('列出全部信息', 'list all facts')}
+  mindferry undo                 ${t('撤回最近一次同步', 'undo the last sync')}
+  mindferry export <dir|file.md|file.json>  ${t('导出全部数据（文件夹 = Obsidian/Logseq 笔记库）', 'export everything (a folder = an Obsidian / Logseq vault)')}
   mindferry connect <ai>         ${t('把本地 AI 接到 MindFerry（可撤销）', 'connect a local AI app (reversible)')}
   mindferry disconnect <ai>      ${t('撤销接入', 'undo connect')}
   mindferry mcp --client <ai>    ${t('MCP 服务（由 AI 应用调用）', 'MCP server (started by your AI app)')}
@@ -107,6 +111,31 @@ try {
       break;
     }
     case 'card': process.stdout.write(hub.card(needClient(rest[0])).text); break;
+    case 'profile': process.stdout.write(hub.profile(rest[0] ? needClient(rest[0]) : null, { lang }).text); break;
+    case 'items': {
+      const q = (flag('q') || '').toLowerCase();
+      const items = hub.read().items.filter((i) => i.status === 'active' && (!q || i.text.toLowerCase().includes(q)));
+      if (has('json')) console.log(JSON.stringify(items, null, 2));
+      else for (const i of items) console.log(`${i.id}  [${i.category}/${i.sensitivity}]  ${i.text}`);
+      break;
+    }
+    case 'undo': {
+      const r = await hub.undoSync();
+      console.log(t(`已撤回 ${fmt(r.at)} 的同步，移除了 ${r.removed} 条。`, `Undid the sync from ${fmt(r.at)}; removed ${r.removed} fact(s).`));
+      break;
+    }
+    case 'export': {
+      const { toMarkdown, toFolder } = await import('../src/core/export.mjs');
+      const { writeFileSync } = await import('node:fs');
+      if (!rest[0]) { console.error(t('请写导出到哪里，例如：mindferry export ~/Desktop/mindferry-export', 'Say where, e.g. mindferry export ~/Desktop/mindferry-export')); process.exit(2); }
+      const target = resolve(rest[0]);
+      const data = hub.exportAll();
+      if (/\.json$/i.test(target)) writeFileSync(target, JSON.stringify(data, null, 2));
+      else if (/\.md$/i.test(target)) writeFileSync(target, toMarkdown(data, hub.profile(null, { lang }).text));
+      else toFolder(data, target, hub.profile(null, { lang }).text);
+      console.log(t(`✓ 已导出 ${data.facts.length} 条信息、${data.conversations.length} 条消息到 ${target}`, `✓ Exported ${data.facts.length} facts and ${data.conversations.length} messages to ${target}`));
+      break;
+    }
     case 'import': {
       const { importFile, importText } = await import('../src/importers/index.mjs');
       if (!rest[0]) { console.error(HELP); process.exit(2); }
