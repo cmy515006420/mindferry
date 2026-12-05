@@ -107,9 +107,9 @@ Client ids: `claude-code`, `codex`, `claude-desktop`, `gemini-cli`, `cursor`, `g
 
 Off by default. When you turn it on, MindFerry starts a second small server that exposes **only** the MCP endpoint (never the management page), so AI websites that accept custom MCP connectors can fetch your profile themselves:
 
-- each web AI gets its own address with a long random token; **read-only** unless you allow saving for that AI;
+- each web AI gets its own address with a long random token; **read-only** unless you tick **Allow it to save new facts** for that AI;
 - rate-limited, every read logged, the AI's own sharing rule applies;
-- stops when you click Stop, after the time you chose (1 hour or 1 day), or when MindFerry closes or your computer sleeps;
+- stops when you click **Turn off**, after the time you chose (1 hour, 4 hours, 1 day, or until MindFerry closes), or when MindFerry closes;
 - a public HTTPS address comes from a Cloudflare quick tunnel, only if [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/) is installed (no account needed; quick tunnels are meant for testing and have no uptime guarantee).
 
 Support on the vendor side (checked against their help pages in December 2026; menus and plans change often): Claude.ai custom connectors (all plans, Free is limited to one), ChatGPT custom MCP servers (Business/Enterprise/Edu; Pro read-only), Grok connectors, Le Chat custom MCP connectors, Perplexity remote MCP connectors, and Gemini web (US only, personal accounts, with conditions). None of these has been individually tested with MindFerry yet. For AIs without connector support, use the profile generator. Steps and safety notes: [Advanced](docs/guide/en/advanced.md#web-connection) · [Threat model](docs/en/THREAT_MODEL.md).

@@ -37,7 +37,7 @@ Off by default. When on, a second small HTTP server (default port 7799) serves *
 | A web AI writes junk or injected text into your memory | Read-only by default: `memory_push` isn't even listed. Saving is allowed per AI only if the user turns it on; pushed text goes through the same masking and classification. |
 | A web AI reads more than intended | The AI's own sharing rule applies, exactly as for local apps. Every read is in the access log. |
 | Flooding | 60 requests per minute per AI (then `429`), 1 MB request limit; Cloudflare also caps a quick tunnel at 200 in-flight requests. |
-| Left on and forgotten | It stops after the chosen time (1 hour or 1 day), when the user clicks Stop, when MindFerry closes, or when the computer sleeps. |
+| Left on and forgotten | It stops after the chosen time (1 hour, 4 hours, 1 day, or until MindFerry closes), when the user clicks **Turn off**, or when MindFerry closes. |
 
 **Quick tunnel caveats.** Quick tunnels are meant by Cloudflare for testing and development: no account, no uptime guarantee, and a new hostname every time, so you'll need to update the address in the AI's settings after restarting. Traffic is TLS between the AI vendor and Cloudflare, and Cloudflare terminates it before forwarding to your computer, so Cloudflare is in the path. For anything long-lived, use a named tunnel or your own reverse proxy that you control; MindFerry doesn't manage those for you.
 

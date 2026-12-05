@@ -60,9 +60,9 @@ It's off unless you turn it on, and then:
 - it's read-only by default and follows that AI's sharing rule; health, money, ID numbers and the like stay out unless you allowed them;
 - only the MCP endpoint is exposed, never the management page;
 - requests are rate-limited and every read is in the **Access log**;
-- it stops when you click Stop, when the time you chose runs out, when MindFerry closes, or when your computer sleeps.
+- it stops when you click **Turn off**, when the time you chose runs out, or when MindFerry closes.
 
-The token is part of the address, so treat the address like a password: don't post it anywhere. If it leaks, rotate the token. The public address comes from a Cloudflare quick tunnel, which means traffic passes through Cloudflare. Details: [threat model](../../en/THREAT_MODEL.md#the-optional-web-connection).
+The token is part of the address, so treat the address like a password: don't post it anywhere. If it leaks, click **New address**. The public address comes from a Cloudflare quick tunnel, which means traffic passes through Cloudflare. Details: [threat model](../../en/THREAT_MODEL.md#the-optional-web-connection).
 
 ## Is my data encrypted?
 

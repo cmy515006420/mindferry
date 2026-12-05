@@ -760,7 +760,7 @@ function renderNextStep() {
   box.classList.remove('hidden');
 }
 
-const CLOUDFLARED_URL = 'https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/';
+const CLOUDFLARED_URL = 'https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/';
 async function renderWebConn() {
   const box = $('#webConn');
   if (STATUS.demo) { box.replaceChildren(h('p', { class: 'muted' }, t('wcDemo'))); return; }

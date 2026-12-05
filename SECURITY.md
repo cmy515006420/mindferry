@@ -26,7 +26,7 @@ The web connection is off by default. When the user turns it on, a second local 
 - **Read-only by default.** `memory_push` isn't offered unless the user allows saving for that AI. The AI's sharing rule applies to every read.
 - **Rate limit.** 60 requests per minute per AI, 1 MB per request; every read is in the access log.
 - **Only MCP is exposed.** Any path other than `/mcp` returns 404 on the web connection's server.
-- **Time-limited.** It stops on Stop, after the chosen time, when MindFerry closes, or when the computer sleeps.
+- **Time-limited.** It stops on **Turn off**, after the chosen time, or when MindFerry closes.
 - **Quick tunnel caveats.** Cloudflare quick tunnels are for testing: no account, no uptime guarantee, a new hostname every run, and Cloudflare terminates TLS in the middle. Issues in Cloudflare itself should go to Cloudflare.
 
 Full details: [docs/en/THREAT_MODEL.md](docs/en/THREAT_MODEL.md).

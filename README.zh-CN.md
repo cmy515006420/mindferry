@@ -109,7 +109,7 @@ Client id：`claude-code`、`codex`、`claude-desktop`、`gemini-cli`、`cursor`
 
 - 每个网页 AI 有自己的地址，里面带一串很长的随机令牌；默认**只读**，除非你允许某个 AI 保存；
 - 限制请求频率，每次读取都有记录，用的是那个 AI 自己的分享规则；
-- 你点「停止」、到了你选的时间（1 小时或 1 天）、MindFerry 关闭或电脑睡眠时，连接就断开；
+- 你点「关闭」、到了你选的时间（1 小时、4 小时、1 天或一直开着）或 MindFerry 关闭时，连接就断开；
 - 公网 HTTPS 地址来自 Cloudflare 快速隧道，前提是装了 [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/)（不需要账号；快速隧道只适合测试，不保证一直在线）。
 
 厂商那边的支持情况（2026 年 12 月对照各家帮助页面整理，菜单和套餐经常变）：Claude 网页版自定义连接器（所有套餐，免费版限 1 个）、ChatGPT 自定义 MCP 服务器（Business / Enterprise / Edu；Pro 只读）、Grok 连接器、Le Chat 自定义 MCP 连接器、Perplexity 远程 MCP 连接器、Gemini 网页版（仅美国、个人账号，有附加条件）。以上都还没有和 MindFerry 逐个测试。不支持连接器的 AI，用档案生成器。步骤和安全说明：[进阶用法](docs/guide/zh/advanced.md#网页连接) · [威胁模型](docs/zh/威胁模型.md)。

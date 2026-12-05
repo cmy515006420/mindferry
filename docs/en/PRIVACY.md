@@ -42,7 +42,7 @@ Every time an AI reads your profile, searches or reads a conversation, it's writ
 
 ## The optional web connection
 
-Off by default. If you turn it on, AI websites you add it to can read your profile over the internet, through a Cloudflare quick tunnel, using an address with a secret token. It's read-only unless you allow saving for that AI, follows that AI's rule, only exposes the MCP endpoint, and stops when you click Stop, when the time runs out, when MindFerry closes or when your computer sleeps. Treat the address like a password. See the [threat model](THREAT_MODEL.md#the-optional-web-connection).
+Off by default. If you turn it on, AI websites you add it to can read your profile over the internet, through a Cloudflare quick tunnel, using an address with a secret token. It's read-only unless you tick **Allow it to save new facts** for that AI, follows that AI's rule, only exposes the MCP endpoint, and stops when you click **Turn off**, when the time runs out, when MindFerry closes. Treat the address like a password. See the [threat model](THREAT_MODEL.md#the-optional-web-connection).
 
 ## Once you share, it's theirs
 

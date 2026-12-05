@@ -68,14 +68,14 @@ In the app: **Settings** → **Export as Markdown** or **Export as JSON**.
 Off by default. It lets AI websites that accept custom MCP connectors fetch your profile themselves, instead of you pasting it.
 
 1. **Install `cloudflared`** (free, no account): `brew install cloudflared` on a Mac, or the Windows installer from the [official downloads page](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/). Without it you only get a `127.0.0.1` address, which websites can't reach.
-2. **Turn it on in MindFerry** (on the **Connect** tab), choose how long it stays on (1 hour or 1 day), and copy the address for the AI you want. It looks like `https://<random>.trycloudflare.com/mcp/<token>`.
+2. On the **Connect** tab, under "Let web AIs fetch it themselves", choose how long, click **Turn on**, then click **Copy address** next to the AI you want. It looks like `https://<random>.trycloudflare.com/mcp/<token>`.
 3. **Add it in the AI's connector settings** as a custom MCP server with no authentication (the token is in the address). Where a transport is asked, pick Streamable HTTP.
 
 Good to know:
-- Each AI has its own address and token. It's **read-only** unless you allow saving for that AI, and that AI's sharing rule applies.
+- Each AI has its own address and token. It's **read-only** unless you tick **Allow it to save new facts** for that AI, and that AI's sharing rule applies.
 - Quick tunnels get a new hostname each time they start, so after turning the connection on again you need to update the address in the AI's settings. They're meant for testing and have no uptime guarantee.
-- The connection stops when you click Stop, when the time runs out, when MindFerry closes, or when your computer sleeps.
-- If an address leaks, rotate its token in MindFerry; the old address stops working at once.
+- The connection stops when you click **Turn off**, when the time runs out, or when MindFerry closes.
+- If an address leaks, click **New address** for that AI in MindFerry; the old address stops working at once.
 - Only the MCP endpoint is reachable; the management page never is. More in the [threat model](../../en/THREAT_MODEL.md#the-optional-web-connection).
 
 Which AI websites accept custom connectors. This comes from each vendor's help pages in December 2026, not from our own testing, and plans and menus change often:
