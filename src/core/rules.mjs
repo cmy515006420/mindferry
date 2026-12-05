@@ -8,10 +8,18 @@ import { CATEGORIES, SENS_RANK } from './classify.mjs';
 export const DEFAULT_BLOCKED_CATEGORIES = ['health', 'finance', 'ids', 'others', 'contact'];
 export const PRESETS = ['summary', 'custom', 'everything'];
 
-export function defaultRule() {
+// "Just what it needs": coding agents get how-you-work facts; chat AIs also get where you live.
+export const CODING_AGENTS = ['claude-code', 'codex', 'cursor', 'gemini-cli'];
+export const FOCUS_CATEGORIES = {
+  coding: ['communication', 'identity', 'work', 'skills', 'projects', 'goals', 'preferences'],
+  chat: CATEGORIES.filter((c) => !DEFAULT_BLOCKED_CATEGORIES.includes(c) && c !== 'other'),
+};
+export const focusOf = (clientId) => (CODING_AGENTS.includes(clientId) ? 'coding' : 'chat');
+
+export function defaultRule(clientId = null) {
   return {
     preset: 'summary',
-    categories: CATEGORIES.filter((c) => !DEFAULT_BLOCKED_CATEGORIES.includes(c) && c !== 'other'),
+    categories: [...FOCUS_CATEGORIES[focusOf(clientId)]],
     maxSensitivity: 'personal', // public | personal | sensitive
     includeUncertain: false,
     acceptFromOthers: true,
@@ -34,8 +42,8 @@ export function everythingRule(base = {}) {
   };
 }
 
-export function normalizeRule(rule) {
-  const d = defaultRule();
+export function normalizeRule(rule, clientId = null) {
+  const d = defaultRule(clientId);
   if (rule?.preset === 'everything') return { ...everythingRule(rule), lang: ['auto', 'zh', 'en'].includes(rule.lang) ? rule.lang : 'auto' };
   if (rule?.preset === 'summary') return { ...d, lang: ['auto', 'zh', 'en'].includes(rule.lang) ? rule.lang : 'auto' };
   const r = { ...d, ...(rule || {}) };
@@ -50,8 +58,8 @@ export function normalizeRule(rule) {
   return r;
 }
 
-export function ruleFor(clientState) {
-  return normalizeRule(clientState?.rule);
+export function ruleFor(clientState, clientId = clientState?.id) {
+  return normalizeRule(clientState?.rule, clientId);
 }
 
 /** Is this item shareable with this client under its rule? */
@@ -71,7 +79,7 @@ export function allowed(item, clientId, rule) {
 export function outbox(state, clientId) {
   const c = state.clients[clientId];
   if (c?.paused) return [];
-  const rule = ruleFor(c);
+  const rule = ruleFor(c, clientId);
   const delivered = c?.delivered || {};
   return state.items.filter((i) =>
     allowed(i, clientId, rule) &&

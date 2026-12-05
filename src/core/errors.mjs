@@ -86,6 +86,10 @@ const CATALOG = {
     zh: () => '现在里面是示例数据。下一步：点页面顶部的「清除示例，开始用我自己的」，或直接拖入你自己的聊天记录（示例会自动清除），然后再接入。',
     en: () => 'Sample data is loaded right now. Next step: click "Clear samples and start" at the top, or drop in your own chats (samples are cleared automatically), then connect.',
   },
+  NOTHING_TO_UNDO: {
+    zh: () => '没有可以撤回的内容了。',
+    en: () => 'There is nothing to undo.',
+  },
   CONNECT_NO_CLI: {
     zh: (p) => `没找到 ${p.cli} 命令，所以没法自动接入。下一步：把「接入」页里的配置片段复制到 ${p.name} 的设置里。`,
     en: (p) => `The ${p.cli} command was not found, so MindFerry can't connect automatically. Next step: copy the snippet from the Connect page into ${p.name}'s settings.`,

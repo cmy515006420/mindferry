@@ -1,0 +1,100 @@
+// The "About me" profile: one short page (a few hundred tokens) that lets any AI, even a
+// brand-new one, understand who the user is at a glance. Built only from things the user
+// actually said; no inferred personality judgements. Private categories never go in.
+import { allowed, ruleFor } from './rules.mjs';
+
+export const PROFILE_SECTIONS = ['who', 'how', 'now', 'goals', 'tools', 'dislikes'];
+
+export const SECTION_TITLES = {
+  who: { en: 'Who I am', zh: '我是谁' },
+  how: { en: 'How I work and like answers', zh: '我怎么工作、喜欢怎样的回答' },
+  now: { en: "What I'm working on", zh: '现在在做什么' },
+  goals: { en: 'Longer-term goals', zh: '长期目标' },
+  tools: { en: 'Tools and skills', zh: '常用工具和技能' },
+  dislikes: { en: "What I don't like", zh: '不喜欢什么' },
+};
+
+// Never in the profile, whatever the rule says (they can still be shared through the
+// full card / search if the user explicitly allows them for a given AI).
+export const PROFILE_EXCLUDED = ['health', 'finance', 'ids', 'others', 'contact'];
+
+const RE = {
+  dislikes: /不喜欢|讨厌|受不了|别给我|不要给我|不想要|反感|\bdon'?t (?:like|want|enjoy)|\bdislike|\bhate\b|\bcan'?t stand|\bplease don'?t|\bavoid\b|\bnot a fan/i,
+  how: /回答|回复|解释|语气|中文|英文|英语|简洁|简短|详细|直接|举例|代码示例|\banswers?\b|\brespon[sd]|\breply|\bexplain|\btone\b|\bconcise|\bdetailed|\bbullet|\bformat|\bexamples?\b|\bin (?:english|chinese)|\bstep[- ]by[- ]step/i,
+  goals: /目标|梦想|打算|计划|希望|想要|想成为|准备考|备考|考研|雅思|托福|\bgoals?\b|\bplan(?:ning)? to\b|\bwant to\b|\bhope to\b|\baim(?:ing)? to\b|\bdream\b|\bsomeday\b|\bpreparing for\b/i,
+  now: /正在|最近在|这段时间|目前在|开始学|在做|在写|在开发|在准备|\bcurrently\b|\bworking on\b|\bbuilding\b|\bright now\b|\bthese days\b|\bjust started\b|\blearning\b/i,
+  tools: /我用|常用|工具|编辑器|软件|\bI use\b|\busing\b|\beditor\b|\bIDE\b|\bapp\b|\btools?\b|VS ?Code|Vim|Neovim|Cursor|Notion|Obsidian|Figma|Excel|Python|TypeScript|JavaScript|React|Rust|Go\b|Java\b|Swift|Kotlin|SQL|Docker|Linux|Mac|Windows|iPad/i,
+};
+const BY_CATEGORY = { identity: 'who', location: 'who', work: 'who', communication: 'how', projects: 'now', goals: 'goals', skills: 'tools', preferences: 'who', other: 'who' };
+const ORDER_IN = { who: ['identity', 'work', 'location', 'preferences', 'other'] };
+
+export function sectionOf(item) {
+  const t = item.text;
+  if (RE.dislikes.test(t)) return 'dislikes';
+  if (item.category === 'communication' || RE.how.test(t)) return 'how';
+  if (item.category === 'goals' || RE.goals.test(t)) return 'goals';
+  if (item.category === 'projects' || RE.now.test(t)) return 'now';
+  if (item.category === 'skills' || (item.category !== 'identity' && RE.tools.test(t))) return 'tools';
+  return BY_CATEGORY[item.category] || 'who';
+}
+
+/** Can this item ever be in the profile (before any per-AI rule)? */
+export function profileEligible(item) {
+  return item.status === 'active' && !item.locked && !item.profileHidden &&
+    !PROFILE_EXCLUDED.includes(item.category) &&
+    (item.sensitivity === 'public' || item.sensitivity === 'personal');
+}
+
+const OPENER = {
+  en: "Here is a short profile of me, the person you're talking to. Read it before you answer and use it quietly; no need to repeat it back. If something here conflicts with what I say later, what I say later wins. If you need more context, ask me.",
+  zh: '下面是关于我（和你对话的人）的一份简短档案。请先读一遍再回答，自然地用上就好，不必复述。如果和我之后说的有冲突，以我之后说的为准。需要更多背景就直接问我。',
+};
+
+export function pickProfileLang(state, items) {
+  const ui = state.settings?.uiLang;
+  if (ui === 'zh' || ui === 'en') return ui;
+  if (!items.length) return 'en';
+  return items.filter((i) => i.lang === 'zh').length * 2 >= items.length ? 'zh' : 'en';
+}
+
+/**
+ * Build the profile. With clientId, only items that AI is allowed to see are used.
+ * @returns {{sections: {key, title, items: {id, text}[]}[], text: string, lang: string, itemIds: string[]}}
+ */
+export function buildProfile(state, { clientId = null, lang = null, perSection = 6, maxChars = 2200, opener = true } = {}) {
+  const rule = clientId ? ruleFor(state.clients[clientId], clientId) : null;
+  const items = state.items
+    .filter((i) => profileEligible(i) && (!clientId || allowed(i, clientId, rule)))
+    .sort((a, b) => (b.observedAt > a.observedAt ? 1 : -1)); // newest first
+  const L = lang || pickProfileLang(state, items);
+  const buckets = Object.fromEntries(PROFILE_SECTIONS.map((k) => [k, []]));
+  for (const i of items) buckets[sectionOf(i)].push(i);
+  for (const k of Object.keys(ORDER_IN)) {
+    const o = ORDER_IN[k];
+    buckets[k].sort((a, b) => o.indexOf(a.category) - o.indexOf(b.category));
+  }
+  const sections = [];
+  const itemIds = [];
+  let text = `# ${L === 'zh' ? '关于我' : 'About me'}\n${opener ? OPENER[L] + '\n' : ''}`;
+  for (const key of PROFILE_SECTIONS) {
+    const list = buckets[key].slice(0, perSection);
+    if (!list.length) continue;
+    const head = `\n## ${SECTION_TITLES[key][L]}\n`;
+    let block = '';
+    const kept = [];
+    for (const i of list) {
+      const line = `- ${i.text.replace(/\s+/g, ' ').trim()}\n`;
+      if (text.length + head.length + block.length + line.length > maxChars) break;
+      block += line;
+      kept.push({ id: i.id, text: i.text });
+    }
+    if (!kept.length) continue;
+    text += head + block;
+    sections.push({ key, title: SECTION_TITLES[key][L], items: kept });
+    itemIds.push(...kept.map((k) => k.id));
+  }
+  if (!itemIds.length) text += L === 'zh' ? '\n（还没有内容：先在 MindFerry 里导入聊天记录。）\n' : "\n(Nothing yet: import some chats into MindFerry first.)\n";
+  return { sections, text, lang: L, itemIds };
+}
+
+export { OPENER as PROFILE_OPENER };

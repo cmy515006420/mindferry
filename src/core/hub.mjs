@@ -18,10 +18,17 @@ import { buildCard, buildDelta } from './card.mjs';
 import { maskSecrets, hash, normalize, newId } from './text.mjs';
 import { FriendlyError } from './errors.mjs';
 import { tokens } from './archive.mjs';
+import { buildProfile } from './profile.mjs';
+import { candidates, renderProfile, SUGGESTED_CHARS, PURPOSES } from './generator.mjs';
+import { mkdirSync, renameSync, existsSync, readdirSync, rmSync, statSync, copyFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const MAX_LOG = 200;
 const MAX_ACCESS_LOG = 1000;
 const MAX_TEXT = 500;
+const MAX_TRASH = 500;
+const UNDO_MAX_ITEMS = 20000;
+const DELETED_KEEP_DAYS = 7;
 
 export class Hub {
   constructor(dir = defaultDataDir()) {
@@ -99,6 +106,10 @@ export class Hub {
   async sync(opts = {}) {
     const now = opts.now || new Date().toISOString();
     return this.store.update((state) => {
+      // Keep what the facts looked like before, so this sync can be undone with one click.
+      if (state.inbox.length && state.items.length <= UNDO_MAX_ITEMS) {
+        state.undo = { at: now, items: JSON.parse(JSON.stringify(state.items)), entries: state.inbox.map((e) => ({ client: e.client, text: e.text })) };
+      }
       const counts = { processed: 0, added: 0, updated: 0, touched: 0, stale: 0, conflicts: 0 };
       const inByClient = {};
       const inbox = state.inbox.sort((a, b) => (a.observedAt < b.observedAt ? -1 : 1));
@@ -124,7 +135,9 @@ export class Hub {
         cs.pendingOut = pending;
         perClient[info.id] = { in: cs.lastIn, out: pending };
       }
-      const entry = { at: now, ...counts, perClient };
+      const active = state.items.filter((i) => i.status === 'active');
+      const shareable = active.filter((i) => ['public', 'personal'].includes(i.sensitivity) && !['health', 'finance', 'ids', 'others', 'contact'].includes(i.category)).length;
+      const entry = { at: now, ...counts, perClient, total: active.length, kept: active.length - shareable, ais: Object.keys(perClient).length, canUndo: !!state.undo && state.undo.at === now };
       state.syncLog.unshift(entry);
       state.syncLog.length = Math.min(state.syncLog.length, MAX_LOG);
       state.lastSyncAt = now;
@@ -226,7 +239,7 @@ export class Hub {
         lastOut: cs?.lastOut || 0,
         pendingOut: cs?.enabled ? outbox(s, info.id).length : 0,
         known: s.items.filter((i) => i.status === 'active' && i.sources.some((x) => x.client === info.id)).length,
-        rule: ruleFor(cs),
+        rule: ruleFor(cs, info.id),
         customRule: !!cs?.rule,
       };
     });
@@ -272,7 +285,7 @@ export class Hub {
       const c = ensureClient(state, clientId);
       if (rule === null || rule?.preset === 'summary') c.rule = null;
       else if (rule?.preset === 'everything') c.rule = everythingRule({ lang: rule.lang });
-      else c.rule = normalizeRule({ ...rule, preset: 'custom' });
+      else c.rule = normalizeRule({ ...rule, preset: 'custom' }, clientId);
       return ruleFor(c);
     });
   }
@@ -305,7 +318,14 @@ export class Hub {
       const i = state.items.find((x) => x.id === id);
       if (!i) throw new FriendlyError('ITEM_NOT_FOUND', {}, 404);
       const now = new Date().toISOString();
-      if (patch.delete) { state.items = state.items.filter((x) => x.id !== id); return { deleted: true }; }
+      if (patch.delete) {
+        state.items = state.items.filter((x) => x.id !== id);
+        state.trash ||= [];
+        state.trash.unshift({ deletedAt: now, item: i });
+        state.trash.length = Math.min(state.trash.length, MAX_TRASH);
+        return { deleted: true, canRestore: true };
+      }
+      if (typeof patch.profileHidden === 'boolean') i.profileHidden = patch.profileHidden;
       if (patch.category && CATEGORIES.includes(patch.category)) i.category = patch.category;
       if (patch.sensitivity && SENSITIVITY.includes(patch.sensitivity) && i.sensitivity !== 'secret' && patch.sensitivity !== 'secret') i.sensitivity = patch.sensitivity;
       if (typeof patch.locked === 'boolean') i.locked = patch.locked;
@@ -326,13 +346,173 @@ export class Hub {
   }
 
   /** Delete everything MindFerry stored (facts, archive, logs). Rules/settings reset too. */
-  async wipe() {
+  async wipe({ keepCopy = true } = {}) {
     return this.store.update((state) => {
+      let copy = null;
+      if (keepCopy && (state.items.length || this.archive.stats().messages)) {
+        copy = join(this.dir, 'deleted-' + new Date().toISOString().replace(/[:.]/g, '-'));
+        mkdirSync(copy, { recursive: true, mode: 0o700 });
+        // The store file is rewritten below; copy what it holds now.
+        this.store.write(state);
+        copyFileSync(this.store.file, join(copy, 'store.json'));
+        if (existsSync(this.archive.file)) copyFileSync(this.archive.file, join(copy, 'archive.jsonl'));
+      }
+      if (!keepCopy) this.purgeDeleted(0);
       for (const k of Object.keys(state)) delete state[k];
       Object.assign(state, emptyState());
       this.archive.clear();
-      return { wiped: true };
+      return { wiped: true, recoverable: !!copy, keepDays: DELETED_KEEP_DAYS };
     });
+  }
+
+  /** Copies kept by wipe(), newest first. */
+  deletedCopies() {
+    if (!existsSync(this.dir)) return [];
+    return readdirSync(this.dir).filter((f) => f.startsWith('deleted-')).sort().reverse()
+      .map((f) => ({ name: f, at: statSync(join(this.dir, f)).mtime.toISOString() }));
+  }
+
+  /** Bring back the most recent wiped copy (replaces what is there now). */
+  async restoreDeleted() {
+    const [latest] = this.deletedCopies();
+    if (!latest) throw new FriendlyError('NOTHING_TO_UNDO', {}, 409);
+    const dir = join(this.dir, latest.name);
+    await this.store.lock();
+    try {
+      copyFileSync(join(dir, 'store.json'), this.store.file);
+      if (existsSync(join(dir, 'archive.jsonl'))) copyFileSync(join(dir, 'archive.jsonl'), this.archive.file);
+      this.archive.reload?.();
+      rmSync(dir, { recursive: true, force: true });
+    } finally { this.store.unlock(); }
+    return { restored: true };
+  }
+
+  /** Remove wiped copies older than `days` (0 = all). */
+  purgeDeleted(days = DELETED_KEEP_DAYS) {
+    const cut = Date.now() - days * 86400000;
+    for (const d of this.deletedCopies()) {
+      const p = join(this.dir, d.name);
+      if (days === 0 || statSync(p).mtimeMs < cut) rmSync(p, { recursive: true, force: true });
+    }
+  }
+
+  /** Undo the most recent sync: facts go back to how they were; its statements are forgotten. */
+  async undoSync() {
+    return this.store.update((state) => {
+      const u = state.undo;
+      if (!u) throw new FriendlyError('NOTHING_TO_UNDO', {}, 409);
+      const before = state.items.filter((i) => i.status === 'active').length;
+      state.items = u.items;
+      for (const e of u.entries) delete state.seen[hash(e.client + '|' + normalize(e.text))];
+      delete state.undo;
+      const after = state.items.filter((i) => i.status === 'active').length;
+      if (state.syncLog[0]?.at === u.at) state.syncLog[0].undone = true;
+      for (const cs of Object.values(state.clients)) if (cs.enabled) cs.pendingOut = outbox(state, cs.id).length;
+      return { removed: Math.max(0, before - after), at: u.at };
+    });
+  }
+
+  /** Recently deleted facts (can be restored). */
+  trash() {
+    return (this.read().trash || []).map((t) => ({ id: t.item.id, text: t.item.text, category: t.item.category, deletedAt: t.deletedAt }));
+  }
+
+  async restoreItem(id) {
+    return this.store.update((state) => {
+      const k = (state.trash || []).findIndex((t) => t.item.id === id);
+      if (k < 0) throw new FriendlyError('ITEM_NOT_FOUND', {}, 404);
+      const [t] = state.trash.splice(k, 1);
+      t.item.updatedAt = new Date().toISOString();
+      state.items.push(t.item);
+      return { restored: true };
+    });
+  }
+
+  /** "About me": the short profile any AI can read first. With clientId: what that AI may see. */
+  profile(clientId = null, opts = {}) {
+    const s = this.read();
+    if (clientId && !clientInfo(clientId)) throw new FriendlyError('UNKNOWN_CLIENT', { id: clientId });
+    return buildProfile(s, { clientId, ...opts });
+  }
+
+  /** Hide / show one fact in the "About me" profile (it stays in memory). */
+  async setProfileHidden(id, hidden) {
+    return this.updateItem(id, { profileHidden: !!hidden });
+  }
+
+  /** Overview for an AI: what categories it may see, with counts and a few titles. */
+  catalog(clientId) {
+    const s = this.read();
+    const rule = ruleFor(s.clients[clientId], clientId);
+    const items = s.items.filter((i) => allowed(i, clientId, rule));
+    const byCat = {};
+    for (const i of items) (byCat[i.category] ||= []).push(i);
+    return Object.entries(byCat).map(([category, list]) => ({
+      category, count: list.length,
+      latest: list.sort((a, b) => (b.observedAt > a.observedAt ? 1 : -1)).slice(0, 3).map((i) => i.text.slice(0, 80)),
+    })).sort((a, b) => b.count - a.count);
+  }
+
+  /** Allowed facts of one category (or all), newest first, for an AI that wants more detail. */
+  async browse(clientId, category, { limit = 30 } = {}) {
+    return this.store.update((state) => {
+      const c = ensureClient(state, clientId);
+      c.enabled = true;
+      c.lastSeenAt = new Date().toISOString();
+      if (c.paused) throw new FriendlyError('PAUSED', { client: clientName(clientId) }, 403);
+      const rule = ruleFor(c, clientId);
+      const list = state.items
+        .filter((i) => allowed(i, clientId, rule) && (!category || category === 'all' || i.category === category))
+        .sort((a, b) => (b.observedAt > a.observedAt ? 1 : -1))
+        .slice(0, limit)
+        .map((i) => ({ id: i.id, text: i.text, category: i.category, date: (i.observedAt || '').slice(0, 10), sensitivity: i.sensitivity }));
+      this.#log(state, clientId, 'browse', list.length, category || 'all');
+      return list;
+    });
+  }
+
+  /** Profile generator: candidates for a target AI and purpose (remembers the last choice). */
+  generator(clientId = 'new-ai', purpose = null, lang = null) {
+    const s = this.read();
+    const saved = s.picks?.[clientId] || null;
+    const p = PURPOSES.includes(purpose) ? purpose : (saved?.purpose || 'all');
+    const list = candidates(s, p, saved);
+    const L = lang || (s.settings?.uiLang === 'zh' ? 'zh' : 'en');
+    const maxChars = SUGGESTED_CHARS[clientId] || SUGGESTED_CHARS.default;
+    return { clientId, purpose: p, items: list, maxChars, ...renderProfile(list, { lang: L, maxChars }) };
+  }
+
+  /** Save the user's ticks for a target AI and render the final text. Logs a copy for web AIs. */
+  async generate(clientId, { purpose = 'all', on = [], off = [], lang = 'en', copied = false } = {}) {
+    return this.store.update((state) => {
+      state.picks ||= {};
+      const saved = { purpose, on: on.slice(0, 5000), off: off.slice(0, 5000), seen: state.items.filter((i) => i.status === 'active').map((i) => i.id) };
+      const prev = state.picks[clientId];
+      const list = candidates(state, purpose, { ...saved, seen: prev?.seen || saved.seen });
+      state.picks[clientId] = saved;
+      const maxChars = SUGGESTED_CHARS[clientId] || SUGGESTED_CHARS.default;
+      const r = renderProfile(list, { lang, maxChars });
+      if (copied && clientInfo(clientId)) {
+        const c = ensureClient(state, clientId);
+        c.enabled = true;
+        for (const id of r.itemIds) { const it = state.items.find((i) => i.id === id); if (it) c.delivered[id] = it.updatedAt; }
+        c.pendingOut = 0;
+        c.lastDeliveredAt = new Date().toISOString();
+        this.#log(state, clientId, 'card copied', r.itemIds.length);
+      }
+      return { ...r, maxChars, purpose };
+    });
+  }
+
+  /** Everything MindFerry holds, as plain data (for export / leaving). */
+  exportAll() {
+    const s = this.read();
+    return {
+      exportedAt: new Date().toISOString(), app: 'MindFerry', storeVersion: s.version,
+      facts: s.items, rules: Object.fromEntries(Object.entries(s.clients).map(([k, v]) => [k, { rule: ruleFor(v, k), paused: !!v.paused }])),
+      settings: s.settings, syncLog: s.syncLog, accessLog: s.accessLog,
+      conversations: this.archive.all ? this.archive.all() : [],
+    };
   }
 
   card(clientId) {

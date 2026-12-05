@@ -1,0 +1,119 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { Hub } from '../src/core/hub.mjs';
+import { tmpDir } from './helpers.mjs';
+
+const T1 = '2026-01-01T00:00:00.000Z';
+const T2 = '2026-02-01T00:00:00.000Z';
+
+async function filled() {
+  const hub = new Hub(tmpDir());
+  await hub.submit('chatgpt', [
+    'My name is Alex. I am a product designer. I live in Denver. Please keep answers short.',
+    "I'm currently building a habit tracker app. I want to run a marathon someday.",
+    "I use Figma and Notion every day. I don't like long lists of bullet points.",
+    'I take medication for anxiety. My sister is a nurse. My card is 4111 1111 1111 1111.',
+  ], { raw: true, now: T1 });
+  await hub.sync({ now: T1 });
+  return hub;
+}
+
+test('profile: six sections from what the user said; private things never go in', async () => {
+  const hub = await filled();
+  const p = hub.profile(null, { lang: 'en' });
+  const keys = p.sections.map((s) => s.key);
+  for (const k of ['who', 'how', 'now', 'goals', 'tools', 'dislikes']) assert.ok(keys.includes(k), k + ' in ' + keys);
+  assert.match(p.text, /Alex/);
+  assert.match(p.text, /marathon/);
+  assert.doesNotMatch(p.text, /medication|sister|4111/);
+  assert.ok(p.text.length < 2200);
+});
+
+test('profile per AI follows its rule; hiding a line removes it only from the profile', async () => {
+  const hub = await filled();
+  assert.doesNotMatch(hub.profile('codex', { lang: 'en' }).text, /Denver/); // coding agent: no location
+  assert.match(hub.profile('claude-desktop', { lang: 'en' }).text, /Denver/);
+  const id = hub.read().items.find((i) => /Denver/.test(i.text)).id;
+  await hub.setProfileHidden(id, true);
+  assert.doesNotMatch(hub.profile(null, { lang: 'en' }).text, /Denver/);
+  assert.match(hub.card('claude-desktop').text, /Denver/);
+});
+
+test('generator: purpose pre-ticks, sensitive stays unticked with a reason, choices are remembered', async () => {
+  const hub = await filled();
+  const g = hub.generator('chatgpt', 'work', 'en');
+  const med = g.items.find((x) => /medication/.test(x.text));
+  assert.equal(med.ticked, false);
+  assert.equal(med.reason, 'health');
+  assert.ok(!g.items.find((x) => /4111/.test(x.text)) || g.items.find((x) => /•/.test(x.text)).canTick === false);
+  const denver = g.items.find((x) => /Denver/.test(x.text));
+  assert.equal(denver.ticked, false); // work purpose: no location
+  const r = await hub.generate('chatgpt', { purpose: 'work', on: [denver.id], off: [], lang: 'en', copied: true });
+  assert.match(r.text, /Denver/);
+  assert.doesNotMatch(r.text, /medication|4111/);
+  assert.ok(r.chars <= 1500);
+  const again = hub.generator('chatgpt', null, 'en');
+  assert.equal(again.purpose, 'work');
+  assert.equal(again.items.find((x) => x.id === denver.id).ticked, true);
+  assert.equal(hub.accessLog({ client: 'chatgpt' })[0].action, 'card copied');
+  // a fact learned later is marked new
+  await hub.submit('gemini-web', ['I live in Boulder now.'], { raw: true, now: T2 });
+  await hub.sync({ now: T2 });
+  assert.ok(hub.generator('chatgpt', null, 'en').items.some((x) => x.isNew));
+});
+
+test('generator condenses to fit a short field', async () => {
+  const hub = await filled();
+  const lines = Array.from({ length: 60 }, (_, k) => `I am working on side project number ${k} which is a fairly long description of something.`);
+  await hub.submit('chatgpt', lines, { now: T2 });
+  await hub.sync({ now: T2 });
+  const g = hub.generator('chatgpt', 'all', 'en');
+  assert.ok(g.chars <= 1500);
+  assert.equal(g.condensed, true);
+});
+
+test('undo sync puts facts back and lets the same chat be imported again', async () => {
+  const hub = await filled();
+  const before = hub.status().items;
+  await hub.submit('grok-web', ['I love jazz. I enjoy chess.'], { raw: true, now: T2 });
+  const s = await hub.sync({ now: T2 });
+  assert.equal(s.canUndo, true);
+  assert.ok(hub.status().items > before);
+  const u = await hub.undoSync();
+  assert.equal(u.removed, 2);
+  assert.equal(hub.status().items, before);
+  assert.match(hub.card('claude-desktop').text, /Denver/);
+  const again = await hub.submit('grok-web', ['I love jazz. I enjoy chess.'], { raw: true, now: T2 });
+  assert.equal(again.accepted, 2);
+  await assert.rejects(hub.undoSync().then(() => hub.undoSync()), (e) => e.code === 'NOTHING_TO_UNDO');
+});
+
+test('deleted facts can be restored; wipe keeps a copy that can be brought back', async () => {
+  const hub = await filled();
+  const id = hub.read().items[0].id;
+  await hub.updateItem(id, { delete: true });
+  assert.equal(hub.trash()[0].id, id);
+  await hub.restoreItem(id);
+  assert.ok(hub.read().items.some((i) => i.id === id));
+  const n = hub.status().items;
+  const w = await hub.wipe();
+  assert.equal(w.recoverable, true);
+  assert.equal(hub.status().items, 0);
+  await hub.restoreDeleted();
+  assert.equal(hub.status().items, n);
+  await hub.wipe({ keepCopy: false });
+  assert.equal(hub.deletedCopies().length, 0);
+});
+
+test('browse and catalog only show what the AI may see', async () => {
+  const hub = await filled();
+  const cat = hub.catalog('codex');
+  assert.ok(cat.length > 0);
+  assert.ok(!cat.some((c) => ['health', 'location', 'others', 'ids'].includes(c.category)));
+  const all = await hub.browse('codex', 'all');
+  assert.ok(!all.some((x) => /Denver|medication/.test(x.text)));
+  const exp = hub.exportAll();
+  assert.ok(exp.facts.length && exp.conversations.length === 0);
+  assert.ok(existsSync(hub.dir));
+});

@@ -87,6 +87,11 @@ export class Archive {
     return out;
   }
 
+  /** Every archived message (for export). */
+  all() { return [...this.iter()].map(({ h, ...m }) => m); }
+
+  reload() {}
+
   clear() {
     if (existsSync(this.file)) { writeFileSync(this.file + '.tmp', ''); renameSync(this.file + '.tmp', this.file); }
   }

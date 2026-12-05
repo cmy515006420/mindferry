@@ -69,7 +69,7 @@ const I18N = {
     setLang: '语言', setData: '数据', setDataDir: '数据文件夹：', archiveStats: (s) => `共 ${s.messages} 条对话消息，来自 ${s.conversations} 个对话。`,
     setLog: '谁拿走了什么', setLogSub: '每个 AI 每次读取都会记在这里。', setWipe: '删除全部数据', setWipeSub: '删除 MindFerry 保存的所有信息、对话和记录，无法恢复。',
     setWipeBtn: '删除全部数据', confirmWipe: '确定删除 MindFerry 里的全部数据吗？这无法恢复。', wiped: '已全部删除。',
-    cat: { identity: '基本信息', work: '工作职业', skills: '技能', projects: '项目', preferences: '偏好习惯', communication: '沟通方式', location: '所在地', contact: '联系方式', health: '健康', finance: '财务', ids: '证件号码', others: '他人信息', other: '其他' },
+    cat: { identity: '基本信息', work: '工作职业', skills: '技能', projects: '项目', goals: '目标', preferences: '偏好习惯', communication: '沟通方式', location: '所在地', contact: '联系方式', health: '健康', finance: '财务', ids: '证件号码', others: '他人信息', other: '其他' },
     sens: { public: '公开', personal: '个人', sensitive: '敏感', secret: '机密', uncertain: '拿不准' },
   },
   en: {
@@ -139,7 +139,7 @@ const I18N = {
     setLang: 'Language', setData: 'Data', setDataDir: 'Data folder:', archiveStats: (s) => `${s.messages} archived messages from ${s.conversations} conversations.`,
     setLog: 'Who took what', setLogSub: 'Every read by every AI is recorded here.', setWipe: 'Delete everything', setWipeSub: 'Deletes all facts, conversations and logs MindFerry stored. This cannot be undone.',
     setWipeBtn: 'Delete everything', confirmWipe: 'Delete all MindFerry data? This cannot be undone.', wiped: 'Everything was deleted.',
-    cat: { identity: 'About me', work: 'Work', skills: 'Skills', projects: 'Projects', preferences: 'Preferences', communication: 'Communication', location: 'Location', contact: 'Contact', health: 'Health', finance: 'Finance', ids: 'ID numbers', others: 'Other people', other: 'Other' },
+    cat: { identity: 'About me', work: 'Work', skills: 'Skills', projects: 'Projects', goals: 'Goals', preferences: 'Preferences', communication: 'Communication', location: 'Location', contact: 'Contact', health: 'Health', finance: 'Finance', ids: 'ID numbers', others: 'Other people', other: 'Other' },
     sens: { public: 'Public', personal: 'Personal', sensitive: 'Sensitive', secret: 'Secret', uncertain: 'Uncertain' },
   },
 };

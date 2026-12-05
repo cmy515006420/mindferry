@@ -6,12 +6,12 @@ export const SENSITIVITY = ['public', 'personal', 'sensitive', 'secret', 'uncert
 export const SENS_RANK = { public: 0, personal: 1, sensitive: 2, uncertain: 2.5, secret: 3 };
 
 export const CATEGORIES = [
-  'identity', 'work', 'skills', 'projects', 'preferences', 'communication',
+  'identity', 'work', 'skills', 'projects', 'goals', 'preferences', 'communication',
   'location', 'contact', 'health', 'finance', 'ids', 'others', 'other',
 ];
 
 export const CATEGORY_DEFAULT_SENS = {
-  identity: 'personal', work: 'personal', skills: 'public', projects: 'personal',
+  identity: 'personal', work: 'personal', skills: 'public', projects: 'personal', goals: 'personal',
   preferences: 'public', communication: 'public', location: 'personal',
   contact: 'sensitive', health: 'sensitive', finance: 'sensitive', ids: 'secret',
   others: 'sensitive', other: 'uncertain',
@@ -27,6 +27,7 @@ const KEYWORDS = [
   ['identity', /我叫|名字|姓名|我今年|\d+\s*岁|生日|出生|母语|国籍|性别|\bmy name\b|call me|years old|\bborn\b|birthday|native (language|speaker)|nationality/i],
   ['location', /我住在|住在|定居|搬到|搬去|我在[一-鿿]{1,6}(市|省|区|生活)|所在城市|时区|\blive in\b|\bbased in\b|moved to|time ?zone|\bliving in\b/i],
   ['work', /工作|上班|公司|职业|职位|岗位|工程师|设计师|产品经理|程序员|开发者|研究员|老师|教师|律师|会计|创业|实习|团队|\bjob\b|\bwork(ing)? (at|for|as)\b|company|engineer|developer|designer|product manager|researcher|teacher|lawyer|startup|founder|career|my role|intern/i],
+  ['goals', /目标|梦想|打算|计划(?!生育)|希望将来|想成为|以后想|总有一天|准备考|\bmy (?:goal|dream|plan) (?:is|for)|\bi (?:hope|plan|aim|intend|dream) to|\bi'm (?:planning|hoping|aiming) to|\bi want to (?:become|be a|learn|run|get|move|start|build|travel|finish|pass|write|launch|retire|save)|\bsomeday\b|\bone day\b|\beventually\b/i],
   ['projects', /项目|在做|正在开发|正在写|在搭|副业|开源|side project|working on|\bbuilding\b|my project|open[- ]source/i],
   ['skills', /擅长|熟悉|精通|会用|学过|在学|开始学|掌握|雅思|托福|考研|考试|备考|证书|IELTS|TOEFL|exam|certificat|python|javascript|typescript|rust|golang|\bjava\b|swift|kotlin|sql|react|\bskilled\b|proficient|fluent|experience (with|in)|learning|good at/i],
   ['communication', /回答|回复|简洁|详细|啰嗦|语气|用中文|用英文|直接说|别客套|\breply\b|\brespond\b|answers?\b|\btone\b|concise|verbose|bullet points|be direct|in english|in chinese/i],

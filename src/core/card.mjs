@@ -6,6 +6,7 @@ export const CATEGORY_LABELS = {
   work: { zh: '工作职业', en: 'Work' },
   skills: { zh: '技能', en: 'Skills' },
   projects: { zh: '项目', en: 'Projects' },
+  goals: { zh: '目标', en: 'Goals' },
   preferences: { zh: '偏好习惯', en: 'Preferences' },
   communication: { zh: '沟通方式', en: 'How to talk to me' },
   location: { zh: '所在地', en: 'Location' },
@@ -17,7 +18,7 @@ export const CATEGORY_LABELS = {
   other: { zh: '其他', en: 'Other' },
 };
 
-const ORDER = ['communication', 'identity', 'work', 'projects', 'skills', 'location', 'preferences', 'other', 'contact', 'health', 'finance', 'others'];
+const ORDER = ['communication', 'identity', 'work', 'projects', 'goals', 'skills', 'location', 'preferences', 'other', 'contact', 'health', 'finance', 'others'];
 
 const HEADER = {
   zh: (d) => `# 关于我（AI 记忆中介同步于 ${d}）\n以下是我在其他 AI 里提过的个人背景，请在回答时参考，不必复述。若与我之后的说法冲突，以我最新的说法为准。`,
@@ -34,7 +35,7 @@ function pickLang(rule, items, uiLang) {
 
 /** Build the full context card for a client. */
 export function buildCard(state, clientId, now = new Date().toISOString()) {
-  const rule = ruleFor(state.clients[clientId]);
+  const rule = ruleFor(state.clients[clientId], clientId);
   const items = state.items
     .filter((i) => allowed(i, clientId, rule))
     .sort((a, b) => ORDER.indexOf(a.category) - ORDER.indexOf(b.category) || (b.observedAt > a.observedAt ? 1 : -1));

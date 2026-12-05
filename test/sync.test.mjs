@@ -15,10 +15,12 @@ test('sync: gather from several AIs, distribute by rule, sensitive items stay ho
 
   const p = await hub.pull('claude-code', { now: T1 });
   assert.match(p.card, /林小雨/);
-  assert.match(p.card, /杭州/);
+  assert.doesNotMatch(p.card, /杭州/);   // coding agents get "just what they need": no location by default
   assert.doesNotMatch(p.card, /过敏/);   // health: not shared
   assert.doesNotMatch(p.card, /老婆/);   // other people: not shared
-  assert.equal(p.newCount, 3);           // name, city, job (its own items excluded from "new")
+  assert.equal(p.newCount, 2);           // name, job (its own items excluded from "new")
+  const chat = await hub.pull('claude-desktop', { now: T1 });
+  assert.match(chat.card, /杭州/);       // chat AIs do get the city
 
   const web = hub.card('chatgpt');
   assert.match(web.text, /Pebble/);
@@ -44,7 +46,7 @@ test('sync: conflict → newer wins and is flagged; older import does not overri
   await hub.submit('gemini-cli', [{ text: '我住在上海。', observedAt: T2 }]);
   const r = await hub.sync({ now: T2 });
   assert.equal(r.conflicts, 1);
-  let card = hub.card('codex').text;
+  let card = hub.card('claude-desktop').text;
   assert.match(card, /上海/);
   assert.doesNotMatch(card, /杭州/);
   const st = hub.status();
@@ -56,7 +58,7 @@ test('sync: conflict → newer wins and is flagged; older import does not overri
   await hub.submit('grok-web', [{ text: '我住在北京。', observedAt: T1 }]);
   const r2 = await hub.sync({ now: T3 });
   assert.equal(r2.stale, 1);
-  card = hub.card('codex').text;
+  card = hub.card('claude-desktop').text;
   assert.match(card, /上海/);
   assert.doesNotMatch(card, /北京/);
 });
@@ -69,7 +71,7 @@ test('rules: user can unlock sensitive for one AI, never secret', async () => {
   const card = hub.card('claude-code').text;
   assert.match(card, /过敏/);
   assert.doesNotMatch(card, /护照/);
-  assert.doesNotMatch(hub.card('codex').text, /过敏/);
+  assert.doesNotMatch(hub.card('claude-desktop').text, /过敏/);
   const raw = JSON.stringify(hub.read());
   assert.ok(!raw.includes('E12345678')); // privacy-scan:allow
 });
@@ -80,16 +82,16 @@ test('items: locking an item removes it from every card', async () => {
   await hub.sync({ now: T1 });
   const id = hub.read().items[0].id;
   await hub.updateItem(id, { locked: true });
-  assert.doesNotMatch(hub.card('codex').text, /杭州/);
+  assert.doesNotMatch(hub.card('claude-desktop').text, /杭州/);
 });
 
 test('status: per-AI last sync time and new counts', async () => {
   const hub = new Hub(tmpDir());
-  await hub.setEnabled('codex', true);
+  await hub.setEnabled('claude-desktop', true);
   await hub.submit('chatgpt', ['I live in Lisbon. I am a product designer.'], { raw: true, now: T1 });
   await hub.sync({ now: T1 });
   const st = hub.status();
-  const codex = st.clients.find((c) => c.id === 'codex');
+  const codex = st.clients.find((c) => c.id === 'claude-desktop');
   const gpt = st.clients.find((c) => c.id === 'chatgpt');
   assert.equal(codex.lastSyncAt, T1);
   assert.equal(codex.lastOut, 2);
@@ -103,7 +105,7 @@ test('card: english card when items are english, respects length limit', async (
   const many = Array.from({ length: 80 }, (_, i) => `I like hobby number ${i}.`);
   await hub.submit('chatgpt', many, { now: T1 });
   await hub.sync({ now: T1 });
-  const c = hub.card('codex');
+  const c = hub.card('claude-desktop');
   assert.equal(c.lang, 'en');
   assert.ok(c.text.length <= 1500 + 2);
   assert.ok(c.itemIds.length < 80);
