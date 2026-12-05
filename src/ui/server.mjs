@@ -13,6 +13,7 @@ import { defaultRule } from '../core/rules.mjs';
 import { toMarkdown } from '../core/export.mjs';
 import { Remote } from '../remote.mjs';
 import { DownloadWatcher } from '../watch.mjs';
+import { detectLocalModel, tidyWithLocalModel } from '../core/llm.mjs';
 import { FriendlyError, toFriendly } from '../core/errors.mjs';
 import { snippets, connect, disconnect, canAutoConnect } from '../connect.mjs';
 import { loadDemo } from '../demo.mjs';
@@ -98,6 +99,15 @@ export function createApp(hub, { port, demo = false, lang = 'zh', remotePort = n
       if (r[1] !== 'new-ai') known(r[1]);
       const b = await json(req);
       return send(res, 200, await hub.generate(r[1], { purpose: b.purpose, on: Array.isArray(b.on) ? b.on : [], off: Array.isArray(b.off) ? b.off : [], lang: b.lang === 'zh' ? 'zh' : 'en', copied: !!b.copied }));
+    }
+    if (M === 'GET' && p === '/api/smart') {
+      const found = await detectLocalModel();
+      return send(res, 200, { local: found ? { kind: found.kind, model: found.model, models: found.models, onlyEmbedding: found.onlyEmbedding } : null, organizer: hub.read().settings?.organizer || null });
+    }
+    if (M === 'POST' && p === '/api/smart/tidy') {
+      const r = await tidyWithLocalModel(hub, { maxMessages: 200 });
+      if (!r.ok) throw new FriendlyError(r.reason, {}, 409);
+      return send(res, 200, r);
     }
     if (M === 'GET' && p === '/api/remote') return send(res, 200, await remote.status());
     if (M === 'POST' && p === '/api/remote/start') {

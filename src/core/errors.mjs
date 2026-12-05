@@ -86,6 +86,18 @@ const CATALOG = {
     zh: () => '现在里面是示例数据。下一步：点页面顶部的「清除示例，开始用我自己的」，或直接拖入你自己的聊天记录（示例会自动清除），然后再接入。',
     en: () => 'Sample data is loaded right now. Next step: click "Clear samples and start" at the top, or drop in your own chats (samples are cleared automatically), then connect.',
   },
+  ORGANIZE_OFF: {
+    zh: (p) => `用户没有让 ${p.client} 帮忙整理记忆。需要时请用户在 MindFerry 的「设置 → 更聪明的整理」里选择这个 AI。`,
+    en: (p) => `The user has not asked ${p.client} to tidy up their memory. They can choose this AI in MindFerry under Settings → Smarter tidying.`,
+  },
+  NO_LOCAL_MODEL: {
+    zh: () => '没找到本机模型。下一步：安装 Ollama（ollama.com）或 LM Studio，下载一个聊天模型后再试；不装也没关系，内置规则一直在工作。',
+    en: () => 'No local model found. Next step: install Ollama (ollama.com) or LM Studio and download a chat model, then try again. You don\'t need one: the built-in rules always work.',
+  },
+  NO_CHAT_MODEL: {
+    zh: () => '本机模型服务里只有嵌入模型，没有聊天模型。下一步：例如运行 ollama pull qwen2.5:3b，再试一次。',
+    en: () => 'Your local model server only has embedding models. Next step: download a chat model (for example `ollama pull qwen2.5:3b`) and try again.',
+  },
   NOTHING_TO_UNDO: {
     zh: () => '没有可以撤回的内容了。',
     en: () => 'There is nothing to undo.',

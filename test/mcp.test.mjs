@@ -35,7 +35,7 @@ test('mcp: handshake, tools, push from one AI → sync → pull in another', asy
   assert.equal(init.result.serverInfo.name, 'mindferry');
   a.notify('notifications/initialized');
   const tools = (await a.req('tools/list')).result.tools.map((t) => t.name).sort();
-  assert.deepEqual(tools, ['get_user_profile', 'memory_browse', 'memory_pull', 'memory_push', 'memory_read_conversation', 'memory_search', 'memory_status']);
+  assert.deepEqual(tools, ['get_user_profile', 'memory_browse', 'memory_organize', 'memory_pull', 'memory_push', 'memory_read_conversation', 'memory_search', 'memory_status']);
 
   const pushed = await a.call('memory_push', { items: [
     { text: 'I prefer concise answers.' },

@@ -99,6 +99,12 @@ export const TOOLS = [
     annotations: { title: 'Remember facts about me' },
   },
   {
+    name: 'memory_organize',
+    description: "Only works if the user picked you to tidy up their memory (otherwise it says so). Returns a batch of messages the user wrote to their AIs. Read them, extract durable facts the user states about themselves (first person, short, one per item; skip requests, hypotheticals, other people's details, secrets), save them with memory_push, then call memory_organize again until it says nothing is left.",
+    inputSchema: { type: 'object', properties: { batch: { type: 'number', description: 'Messages per batch (default 20, max 50)' } }, additionalProperties: false },
+    annotations: { title: 'Help tidy up my memory', readOnlyHint: false },
+  },
+  {
     name: 'memory_status',
     description: 'When MindFerry last synced, how much it holds, and what you are allowed to see.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -188,6 +194,12 @@ export function createMcpHandler(hub, clientId, { remote = false, readOnly = fal
       const r = await hub.submit(clientId, entries);
       await hub.sync(); // a pushed fact is visible right away (to this AI and to the user's other AIs)
       return text(`Saved ${r.accepted} new fact(s) (${r.duplicates} already known). Synced: the user's other AIs get them the next time they pull.`);
+    }
+    if (name === 'memory_organize') {
+      const r = await hub.organizeBatch(clientId, Math.max(1, Math.min(50, Number(args.batch) || 20)));
+      if (!r.messages.length) return text('Nothing left to tidy. Thank you!');
+      return text(`${r.messages.length} message(s) the user wrote (${r.remaining} more after these). Extract facts about the user, save them with memory_push, then call memory_organize again.\n\n` +
+        r.messages.map((m, i) => `[${i + 1}] (${m.from}${m.chat ? ' · ' + m.chat : ''}${m.at ? ' · ' + String(m.at).slice(0, 10) : ''})\n${m.text}`).join('\n\n'));
     }
     if (name === 'memory_status') {
       const s = hub.status();

@@ -345,6 +345,7 @@ export class Hub {
         if (patch.watchDownloads && !state.settings.watchDownloads) state.settings.watchSince = new Date().toISOString();
         state.settings.watchDownloads = patch.watchDownloads;
       }
+      if (patch.organizer !== undefined) state.settings.organizer = patch.organizer && clientInfo(patch.organizer) ? patch.organizer : null;
       if (typeof patch.watchDir === 'string' && patch.watchDir.trim()) state.settings.watchDir = patch.watchDir.trim();
       return state.settings;
     });
@@ -506,6 +507,29 @@ export class Hub {
         this.#log(state, clientId, 'card copied', r.itemIds.length);
       }
       return { ...r, maxChars, purpose };
+    });
+  }
+
+  /**
+   * "Let an AI tidy up": the one AI the user picked (settings.organizer) reads not-yet-tidied
+   * messages the user wrote, a batch at a time, and saves the facts it finds with memory_push.
+   * Off unless the user turned it on for exactly this AI.
+   */
+  async organizeBatch(clientId, n = 20) {
+    return this.store.update((state) => {
+      if (state.settings?.organizer !== clientId) throw new FriendlyError('ORGANIZE_OFF', { client: clientName(clientId) }, 403);
+      const tidied = new Set(state.tidied || []);
+      for (const h of state.organizePending?.[clientId] || []) tidied.add(h);
+      const batch = [];
+      let remaining = 0;
+      for (const m of this.archive.iter()) {
+        if (m.role !== 'user' || tidied.has(m.h) || String(m.text).trim().length < 12) continue;
+        if (batch.length < n) batch.push(m); else remaining++;
+      }
+      state.tidied = [...tidied].slice(-50000);
+      state.organizePending = { ...(state.organizePending || {}), [clientId]: batch.map((m) => m.h) };
+      this.#log(state, clientId, 'organize', batch.length);
+      return { messages: batch.map((m) => ({ from: m.client, chat: m.title || m.conv, at: m.at, text: String(m.text).slice(0, 2000) })), remaining };
     });
   }
 
