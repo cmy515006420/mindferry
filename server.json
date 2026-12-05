@@ -1,5 +1,5 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.cmy515006420/mindferry",
   "title": "MindFerry",
   "description": "Local cross-AI memory: sync what ChatGPT, Claude, Gemini and coding agents know about you.",
