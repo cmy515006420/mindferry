@@ -159,6 +159,7 @@ Object.assign(I18N.zh, {
   holdNote: '默认没勾，因为：',
   doneTitle: '同步好啦', doneLine: (r) => `新增 ${r.added} 条${r.updated ? `，更新 ${r.updated} 条` : ''} · ${r.ais} 个 AI 会收到 · ${r.kept} 条私密信息留在本机`,
   doneNothing: '没有新内容，一切都是最新的。', doneProfile: '看看「关于我」', doneUndo: '撤回这次同步', undone: (n) => `已撤回，移除了 ${n} 条。`, doneClose: '好的',
+  toTrash: (n) => `最近删除（${n} 条）→`,
   trashTitle: '最近删除', trashEmpty: '没有删除过的信息。', restore: '恢复', restored: '已恢复。',
   wipeKept: (d) => `已删除。${d} 天内可以在「设置」里找回；想彻底清除，点「永久清除」。`, recoverWiped: '找回删除的全部数据', purgeWiped: '永久清除', purged: '已永久清除。',
   exportTitle: '导出全部数据', exportSub: '想换电脑、备份或者不用了，都可以把全部信息带走。', exportMd: '导出为 Markdown', exportJson: '导出为 JSON',
@@ -179,6 +180,7 @@ Object.assign(I18N.en, {
   holdNote: 'Not ticked: ',
   doneTitle: 'All synced', doneLine: (r) => `${r.added} new${r.updated ? `, ${r.updated} updated` : ''} · ${r.ais} AI${r.ais === 1 ? '' : 's'} will get them · ${r.kept} private fact${r.kept === 1 ? '' : 's'} kept on this computer`,
   doneNothing: 'Nothing new. Everything is up to date.', doneProfile: 'See "About me"', doneUndo: 'Undo this sync', undone: (n) => `Undone: ${n} fact${n === 1 ? '' : 's'} removed.`, doneClose: 'OK',
+  toTrash: (n) => `Recently deleted (${n}) →`,
   trashTitle: 'Recently deleted', trashEmpty: 'Nothing deleted.', restore: 'Restore', restored: 'Restored.',
   wipeKept: (d) => `Deleted. You can bring it back from Settings for ${d} days; to remove it for good, click "Delete for good".`, recoverWiped: 'Bring back the deleted data', purgeWiped: 'Delete for good', purged: 'Deleted for good.',
   exportTitle: 'Export everything', exportSub: 'New computer, a backup, or leaving: take all your data with you.', exportMd: 'Export as Markdown', exportJson: 'Export as JSON',
@@ -190,7 +192,7 @@ let lang = localStorage.getItem('mindferry-lang') || (navigator.language?.toLowe
 // v0.2 extras: web connection, smarter tidy-up, Downloads watcher, advanced, next step.
 Object.assign(I18N.zh, {
   viewGive: (n) => `生成给 ${n} 的「关于我」`, viewSee: '看看它会读到什么',
-  deletedWhere: '已删除。想找回的话：设置 → 最近删除。',
+  deletedWhere: '已删除。想找回的话：点表格下面的「最近删除」。',
   sampleNoConnect: '现在是示例数据：先在页面顶上点「清除示例，开始用我自己的」，再来接入。',
   sampleRow: '示例中，暂不能接入',
   changedWhere: (f, b) => `改动的位置：${f}${b ? `；原来的设置备份在：${b}` : ''}。点「断开」就能完全撤回。`,
@@ -229,7 +231,7 @@ Object.assign(I18N.zh, {
 });
 Object.assign(I18N.en, {
   viewGive: (n) => `Make an "About me" for ${n}`, viewSee: 'See what it will read',
-  deletedWhere: 'Deleted. To bring it back: Settings → Recently deleted.',
+  deletedWhere: 'Deleted. To bring it back, click "Recently deleted" below the table.',
   sampleNoConnect: 'You are looking at sample data: first click "Clear samples and start" at the top of the page, then connect.',
   sampleRow: 'Not while showing samples',
   changedWhere: (f, b) => `Changed: ${f}${b ? `; your previous settings were backed up to ${b}` : ''}. Click Disconnect to undo it completely.`,
@@ -564,6 +566,12 @@ async function renderItems() {
   const { items } = await api(`/api/items?status=${$('#statusFilter').value}&q=${q}`);
   $('#counts').textContent = t('counts', items.length);
   $('#emptyItems').classList.toggle('hidden', items.length > 0);
+  api('/api/trash').then((tr) => {
+    const b = $('#toTrash');
+    b.classList.toggle('hidden', !tr.items.length);
+    b.textContent = t('toTrash', tr.items.length);
+    b.onclick = async () => { await switchTab('settings'); $('#trashList').previousElementSibling?.scrollIntoView({ block: 'start' }); };
+  }).catch(() => {});
   const patch = guard(async (id, body) => { await api(`/api/items/${id}`, { method: 'PATCH', json: body }); renderItems(); });
   $('#itemRows').replaceChildren(...items.map((i) => h('tr', { class: i.locked ? 'locked' : '' },
     h('td', {}, i.text, i.conflict ? h('span', { class: 'tag-conflict' }, t('replaced', i.conflict.previousText)) : null),
@@ -888,7 +896,7 @@ function switchTab(name) {
     if (name === 'settings') { await renderSettings(); await renderSafety(); renderAdvanced(); await renderSmart(); }
     if (name === 'profile') await renderProfile();
   });
-  run();
+  return run();
 }
 
 function applyZoom() {
