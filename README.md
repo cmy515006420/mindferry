@@ -20,11 +20,31 @@ MindFerry reads the chats you already had with ChatGPT, Claude, Gemini, Grok, De
 
 You told ChatGPT you're a frontend engineer. You told Claude you moved to Denver. You told Gemini you're vegetarian. Each AI knows a different slice of you, so you keep repeating yourself.
 
-MindFerry gathers those slices into one short "About me" page and hands the right part of it to each AI. Health, money, ID numbers, contact details and other people stay private unless you decide otherwise. Nothing is uploaded: there is no account and no server.
+MindFerry gathers those slices into one short "About me" page and hands the right part of it to each AI. Health, money, ID numbers, contact details and other people stay private unless you decide otherwise. Nothing is uploaded and there is no account or server. The one exception is the optional web connection, which stays off unless you turn it on.
+
+<details><summary>What an "About me" profile looks like (made-up person)</summary>
+
+```markdown
+# About me
+## Who I am
+- I'm Alex Moreno, a frontend engineer.
+- I moved to Denver last month (said 2026-11).
+- I'm vegetarian. I love hiking and go to the hills most weekends.
+## How I work and like answers
+- Please keep answers short.
+## What I'm working on
+- I'm building an open-source notes app called Pebble (React + SQLite).
+- I'm learning Spanish for a trip to Mexico in June; I practice every morning.
+## Tools and skills
+- I prefer TypeScript and small, well-tested pull requests.
+```
+
+His peanut allergy, anxiety medication and salary were also in his chats. They stay out unless he ticks them.
+</details>
 
 ## Get started in three steps
 
-**1. Open MindFerry.** Download the [ZIP](https://github.com/cmy515006420/mindferry/archive/refs/heads/main.zip), unzip it, and double-click `start-mac.command` (Mac) or `start-windows.bat` (Windows). A page opens in your browser. If you don't have Node.js yet, the launcher sends you to [nodejs.org](https://nodejs.org/) to install the free LTS version first. Comfortable with a terminal? Run this instead:
+**1. Open MindFerry.** Download the [ZIP](https://github.com/cmy515006420/mindferry/archive/refs/heads/main.zip), unzip it, and double-click `start-mac.command` (Mac) or `start-windows.bat` (Windows). A page opens in your browser. If you don't have Node.js yet, the launcher sends you to [nodejs.org](https://nodejs.org/) to install the free LTS version first. Comfortable with a terminal? Run this instead (needs Node.js 22+ and git):
 
 ```bash
 npx -y github:cmy515006420/mindferry
@@ -39,7 +59,7 @@ Just want to look around? Add `demo` to the end of that command, or click **Try 
 <img src="docs/images/home-en.png" width="720" alt="Home: how each AI sees you">
 
 **3. Connect or copy.**
-- **AI apps on your computer** (Claude Code, Codex, Claude Desktop, Cursor, Gemini CLI): click **Connect** and restart the app. From then on it reads your profile by itself.
+- **AI apps on your computer** (Claude Code, Codex, Claude Desktop, Cursor, Gemini CLI): click **Connect** and restart the app. From then on it reads your profile by itself. (These apps use MCP, an open standard for plugging tools into AI apps; you never have to touch it.)
 - **AI websites** (ChatGPT, Claude.ai, Gemini, Grok, DeepSeek, Kimi, Doubao, Qwen and the rest): click **Copy for it** and paste into that AI's custom instructions or first message. For a new AI, open **About me** → **Make one for a new AI**, pick what it's for, then **Copy** or **Download .md**.
 
 <img src="docs/images/card-en.png" width="720" alt="A profile ready to paste into ChatGPT">
@@ -52,10 +72,10 @@ Step-by-step: [Quick start](docs/guide/en/quick-start.md) · [Export your chats]
 
 Only what we have actually tested is listed as dedicated. Everything in the middle column should work but hasn't been tested one by one.
 
-| Dedicated (own importer or one-click connect, tested) | Works via the generic path (not individually tested) | Planned |
+| Dedicated (own importer or one-click connect, tested with sample files in each vendor's export format) | Works via the generic path (not individually tested) | Planned |
 |---|---|---|
 | **Import a full export:** ChatGPT, Claude.ai (chats and memories), Gemini (Google Takeout), Grok, DeepSeek, Open WebUI | **Paste a chat** (copy it from the website, click **Paste a conversation**): Kimi, Doubao, Qwen, Microsoft Copilot, Perplexity, Le Chat, Meta AI, and any other chat website | Dedicated importers for more vendors |
-| **One-click connect:** Claude Code, Codex, Claude Desktop, Gemini CLI, Cursor | **Copy a profile** (paste it into custom instructions or a first message): any chat AI, including local ones like Ollama, LM Studio, Jan, LibreChat, AnythingLLM | Optional fact extraction with a local model |
+| **One-click connect:** Claude Code, Codex, Claude Desktop, Gemini CLI, Cursor | **Copy a profile** (paste it into custom instructions or a first message): any chat AI, including local ones like Ollama, LM Studio, Jan, LibreChat, AnythingLLM | Better extraction for Japanese and Korean |
 | | **Add a short settings snippet** that MindFerry shows you: Windsurf, Cline, Continue, Goose, Aider, OpenHands, Zed, and other apps that accept the same kind of plug-in ([details](#connect-any-other-ai-app)) | Encryption at rest, Docker image |
 | | **Optional web connection** for AI websites that accept custom connectors ([details](#optional-web-connection)) | Several devices through a sync folder you own |
 

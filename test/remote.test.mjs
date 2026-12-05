@@ -57,3 +57,17 @@ test('web connection: rate limit', async () => {
   assert.equal(last, 429);
   await remote.stop();
 });
+
+test('web connection: calls inside a batch count against the limit', async () => {
+  const hub = new Hub(tmpDir());
+  const remote = new Remote(hub, { port: 0 });
+  const url = (await remote.start({ tunnel: false })).clients[0].url;
+  const batch = (n, from) => fetch(url, { method: 'POST', body: JSON.stringify(Array.from({ length: n }, (_, i) => ({ jsonrpc: '2.0', id: from + i, method: 'ping' }))) });
+  try {
+    assert.equal((await batch(200, 0)).status, 413);
+    const codes = [];
+    for (let k = 0; k < 4; k++) codes.push((await batch(20, k * 20)).status);
+    // 60 calls a minute: the oversized batch counted once, so the third batch of 20 crosses the line.
+    assert.deepEqual(codes, [200, 200, 429, 429]);
+  } finally { await remote.stop(); }
+});

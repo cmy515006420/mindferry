@@ -54,3 +54,18 @@ test('AI tidy-up tier: off unless the user picks that AI; batches the user\'s ow
   assert.equal((await hub.organizeBatch('claude-code', 5)).messages.length, 0);
   assert.equal(hub.accessLog({ client: 'claude-code' })[0].action, 'organize');
 });
+
+test('organizer: refused when paused, and private sentences are blanked unless it has Everything', async () => {
+  const { Hub } = await import('../src/core/hub.mjs');
+  const { tmpDir } = await import('./helpers.mjs');
+  const { importText } = await import('../src/importers/index.mjs');
+  const hub = new Hub(tmpDir());
+  await importText(hub, 'I am a carpenter in Leeds. My doctor diagnosed me with depression and I take sertraline. My salary is 40k.', { client: 'chatgpt', sync: true });
+  await hub.updateSettings({ organizer: 'claude-code' });
+  const r = await hub.organizeBatch('claude-code', 10);
+  const text = r.messages.map((m) => m.text).join(' ');
+  assert.match(text, /carpenter/);
+  assert.doesNotMatch(text, /sertraline|depression|40k/);
+  await hub.setPaused('claude-code', true);
+  await assert.rejects(hub.organizeBatch('claude-code', 10), (e) => e.code === 'PAUSED');
+});

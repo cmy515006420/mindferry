@@ -115,6 +115,9 @@ export class Remote {
     try { msg = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return send(400, { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }); }
     const handle = createMcpHandler(this.hub, clientId, { remote: true, readOnly: !toks[clientId].write });
     const msgs = Array.isArray(msg) ? msg : [msg];
+    // Every call in a batch counts against the limit (not just the HTTP request), and batches are small.
+    if (msgs.length > 20) return send(413, { error: 'batch too large (max 20)' });
+    for (let k = 1; k < msgs.length; k++) if (this.#limited(clientId)) return send(429, { error: 'too many requests' }, { 'Retry-After': '30' });
     const out = [];
     for (const one of msgs) { const r = await handle(one); if (r) out.push(r); }
     if (!out.length) return send(202);

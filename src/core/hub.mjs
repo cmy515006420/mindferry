@@ -520,6 +520,16 @@ export class Hub {
   async organizeBatch(clientId, n = 20) {
     return this.store.update((state) => {
       if (state.settings?.organizer !== clientId) throw new FriendlyError('ORGANIZE_OFF', { client: clientName(clientId) }, 403);
+      const c = state.clients[clientId];
+      if (c?.paused) throw new FriendlyError('PAUSED', { client: clientName(clientId) }, 403);
+      // Unless the user gave this AI "Everything", private sentences (health, money, IDs, other
+      // people, contact details) are blanked out of what it reads.
+      const full = ruleFor(c, clientId).preset === 'everything';
+      const PRIVATE = ['health', 'finance', 'ids', 'others', 'contact'];
+      const clean = (text) => full ? maskSecrets(text).text : String(text).split(/(?<=[.!?。！？\n])\s*/).map((sen) => {
+        const k = classify(sen);
+        return PRIVATE.includes(k.category) || k.sensitivity === 'secret' || k.sensitivity === 'sensitive' ? '[private, not shared]' : maskSecrets(sen).text;
+      }).join(' ');
       const tidied = new Set(state.tidied || []);
       for (const h of state.organizePending?.[clientId] || []) tidied.add(h);
       const batch = [];
@@ -531,7 +541,7 @@ export class Hub {
       state.tidied = [...tidied].slice(-50000);
       state.organizePending = { ...(state.organizePending || {}), [clientId]: batch.map((m) => m.h) };
       this.#log(state, clientId, 'organize', batch.length);
-      return { messages: batch.map((m) => ({ from: m.client, chat: m.title || m.conv, at: m.at, text: String(m.text).slice(0, 2000) })), remaining };
+      return { messages: batch.map((m) => ({ from: m.client, chat: m.title || m.conv, at: m.at, text: clean(String(m.text).slice(0, 2000)) })), remaining };
     });
   }
 

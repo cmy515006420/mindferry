@@ -9,7 +9,7 @@ if (major < 22) {
   process.exit(1);
 }
 
-const { resolve, join } = await import('node:path');
+const { resolve, join, basename } = await import('node:path');
 const { mkdtempSync, readFileSync } = await import('node:fs');
 const { tmpdir } = await import('node:os');
 const args = process.argv.slice(2);
@@ -139,9 +139,27 @@ try {
     case 'import': {
       const { importFile, importText } = await import('../src/importers/index.mjs');
       if (!rest[0]) { console.error(HELP); process.exit(2); }
+      const { statSync, readdirSync } = await import('node:fs');
+      const target = rest[0] === '-' ? null : resolve(rest[0]);
+      // A folder: import every file in it that looks like a chat export; skip the rest with a note.
+      if (target && statSync(target, { throwIfNoEntry: false })?.isDirectory()) {
+        const files = readdirSync(target).filter((f) => !f.startsWith('.')).map((f) => join(target, f)).filter((f) => statSync(f).isFile());
+        let ok = 0;
+        for (const f of files) {
+          try {
+            const r = await importFile(hub, f, { client: flag('client') });
+            ok++;
+            for (const [id, v] of Object.entries(r.imported)) console.log(`${basename(f)} → ${id}: ${t(`${v.messages} 条消息，${v.new} 条新信息`, `${v.messages} message(s), ${v.new} new fact(s)`)}`);
+          } catch (e) { console.log(t(`跳过 ${basename(f)}：`, `Skipped ${basename(f)}: `) + (e.message?.[lang] || e.message)); }
+        }
+        if (!ok) { console.error(t('这个文件夹里没有认得的聊天记录。', 'No chat exports were recognised in this folder.')); process.exit(1); }
+        const s2 = await hub.sync();
+        console.log(t(`已同步：新增 ${s2.added}，更新 ${s2.updated}`, `Synced: ${s2.added} added, ${s2.updated} updated`));
+        break;
+      }
       const r = rest[0] === '-'
         ? await importText(hub, readFileSync(0, 'utf8'), { client: flag('client'), sync: true })
-        : await importFile(hub, resolve(rest[0]), { client: flag('client'), sync: true });
+        : await importFile(hub, target, { client: flag('client'), sync: true });
       for (const [id, v] of Object.entries(r.imported)) {
         console.log(t(`${id}：${v.messages} 条消息，提炼出 ${v.new} 条新信息（重复 ${v.duplicates}）`, `${id}: ${v.messages} message(s), ${v.new} new fact(s) (${v.duplicates} already known)`));
       }
@@ -166,7 +184,11 @@ try {
     }
     case 'mcp': {
       const { runMcp } = await import('../src/mcp/server.mjs');
-      await runMcp(hub, flag('client'));
+      if (!flag('client')) {
+        console.error(t('请用 --client 写明是哪个 AI 在连接，例如：mindferry mcp --client codex', 'Say which AI is connecting with --client, e.g. mindferry mcp --client codex'));
+        process.exit(2);
+      }
+      await runMcp(hub, needClient(flag('client')));
       break;
     }
     case 'start':
