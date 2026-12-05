@@ -124,21 +124,100 @@ function parseOpenWebUI(json) {
 }
 
 // ---- Generic JSON fallback: any object with a role/sender + text --------------
-function parseGeneric(json, client) {
+// Any JSON chat format, including ones that don't exist yet: find objects that look like a
+// message (a speaker + some text), group them by the nearest object that looks like a chat.
+const SPEAKER_USER = /^(user|human|me|you|customer|prompt|question|user_message|human_message|q)$/i;
+const SPEAKER_AI = /^(assistant|ai|bot|model|gpt|chatbot|answer|response|a|assistant_message|ai_message|copilot|gemini|claude|grok|deepseek|kimi|doubao|qwen)$/i;
+const TEXT_KEYS = ['text', 'content', 'message', 'body', 'value', 'prompt', 'response', 'markdown', 'msg'];
+function textOf(o) {
+  for (const k of TEXT_KEYS) {
+    const v = o[k];
+    if (typeof v === 'string' && v.trim()) return v;
+    if (Array.isArray(v?.parts)) return v.parts.filter((x) => typeof x === 'string').join('\n');
+    if (Array.isArray(v)) { const t = v.map((x) => (typeof x === 'string' ? x : x?.text || '')).filter(Boolean).join('\n'); if (t.trim()) return t; }
+    if (v && typeof v === 'object' && typeof v.text === 'string') return v.text;
+  }
+  return '';
+}
+function speakerOf(o) {
+  if (typeof o.is_user === 'boolean') return o.is_user ? 'user' : 'assistant';
+  if (typeof o.isUser === 'boolean') return o.isUser ? 'user' : 'assistant';
+  if (typeof o.fromUser === 'boolean') return o.fromUser ? 'user' : 'assistant';
+  const r = o.role ?? o.sender ?? o.author?.role ?? o.author ?? o.from ?? o.speaker ?? o.type ?? o.who;
+  if (typeof r !== 'string') return null;
+  if (/system|tool|function/i.test(r)) return 'skip';
+  if (SPEAKER_USER.test(r.trim())) return 'user';
+  if (SPEAKER_AI.test(r.trim())) return 'assistant';
+  return null;
+}
+export function parseGeneric(json, client) {
   const messages = [];
-  const walk = (o, depth) => {
-    if (!o || typeof o !== 'object' || depth > 14) return;
-    if (Array.isArray(o)) { for (const x of o) walk(x, depth + 1); return; }
-    const r = o.role || o.sender || o.author?.role || o.from;
-    if (typeof r === 'string' && /^(user|human|assistant|ai|bot|model|system)$/i.test(r) && !/system/i.test(r)) {
-      const t = typeof o.text === 'string' ? o.text : typeof o.content === 'string' ? o.content : typeof o.message === 'string' ? o.message
-        : Array.isArray(o.content?.parts) ? o.content.parts.filter((x) => typeof x === 'string').join('\n') : '';
-      if (t.trim()) messages.push({ role: roleOf(r), text: t, at: toIso(o.created_at || o.create_time || o.timestamp || o.time), conv: 'import', title: null });
+  let convN = 0;
+  const walk = (o, depth, conv, title) => {
+    if (!o || typeof o !== 'object' || depth > 16) return;
+    if (Array.isArray(o)) { for (const x of o) walk(x, depth + 1, conv, title); return; }
+    const sp = speakerOf(o);
+    if (sp === 'skip') return;
+    if (sp) {
+      const t = textOf(o);
+      if (t.trim()) { messages.push({ role: sp, text: t, at: toIso(o.created_at || o.create_time || o.createdAt || o.timestamp || o.time || o.date), conv, title }); return; }
+    }
+    // A pair object: {question, answer} / {prompt, response} / {input, output}
+    const q = o.question ?? o.prompt ?? o.input ?? o.query;
+    const a = o.answer ?? o.response ?? o.output ?? o.reply ?? o.completion;
+    if (typeof q === 'string' && q.trim() && (typeof a === 'string' || a === undefined) && !sp) {
+      const at = toIso(o.created_at || o.timestamp || o.time || o.date);
+      messages.push({ role: 'user', text: q, at, conv, title });
+      if (typeof a === 'string' && a.trim()) messages.push({ role: 'assistant', text: a, at, conv, title });
       return;
     }
-    for (const v of Object.values(o)) walk(v, depth + 1);
+    const looksLikeChat = Object.values(o).some((v) => Array.isArray(v) && v.length && typeof v[0] === 'object');
+    const nextConv = looksLikeChat && (o.id || o.uuid || o.title || o.name) ? String(o.id || o.uuid || ('c' + ++convN)) : conv;
+    const nextTitle = looksLikeChat && (o.title || o.name) ? String(o.title || o.name).slice(0, 200) : title;
+    for (const v of Object.values(o)) walk(v, depth + 1, nextConv, nextTitle);
   };
-  walk(json, 0);
+  walk(json, 0, 'import', null);
+  return { client, messages, memories: [] };
+}
+
+// CSV with a speaker column and a text column (e.g. activity exports), or a prompt/response pair per row.
+function parseCsvRows(text) {
+  const rows = [];
+  let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; continue; }
+    if (c === '"') q = true;
+    else if (c === ',' || c === '\t') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((x) => x.trim()));
+}
+export function parseCsv(text, client) {
+  const rows = parseCsvRows(text);
+  if (rows.length < 2) return { client, messages: [], memories: [] };
+  const head = rows[0].map((h) => h.trim().toLowerCase());
+  const find = (re) => head.findIndex((h) => re.test(h));
+  const iSpeaker = find(/^(role|sender|speaker|author|from|who|type)$/);
+  const iText = find(/^(text|content|message|body|msg)$/);
+  const iQ = find(/^(prompt|question|query|input|user ?(message|prompt|input)?|request)$/);
+  const iA = find(/^(response|answer|output|reply|ai ?(message|response)?|assistant|completion)$/);
+  const iTime = find(/time|date|created/);
+  const iConv = find(/^(conversation|conversation ?id|chat ?id|thread|thread ?id|session|title)$/);
+  const messages = [];
+  for (const r of rows.slice(1)) {
+    const at = iTime >= 0 ? toIso(r[iTime]) : null;
+    const conv = iConv >= 0 && r[iConv] ? r[iConv] : 'import';
+    if (iSpeaker >= 0 && iText >= 0) {
+      const sp = speakerOf({ role: r[iSpeaker] });
+      if (sp && sp !== 'skip' && r[iText]?.trim()) messages.push({ role: sp, text: r[iText], at, conv, title: iConv >= 0 ? r[iConv] : null });
+    } else if (iQ >= 0) {
+      if (r[iQ]?.trim()) messages.push({ role: 'user', text: r[iQ], at, conv, title: null });
+      if (iA >= 0 && r[iA]?.trim()) messages.push({ role: 'assistant', text: r[iA], at, conv, title: null });
+    }
+  }
   return { client, messages, memories: [] };
 }
 
@@ -199,7 +278,16 @@ export function detect(name, data) {
     const t = parseTranscript(text, { title: basename(name) });
     return { client: detectVendor(name + '\n' + text), messages: t.messages, memories: [] };
   }
-  if (!lower.endsWith('.json')) return null;
+  if (lower.endsWith('.csv') || lower.endsWith('.tsv')) {
+    const text = str();
+    const p = parseCsv(text, detectVendor(name + '\n' + text.slice(0, 2000)));
+    return p.messages.length ? p : null;
+  }
+  if (!lower.endsWith('.json') && !lower.endsWith('.jsonl') && !lower.endsWith('.ndjson')) return null;
+  if (lower.endsWith('l') && !lower.endsWith('.json')) {
+    const arr = str().split(/\n+/).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+    return { generic: arr };
+  }
   let json;
   try { json = JSON.parse(str()); } catch { return null; }
   if (/memor/.test(lower) && !Array.isArray(json?.[0]?.chat_messages)) return parseClaudeMemories(json);
@@ -234,7 +322,7 @@ export async function importFile(hub, input, opts = {}) {
   if (opts.client && !clientInfo(opts.client)) throw new FriendlyError('UNKNOWN_CLIENT', { id: opts.client });
 
   const files = isZip(buf)
-    ? listZip(buf).filter((e) => /\.(json|html?|md|txt)$/i.test(e.name) && !/\/__MACOSX\//.test(e.name) && e.size < MAX_FILE)
+    ? listZip(buf).filter((e) => /\.(json|jsonl|ndjson|csv|tsv|html?|md|txt)$/i.test(e.name) && !/\/__MACOSX\//.test(e.name) && e.size < MAX_FILE)
     : [{ name, read: () => buf }];
 
   const byClient = {};
@@ -244,7 +332,7 @@ export async function importFile(hub, input, opts = {}) {
     if (!r) continue;
     let parsed = r;
     if (r.generic !== undefined) {
-      parsed = parseGeneric(r.generic, opts.client || null);
+      parsed = parseGeneric(r.generic, opts.client || detectVendor(f.name) || null);
       if (!parsed.messages.length) continue;
     }
     const client = opts.client || parsed.client;
