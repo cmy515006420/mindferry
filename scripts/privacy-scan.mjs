@@ -30,8 +30,12 @@ const PATTERNS = [
   ['generic-secret', /(?:api[_-]?key|secret|password|passwd|token)\s*[:=]\s*['"][^'"\s]{12,}['"]/gi],
 ];
 
+// Published test card numbers (payment providers' docs) are fine in test fixtures.
+const TEST_CARDS = new Set(['4111111111111111', '4242424242424242', '5555555555554444', '378282246310005', '4000056655665556']);
+
 function luhnOk(m) {
   const d = m.replace(/\D/g, '');
+  if (TEST_CARDS.has(d)) return false;
   let s = 0;
   for (let i = 0; i < d.length; i++) {
     let n = +d[d.length - 1 - i];
