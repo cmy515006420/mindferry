@@ -11,6 +11,7 @@ import { CLIENTS, clientInfo } from '../core/clients.mjs';
 import { CATEGORIES, SENSITIVITY } from '../core/classify.mjs';
 import { defaultRule } from '../core/rules.mjs';
 import { toMarkdown } from '../core/export.mjs';
+import { Remote } from '../remote.mjs';
 import { FriendlyError, toFriendly } from '../core/errors.mjs';
 import { snippets, connect, disconnect, canAutoConnect } from '../connect.mjs';
 import { loadDemo } from '../demo.mjs';
@@ -35,7 +36,7 @@ function readBody(req, limit) {
   });
 }
 
-export function createApp(hub, { port, demo = false, lang = 'zh' }) {
+export function createApp(hub, { port, demo = false, lang = 'zh', remotePort = null }) {
   const token = randomBytes(24).toString('hex');
   const allowedHosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
   let autoConnect = null; // computed lazily (spawns `claude --version`)
@@ -60,6 +61,7 @@ export function createApp(hub, { port, demo = false, lang = 'zh' }) {
   const sampleLoaded = () => !demo && !!hub.read().settings?.sampleData;
   // Real install with the sample person loaded: the first real import clears the samples.
   const clearSamples = async () => { if (sampleLoaded()) await hub.wipe({ keepCopy: false }); };
+  const remote = new Remote(hub, { port: remotePort ?? (port ? port + 11 : 0) });
   const known = (id) => { if (!clientInfo(id)) throw new FriendlyError('UNKNOWN_CLIENT', { id }, 404); return id; };
 
   async function api(req, res, url) {
@@ -94,6 +96,15 @@ export function createApp(hub, { port, demo = false, lang = 'zh' }) {
       const b = await json(req);
       return send(res, 200, await hub.generate(r[1], { purpose: b.purpose, on: Array.isArray(b.on) ? b.on : [], off: Array.isArray(b.off) ? b.off : [], lang: b.lang === 'zh' ? 'zh' : 'en', copied: !!b.copied }));
     }
+    if (M === 'GET' && p === '/api/remote') return send(res, 200, await remote.status());
+    if (M === 'POST' && p === '/api/remote/start') {
+      if (demo) throw new FriendlyError('DEMO_NO_CONNECT', {}, 409);
+      const b = await json(req);
+      return send(res, 200, await remote.start({ hours: Math.max(0, Math.min(24 * 7, Number(b.hours ?? 1))), tunnel: b.tunnel !== false }));
+    }
+    if (M === 'POST' && p === '/api/remote/stop') return send(res, 200, await remote.stop());
+    if (M === 'POST' && (r = m(/^\/api\/remote\/rotate\/([\w-]+)$/))) { await remote.rotate(r[1]); return send(res, 200, await remote.status()); }
+    if (M === 'PUT' && (r = m(/^\/api\/remote\/write\/([\w-]+)$/))) { await remote.setWrite(r[1], !!(await json(req)).write); return send(res, 200, await remote.status()); }
     if (M === 'POST' && p === '/api/sync/undo') return send(res, 200, await hub.undoSync());
     if (M === 'GET' && p === '/api/trash') return send(res, 200, { items: hub.trash(), deleted: hub.deletedCopies() });
     if (M === 'POST' && (r = m(/^\/api\/trash\/([\w-]+)\/restore$/))) return send(res, 200, await hub.restoreItem(r[1]));
@@ -194,7 +205,7 @@ export function createApp(hub, { port, demo = false, lang = 'zh' }) {
       return send(res, f.status || 500, f.toJSON());
     }
   });
-  return { server, token };
+  return { server, token, remote };
 }
 
 /** Background auto-sync while the UI runs (settings.autoSyncMinutes > 0). */

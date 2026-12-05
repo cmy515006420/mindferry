@@ -51,6 +51,7 @@
     "test": "node --test \"test/*.test.mjs\"",
     "scan": "node scripts/privacy-scan.mjs",
     "hooks": "node scripts/install-hooks.mjs",
-    "start": "node bin/mindferry.mjs start"
+    "start": "node bin/mindferry.mjs start",
+    "smoke": "node scripts/smoke.mjs"
   }
 }
