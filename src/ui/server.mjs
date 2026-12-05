@@ -121,6 +121,7 @@ export function createApp(hub, { port, demo = false, lang = 'zh', remotePort = n
     if (M === 'POST' && p === '/api/sync/undo') return send(res, 200, await hub.undoSync());
     if (M === 'GET' && p === '/api/trash') return send(res, 200, { items: hub.trash(), deleted: hub.deletedCopies() });
     if (M === 'POST' && (r = m(/^\/api\/trash\/([\w-]+)\/restore$/))) return send(res, 200, await hub.restoreItem(r[1]));
+    if (M === 'POST' && (r = m(/^\/api\/trash\/([\w-]+)\/purge$/))) return send(res, 200, await hub.forgetForGood(r[1]));
     if (M === 'POST' && p === '/api/deleted/restore') return send(res, 200, await hub.restoreDeleted());
     if (M === 'POST' && p === '/api/deleted/purge') { hub.purgeDeleted(0); return send(res, 200, { ok: true }); }
     if (M === 'GET' && p === '/api/export') {

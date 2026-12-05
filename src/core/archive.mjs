@@ -92,6 +92,30 @@ export class Archive {
 
   reload() {}
 
+  /**
+   * Blank out sentences the user deleted for good. Each message keeps its id (so importing the
+   * same export again doesn't bring the words back); only the text changes. Returns how many
+   * messages changed. Call while holding the store lock.
+   */
+  redact(phrases) {
+    const list = phrases.map((p) => String(p).trim()).filter((p) => p.length >= 4)
+      .flatMap((p) => [p, p.replace(/[.。!！]$/, ''), p.replace(/^(?:我|I(?:'m| am)?\s)/i, '').trim()])
+      .filter((p, i, all) => p.length >= 4 && all.indexOf(p) === i)
+      .sort((a, b) => b.length - a.length);
+    if (!list.length || !existsSync(this.file)) return 0;
+    const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(list.map(esc).join('|'), 'gi');
+    let changed = 0;
+    const out = [];
+    for (const m of this.iter()) {
+      const text = m.text.replace(re, '[removed]');
+      if (text !== m.text) changed++;
+      out.push(JSON.stringify({ ...m, text }));
+    }
+    if (changed) { writeFileSync(this.file + '.tmp', out.join('\n') + '\n', { mode: 0o600 }); renameSync(this.file + '.tmp', this.file); }
+    return changed;
+  }
+
   clear() {
     if (existsSync(this.file)) { writeFileSync(this.file + '.tmp', ''); renameSync(this.file + '.tmp', this.file); }
   }

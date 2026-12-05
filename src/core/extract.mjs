@@ -16,7 +16,7 @@ const SLOTS = [
   ['identity.age', /我今年\s*(\d{1,3})\s*岁/],
   ['identity.age', /\bi(?:'m| am)\s+(\d{1,3})\s+years? old\b/i],
   ['location.home', /我(?:现在)?(?:住在|定居在|生活在|搬到了?)\s*([一-鿿A-Za-z ]{1,16}?)(?:[，,。.！!；;]|$|，|的|了|工作)/],
-  ['location.home', /\bi (?:live|am based|'m based|moved) (?:in|to)\s+([A-Z][\w .'-]{1,30}?)(?:[,.;!]|$| and | with | now)/i],
+  ['location.home', /\bi (?:live|am based|'m based|moved) (?:in|to)\s+([A-Z][\w .'-]{1,30}?)(?:[,.;!]|$| and | with | now| last | this | recently| a few | in \d| since | for | about )/i],
   ['work.employer', /我在\s*([一-鿿A-Za-z0-9 ]{1,16}?)\s*(?:工作|上班|任职)/],
   ['work.employer', /\bi work (?:at|for)\s+([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3})/i],
   ['work.role', /我(?:是一名|是一位|是个|是一个|的职业是|的工作是|从事)\s*([一-鿿A-Za-z ]{1,12}?(?:工程师|设计师|经理|程序员|开发者|研究员|老师|教师|医生|律师|会计|学生|作家|分析师|顾问|创始人|主管|编辑|记者|产品|运营|销售|工作))/],
@@ -26,6 +26,9 @@ const SLOTS = [
   ['communication.language', /\b(?:reply|respond|answer|write)(?: to me)? in (english|chinese|mandarin)\b/i, (m) => (/english/i.test(m[1]) ? 'en' : 'zh')],
   ['communication.length', /(?:回答|回复).{0,6}(简洁|简短|详细)/, (m) => (/详细/.test(m[1]) ? 'detailed' : 'concise')],
   ['communication.length', /\b(?:be|keep (?:it|answers|replies)) (concise|brief|short|detailed)\b/i, (m) => (/detailed/i.test(m[1]) ? 'detailed' : 'concise')],
+  // "I'm vegetarian" / "I'm not vegetarian anymore": the newer one replaces the older.
+  ['is', /^i(?:'m| am)\s+(not\s+|no longer\s+)?(?:an?\s+)?([a-z][a-z-]{2,20}(?:\s(?!any ?more\b)[a-z][a-z-]{2,20})?)(?:\s+any ?more)?\s*[.!]?$/i, (m) => ({ slot: 'is:' + m[2].toLowerCase(), value: m[1] ? 'no' : 'yes' })],
+  ['is', /^我(?:已经|现在)?(不再是|不是|不再|是)?(素食者?|吃素|单身|学生|上班族|自由职业者?|全职妈妈|全职爸爸)(?:了)?[。.!！]?$/, (m) => ({ slot: 'is:' + m[2].replace(/者$/, ''), value: /不/.test(m[1] || '') ? 'no' : 'yes' })],
 ];
 
 // Preferences: slot keyed by the object so "like X" vs "dislike X" conflict.
@@ -42,6 +45,7 @@ export function slotOf(sentence) {
     const m = sentence.match(re);
     if (m) {
       const value = fn ? fn(m) : cleanVal(m[1]);
+      if (value && typeof value === 'object') return value;
       if (value) return { slot, value: slot === 'identity.age' ? value : value };
     }
   }
@@ -58,8 +62,11 @@ export function slotOf(sentence) {
   return null;
 }
 
+// Passing states and chat filler ("I'm tired", "I'm sorry", "I'm pretty sure it's…") are not facts.
+const TRANSIENT = /^(?:i(?:'m| am) (?:so |really |very |just |a bit |kind of |pretty )?(?:tired|sleepy|exhausted|sorry|confused|back|here|done|ready|bored|hungry|busy today|going to (?:bed|sleep)|off to|about to|heading|sure|not sure|pretty sure|fine|ok(?:ay)?|good now|glad|excited|curious|wondering|stuck|lost)\b|i (?:meant|mean|guess|forgot|just realized|think|thought|was wondering)\b|我(?:好|很|有点|太)?(?:累|困|饿|无聊|烦)了?[。.!！]?$|我(?:去|要去)睡(?:觉)?了|我(?:刚才|刚刚)(?:说错|打错|搞错)|我(?:觉得|猜|想问))/i;
+
 export function isSelfStatement(s) {
-  if (QUESTION.test(s) || NOT_FACT.test(s)) return false;
+  if (QUESTION.test(s) || NOT_FACT.test(s) || TRANSIENT.test(s.trim())) return false;
   return SELF_ZH.test(s) || SELF_EN.test(s);
 }
 

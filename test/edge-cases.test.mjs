@@ -105,3 +105,18 @@ test('delete everything leaves no last-good copy behind', async () => {
   assert.ok(!existsSync(join(dir, 'store.json.prev')));
   assert.doesNotMatch(readFileSync(join(dir, 'store.json'), 'utf8'), /carpenter/);
 });
+
+test('delete for good removes the words from facts, trash, the chat archive and the last-good copy', async () => {
+  const dir = tmpDir();
+  const hub = new Hub(dir);
+  await importText(hub, 'I am a carpenter. I take sertraline for depression.', { client: 'chatgpt', sync: true });
+  await importText(hub, 'I prefer short answers.', { client: 'chatgpt', sync: true });
+  const it = hub.read().items.find((i) => /sertraline/.test(i.text));
+  await hub.updateItem(it.id, { delete: true });
+  await hub.forgetForGood(it.id);
+  for (const f of ['store.json', 'archive.jsonl']) assert.doesNotMatch(readFileSync(join(dir, f), 'utf8'), /sertraline/, f);
+  assert.ok(!existsSync(join(dir, 'store.json.prev')) || !/sertraline/.test(readFileSync(join(dir, 'store.json.prev'), 'utf8')));
+  assert.match(readFileSync(join(dir, 'archive.jsonl'), 'utf8'), /carpenter/, 'the rest of the chat stays');
+  await importText(hub, 'I am a carpenter. I take sertraline for depression.', { client: 'chatgpt', sync: true });
+  assert.ok(!hub.read().items.some((i) => /sertraline/.test(i.text)), 'importing the same chat again does not bring it back');
+});

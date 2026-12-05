@@ -425,6 +425,22 @@ export class Hub {
     return (this.read().trash || []).map((t) => ({ id: t.item.id, text: t.item.text, category: t.item.category, deletedAt: t.deletedAt }));
   }
 
+  /** Delete a fact for good: out of the facts and the trash, and its words out of the chat archive. */
+  async forgetForGood(id) {
+    const r = await this.store.update((state) => {
+      const texts = [];
+      const k = (state.trash || []).findIndex((t) => t.item.id === id);
+      if (k >= 0) { texts.push(state.trash[k].item.text, ...(state.trash[k].item.history || []).map((h) => h.text || '')); state.trash.splice(k, 1); }
+      const j = state.items.findIndex((i) => i.id === id);
+      if (j >= 0) { texts.push(state.items[j].text, ...(state.items[j].history || []).map((h) => h.text || '')); state.items.splice(j, 1); }
+      if (!texts.length) throw new FriendlyError('ITEM_NOT_FOUND', { id }, 404);
+      if (state.undo) state.undo = null; // an undo snapshot would bring it back
+      return { removed: true, archiveChanged: this.archive.redact(texts.filter(Boolean)) };
+    });
+    this.store.dropPrev();
+    return r;
+  }
+
   async restoreItem(id) {
     return this.store.update((state) => {
       const k = (state.trash || []).findIndex((t) => t.item.id === id);

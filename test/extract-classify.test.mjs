@@ -95,3 +95,22 @@ test('text the user asks to translate or proofread is not about them', () => {
   assert.ok(extractStatements('I work as a translator.').length > 0);
   assert.ok(extractStatements('我是一名翻译。').length > 0);
 });
+
+test('drinking, addiction and gambling are health, never public', () => {
+  for (const t of ['I struggle with drinking too much on weekends.', "I'm three years sober.", 'I used to gamble a lot.', '我在戒酒。', '我有赌瘾。']) {
+    const c = classify(t);
+    assert.equal(c.category, 'health', t);
+    assert.notEqual(c.sensitivity, 'public', t);
+  }
+  assert.notEqual(classify('I drink a lot of coffee.').category, 'health');
+});
+
+test('passing states are not facts; "not X anymore" replaces "X"; city stops before "last month"', () => {
+  for (const t of ["I'm tired.", "I'm going to bed", "I'm sorry, I meant the other file.", "I'm pretty sure it's the hoisting.", '我好累。', '我去睡了'])
+    assert.equal(extractStatements(t).length, 0, t);
+  assert.ok(extractStatements("I'm trying to learn Rust.").length > 0);
+  assert.deepEqual(slotOf("I'm vegetarian."), { slot: 'is:vegetarian', value: 'yes' });
+  assert.deepEqual(slotOf("I'm not vegetarian anymore."), { slot: 'is:vegetarian', value: 'no' });
+  assert.deepEqual(slotOf('我不再吃素了。'), { slot: 'is:吃素', value: 'no' });
+  assert.equal(slotOf('I moved to Denver last month.').value, 'Denver');
+});

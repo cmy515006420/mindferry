@@ -20,7 +20,7 @@ export const CATEGORY_DEFAULT_SENS = {
 // Order = tie-break priority (sensitive first).
 const KEYWORDS = [
   ['ids', /身份证|护照|驾照|驾驶证|社保号|医保卡号|签证号|\bpassport\b|\bssn\b|social security|driver'?s licen[cs]e|national id/i],
-  ['health', /病|医院|医生说|看医生|吃药|药物|抑郁|焦虑|过敏|怀孕|孕|血压|血糖|糖尿病|手术|诊断|体检|心理咨询|失眠|癌|残疾|therap(y|ist)|diagnos|allerg|medication|prescri|pregnan|depress|anxiety|diabet|surgery|hospital|blood pressure|adhd|insomnia|cancer|disabilit|mental health/i],
+  ['health', /病|医院|医生说|看医生|吃药|药物|抑郁|焦虑|过敏|怀孕|孕|血压|血糖|糖尿病|手术|诊断|体检|心理咨询|失眠|癌|残疾|therap(y|ist)|diagnos|allerg|medication|prescri|pregnan|depress|anxiety|diabet|surgery|hospital|blood pressure|adhd|insomnia|cancer|disabilit|mental health|酗酒|喝太多|戒酒|戒烟|戒毒|上瘾|成瘾|赌博|赌瘾|吸毒|自残|轻生|进食障碍|暴食|厌食|\bdrink(?:ing)? too much|\bdrunk\b|\balcohol|\bsober\b|\bsobriety|\brehab\b|\baddict|\bgambl|\bweed\b|\bcannabis|\bsmok(?:e|ing) (?:too much|a pack)|\bquit (?:drinking|smoking)|\bself[- ]harm|\bsuicid|\beating disorder|\bbinge|\brelapse/i],
   ['finance', /工资|薪水|收入|存款|贷款|房贷|车贷|负债|欠款|股票|基金|理财|投资|年薪|月薪|信用卡|银行卡|银行账户|资产|税|salary|income|\bdebt|\bloan|mortgage|savings|invest|bank account|credit card|net worth|\btax(es)?\b|\bpaycheck/i],
   ['others', /孙子|孙女|外孙|爷爷|奶奶|姥姥|姥爷|外公|外婆|老伴|儿媳|女婿|老婆|妻子|丈夫|老公|爱人|孩子|儿子|女儿|爸爸|妈妈|父亲|母亲|父母|哥哥|姐姐|弟弟|妹妹|朋友|同事|老板|上司|男朋友|女朋友|对象|室友|\bmy (wife|husband|son|daughter|kids?|children|mom|mum|dad|mother|father|parents?|brother|sister|friends?|boss|colleagues?|coworkers?|girlfriend|boyfriend|partner|roommate|grandson|granddaughter|grandkids?|grandchildren|grandma|grandpa|grandmother|grandfather)\b/i],
   ['contact', /手机号|电话号|微信号|邮箱是|住址|家庭地址|门牌|\bphone number|\bemail (address )?is|home address|\bmy address/i],

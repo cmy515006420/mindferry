@@ -189,6 +189,7 @@ Object.assign(I18N.en, {
 let lang = localStorage.getItem('mindferry-lang') || (navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en');
 // v0.2 extras: web connection, smarter tidy-up, Downloads watcher, advanced, next step.
 Object.assign(I18N.zh, {
+  purgeOne: '彻底删除', purgeOneConfirm: '彻底删除这条？连聊天记录里的原话也会一起抹掉，找不回来。', purgedOne: '已彻底删除，聊天记录里的原话也抹掉了。',
   webConnTitle: '网页 AI 自己来取（可选）',
   webConnIntro: '支持「自定义连接器」的网页 AI（ChatGPT、Claude.ai、Grok 等）可以直接来 MindFerry 读你的档案，不用每次复制粘贴。默认关闭；打开后每个 AI 有自己的专属地址，默认只能读。',
   wcOff: '现在是关着的。', wcOnLocal: '已打开，但只有这台电脑能访问（网页 AI 连不上）。', wcOnPublic: '已打开，网页 AI 可以用下面的地址连接。',
@@ -221,6 +222,7 @@ Object.assign(I18N.zh, {
   nsDone: '都好了。换到新的 AI 时，把「关于我」给它就行。',
 });
 Object.assign(I18N.en, {
+  purgeOne: 'Delete for good', purgeOneConfirm: 'Delete this for good? Its words are also removed from your saved chats. This cannot be undone.', purgedOne: 'Deleted for good, including its words in your saved chats.',
   webConnTitle: 'Let web AIs fetch it themselves (optional)',
   webConnIntro: 'Web AIs that support custom connectors (ChatGPT, Claude.ai, Grok and others) can read your profile straight from MindFerry, with no copy-paste each time. Off by default. When on, each AI gets its own address and can only read.',
   wcOff: 'It is off.', wcOnLocal: 'On, but only this computer can reach it (web AIs cannot yet).', wcOnPublic: 'On. Web AIs can connect with the addresses below.',
@@ -739,7 +741,8 @@ async function download(path, name, type) {
 async function renderSafety() {
   const tr = await api('/api/trash');
   $('#trashList').replaceChildren(...(tr.items.length ? tr.items.slice(0, 30).map((x) => h('li', {}, h('span', {}, x.text), ' ',
-    h('button', { class: 'ghost tiny', onclick: guard(async () => { await api(`/api/trash/${x.id}/restore`, { method: 'POST' }); toast(t('restored')); renderSafety(); refresh(); }) }, t('restore'))))
+    h('button', { class: 'ghost tiny', onclick: guard(async () => { await api(`/api/trash/${x.id}/restore`, { method: 'POST' }); toast(t('restored')); renderSafety(); refresh(); }) }, t('restore')), ' ',
+    h('button', { class: 'ghost tiny', onclick: guard(async () => { if (!confirm(t('purgeOneConfirm'))) return; await api(`/api/trash/${x.id}/purge`, { method: 'POST' }); toast(t('purgedOne')); renderSafety(); }) }, t('purgeOne'))))
     : [h('li', { class: 'muted' }, t('trashEmpty'))]));
   const has = tr.deleted.length > 0;
   $('#wipedRow').classList.toggle('hidden', !has);
