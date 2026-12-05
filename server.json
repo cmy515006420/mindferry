@@ -4,12 +4,12 @@
   "title": "MindFerry",
   "description": "Local cross-AI memory: sync what ChatGPT, Claude, Gemini and coding agents know about you.",
   "repository": { "url": "https://github.com/cmy515006420/mindferry", "source": "github" },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "mindferry",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "transport": { "type": "stdio" },
       "packageArguments": [
         { "type": "positional", "value": "mcp" },

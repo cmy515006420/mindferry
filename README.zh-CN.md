@@ -1,146 +1,165 @@
+[English](README.md) | 简体中文
+
 <div align="center">
 
 <img src="src/ui/static/logo.svg" width="72" alt="MindFerry 图标">
 
 # MindFerry · AI 记忆中介
 
-**把各家 AI 知道的「你」同步到一起：ChatGPT、Claude、Gemini、Grok、DeepSeek、Kimi、豆包、通义、Claude Code、Codex、Cursor……全部在你自己的电脑上完成。**
+**让你用的每个 AI 都认识同一个你，数据只留在你自己的电脑上。**
 
-同步一次，各聊各的，过段时间再同步。
+MindFerry 读取你和 ChatGPT、Claude、Gemini、Grok、DeepSeek、Kimi、豆包、通义千问等 AI 的聊天记录，整理出它们各自知道的「关于你」的信息，再按你给每个 AI 定好的规则，把合适的部分告诉它们。
 
-[English](README.md) · [使用指南](docs/zh/使用指南.md) · [接入本地 AI](docs/zh/接入本地AI.md) · [隐私说明](docs/zh/隐私说明.md) · [威胁模型](docs/zh/威胁模型.md)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Node >= 22](https://img.shields.io/badge/node-%E2%89%A522-339933) ![零依赖](https://img.shields.io/badge/依赖-0-brightgreen) ![数据只在本机](https://img.shields.io/badge/数据-只在本机-orange)
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Node >= 22](https://img.shields.io/badge/node-%E2%89%A522-339933) ![零依赖](https://img.shields.io/badge/依赖-0-brightgreen) ![MCP](https://img.shields.io/badge/MCP-server-6f42c1) ![数据只在本机](https://img.shields.io/badge/数据-只在本机-orange)
-
-<img src="docs/images/demo-zh.gif" width="860" alt="MindFerry 演示（虚构人物）：拖入聊天记录，看各家 AI 眼中的你，复制资料卡，检查信息，按 AI 设置分享规则">
+<img src="docs/images/demo-zh.gif" width="860" alt="MindFerry 演示（虚构人物）：拖入聊天记录，看各家 AI 眼中的你，复制档案，检查信息，按 AI 设置分享规则">
 
 </div>
-
-## 快速开始
-
-需要先装 **Node.js 22 或更新版本**（[nodejs.org](https://nodejs.org/zh-cn)，选 LTS，一路下一步）。**不会用电脑命令也没关系**：用下面的方法二，或者请家人朋友帮你做完这第一步，之后全部在浏览器里点按钮就行。
-
-**方法一：一行命令（Mac / Windows / Linux）**
-
-```bash
-npx -y github:cmy515006420/mindferry
-```
-
-浏览器会自动打开 `http://127.0.0.1:7788`，这就是 MindFerry。不会上传任何东西。
-
-**方法二：不想碰终端**：在本页点绿色的 **Code** 按钮 → **Download ZIP**，解压后双击 **`start-mac.command`**（Mac；如果提示「无法验证」：打开「系统设置 → 隐私与安全性」，往下拉，点「仍要打开」）或 **`start-windows.bat`**（Windows）。
-
-**只想先看看？** 运行 `npx -y github:cmy515006420/mindferry demo`，里面是虚构人物，不碰你的任何数据。也可以在第一页点「先用示例数据看看」。
 
 ## 解决什么问题
 
 你跟 ChatGPT 说过自己是前端工程师，跟 Claude 说过搬到了上海，跟 Gemini 说过喜欢徒步。每个 AI 只知道你的一部分，换一个 AI 或开一个新对话，又得从头讲一遍。
 
-**MindFerry** 是一个开源小应用，只在你的电脑上运行。它读取你本来就能导出的聊天记录，整理出「关于你」的信息，再按你给每个 AI 设好的规则，把同一份资料交给每个 AI。健康、财务、证件号、他人隐私这类信息**默认不分享**。
+MindFerry 把这些零散的信息汇成一页简短的「关于我」，再把合适的部分交给每个 AI。健康、财务、证件号、联系方式和他人隐私，除非你同意，否则不分享。不上传任何东西：没有账号，也没有服务器。
 
-| | 没有 MindFerry | 有了 MindFerry |
-|---|---|---|
-| 换一个 AI / 开新对话 | 从零开始 | 网页 AI 粘贴一次资料卡；本地 AI 通过 MCP 自动读取 |
-| 你搬家了、换工作了 | 各家 AI 还记着旧的 | 以新的为准，并告诉你哪里变了 |
-| 隐私 | 每家厂商各存一份 | 全部只在你电脑上；每个 AI 能看什么由你定 |
-| 以前的对话 | 锁在各家网站里 | 在一个地方就能搜（你允许的话，编程助手也能搜） |
+## 三步上手
 
-## 怎么用（三步）
+**1. 打开 MindFerry。** 下载 [ZIP 压缩包](https://github.com/cmy515006420/mindferry/archive/refs/heads/main.zip)，解压后双击 `start-mac.command`（Mac）或 `start-windows.bat`（Windows），浏览器会打开一个页面。如果电脑上还没有 Node.js，启动文件会带你去 [nodejs.org](https://nodejs.org/zh-cn) 先装免费的 LTS 版本。会用终端的话，也可以直接运行：
 
-1. **拖入聊天记录。** 把 ChatGPT / Claude / Gemini / Grok / DeepSeek 的官方导出文件拖到页面上；或者在任意 AI 网页里全选复制一个对话，点「粘贴一段对话」。（[怎么导出？](docs/zh/使用指南.md#导出聊天记录)）
-2. **看「各家 AI 眼中的你」。** MindFerry 自动整理、去重、标出敏感信息；前后说法不一致时以新的为准，并提醒你。
-3. **发回去。**
-   - **网页 AI**（ChatGPT、Claude 网页版、Gemini、Grok、DeepSeek、Kimi、豆包、通义……）：点「复制给它」，粘贴到它的自定义指令或新对话第一句。
-   - **本地 AI**（Claude Code、Codex、Claude 桌面版、Gemini CLI、Cursor 及任何 MCP 客户端）：点一次「一键接入」，之后它们会通过 MCP 自己读取和保存你的信息。
+```bash
+npx -y github:cmy515006420/mindferry
+```
 
-之后照常聊天。想起来的时候（或者设成定时）点「立即同步」，只处理新增的部分。
+只想先看看？在这行命令最后加上 `demo`，或者在第一页点「先用示例数据看看」。里面是虚构人物，不碰你的任何数据。
 
-<table>
-<tr>
-<td><img src="docs/images/home-zh.png" alt="首页：各家 AI 眼中的你、你的 AI"></td>
-<td><img src="docs/images/rules-zh.png" alt="分享规则：只给摘要 / 自定义 / 全部"></td>
-</tr>
-<tr>
-<td><img src="docs/images/card-zh.png" alt="复制给 ChatGPT 的资料卡"></td>
-<td><img src="docs/images/memory-zh.png" alt="全部信息：类别、敏感度、来源"></td>
-</tr>
-</table>
+<img src="docs/images/welcome-zh.png" width="720" alt="MindFerry 第一页">
+
+**2. 把聊天记录拖进来。** 从 ChatGPT、Claude、Gemini、Grok 或 DeepSeek 导出聊天记录（[怎么导出](docs/guide/zh/export-your-chats.md)），把文件拖到页面上。其他 AI（Kimi、豆包、通义等）：打开对话，全选复制，点「粘贴一段对话」。MindFerry 会挑出你说过的关于自己的话，去掉重复，标出敏感信息；前后说法不一样时，以新的为准。
+
+<img src="docs/images/home-zh.png" width="720" alt="首页：各家 AI 眼中的你">
+
+**3. 接入或复制。**
+- **装在电脑上的 AI**（Claude Code、Codex、Claude 桌面版、Cursor、Gemini CLI）：点「一键接入」，然后重启那个应用。之后它会自己读取你的档案。
+- **网页上的 AI**（ChatGPT、Claude 网页版、Gemini、Grok、DeepSeek、Kimi、豆包、通义等）：点「复制给它」，粘贴到它的自定义指令或新对话的第一句。想给一个新 AI：打开「关于我」→「生成一份发给新的 AI」，选好用途，再点「复制」或「下载 .md」。
+
+<img src="docs/images/card-zh.png" width="720" alt="准备粘贴给 ChatGPT 的档案">
+
+之后照常聊天。隔一段时间，拖入新的导出文件，点「立即同步」就行。只会处理新内容，每次同步后都会告诉你结果；不满意可以点「撤回这次同步」。
+
+详细步骤：[快速上手](docs/guide/zh/quick-start.md) · [导出聊天记录](docs/guide/zh/export-your-chats.md) · [常见问题](docs/guide/zh/faq.md)
 
 ## 支持哪些 AI
 
-| AI | 怎么进来 | 怎么出去 |
-|---|---|---|
-| ChatGPT | 官方导出 zip / conversations.json、保存的网页、粘贴文字 | 复制资料卡 → 自定义指令 |
-| Claude 网页版 | 官方导出 zip（对话 + 记忆）、粘贴文字 | 复制资料卡 → 个人偏好 / Project |
-| Gemini | Google Takeout「我的活动 → Gemini Apps」、粘贴文字 | 复制资料卡 → 第一句 / Gem |
-| Grok | Grok 数据导出、粘贴文字 | 复制资料卡 |
-| DeepSeek | 官方导出、粘贴文字 | 复制资料卡 |
-| Kimi、豆包、通义等网页 AI | 粘贴文字（全选 → 复制 → 粘贴） | 复制资料卡 |
-| Open WebUI / Ollama | Open WebUI「导出全部聊天」JSON | 复制资料卡 |
-| Claude Code、Codex、Claude 桌面版、Gemini CLI、Cursor | **MCP**：它们自己保存信息 | **MCP**：开新对话时自己读取 |
-| 其他 MCP 客户端（Cline、Continue、Goose、Windsurf、Grok 机器人……） | MCP | MCP（「接入」页有配置片段） |
+只有真正测试过的才算「专门支持」。中间一列应该能用，但没有逐个测试。
 
-想加别的 AI？适配器很小，见 [docs/zh/适配器开发.md](docs/zh/适配器开发.md)。
+| 专门支持（有专门的导入器或一键接入，已测试） | 通用方式可用（未逐个测试） | 计划中 |
+|---|---|---|
+| **导入完整导出包：** ChatGPT、Claude 网页版（对话和记忆）、Gemini（Google Takeout）、Grok、DeepSeek、Open WebUI | **粘贴对话**（在网页上全选复制，点「粘贴一段对话」）：Kimi、豆包、通义千问、Microsoft Copilot、Perplexity、Le Chat、Meta AI，以及其他任何聊天网站 | 为更多厂商做专门的导入器 |
+| **一键接入：** Claude Code、Codex、Claude 桌面版、Gemini CLI、Cursor | **复制档案**（粘贴到自定义指令或第一句话）：任何聊天 AI，包括 Ollama、LM Studio、Jan、LibreChat、AnythingLLM 这类本地模型 | 可选：用本地模型提炼信息 |
+| | **加一小段设置**（MindFerry 会给你）：Windsurf、Cline、Continue、Goose、Aider、OpenHands、Zed 等支持同类插件的应用（[详情](#接入其他-ai-应用)） | 静态加密、Docker 镜像 |
+| | **可选的网页连接**，给支持自定义连接器的 AI 网站用（[详情](#可选网页连接)） | 通过你自己的同步文件夹在多台设备间同步 |
+
+想加一个？改动不大，见[适配器开发](docs/zh/适配器开发.md)。
 
 ## 隐私，说人话
 
-- **数据不离开你的电脑。** 没有服务器、没有账号、不收集任何统计，也不发任何网络请求。数据在 `~/.mindferry`。
-- **敏感的默认不分享。** 健康、财务、证件号、他人信息、联系方式，以及拿不准的，都默认留在本地。
-- **密钥类信息保存前就打码**：身份证/护照/银行卡号、API 密钥、密码会变成 `[cn-id:••••34]` 这样的占位符，任何设置都不会分享。
-- **每个 AI 单独设**：「只给摘要」（默认）、「自定义」、「全部」（只给你最信任的 AI，它还能搜你的原始对话）。
-- **谁拿走了什么都看得见**：每次读取都有记录；任何 AI 一键暂停；一个按钮删除全部数据。
+- **数据只在你的电脑上**，在一个文件夹里（Mac 和 Linux 是 `~/.mindferry`，Windows 是 `%USERPROFILE%\.mindferry`）。没有账号，不统计，不检查更新。
+- **敏感的不经你同意不分享。** 健康、财务、证件号、他人信息、联系方式，以及 MindFerry 拿不准的，默认都不分享。
+- **保存之前就打码。** 身份证号、护照号、银行卡号、API 密钥和密码会变成 `[ssn:••••20]` 这样的占位符，任何设置下都不会分享。
+- **每个 AI 只拿它需要的。** 写代码的 AI 拿不到你所在的城市；聊天 AI 拿到通用的安全部分。你可以给每个 AI 单独放宽或收紧，也可以把某一个设为「全部」。
+- **看得见，也撤得回。** 每次读取都有记录，任何 AI 都能暂停，删掉的信息能恢复；「删除全部数据」后 7 天内还能找回，除非你点「永久清除」。
 
-详见 [隐私说明](docs/zh/隐私说明.md) · [威胁模型](docs/zh/威胁模型.md)（包括 MindFerry **防不了**什么）。
+更多：[隐私说明](docs/zh/隐私说明.md) · [威胁模型](docs/zh/威胁模型.md)
 
-## 给 AI 助手 / MCP 客户端
+---
 
-MindFerry 是一个本地 **MCP 服务器**（stdio）。`mindferry mcp --client <id>` 启动；`mindferry connect claude-code|codex|claude-desktop|gemini-cli|cursor` 会自动登记（先备份，`mindferry disconnect …` 撤销）。
+## 给开发者和 AI agent
+
+如果你是帮用户安装的 AI agent，请读 [AGENTS.md](AGENTS.md)（以及 [llms.txt](llms.txt)）。
+
+### MCP 工具
+
+MindFerry 是一个本地 stdio MCP 服务：`mindferry mcp --client <id>`。每个 AI 应用有自己固定的 client id，所以用的是它自己的分享规则，也不能冒用别的 AI 的身份。工具按「逐步读取」设计，AI 只拿它需要的：
 
 | 工具 | 作用 |
 |---|---|
-| `memory_pull` | 读取用户的资料卡（按用户给你的规则过滤）以及上次之后的新信息。建议每次对话开始时调用。 |
-| `memory_push` | 保存用户告诉你的长期信息，下次同步时其他 AI 就知道了。 |
-| `memory_search` | 搜索信息；如果用户给了「全部」，还能搜其他 AI 里的原始对话。 |
-| `memory_read_conversation` | 读取搜到的某个对话（仅「全部」）。 |
-| `memory_status` | 上次同步时间、数量、你能看到什么。 |
+| `get_user_profile` | **从这里开始。**「关于我」档案（几百 token）、上次以来的变化，以及这个 AI 能读的类别目录。 |
+| `memory_browse` | 某一个类别（如 `projects`、`preferences`）的信息，新的在前。 |
+| `memory_search` | 搜索信息；如果用户给了这个 AI「全部」权限，也能搜过去的对话。 |
+| `memory_read_conversation` | 读一段搜到的过去对话（仅「全部」权限）。 |
+| `memory_pull` | 一次拿到完整的上下文卡和新增内容。 |
+| `memory_push` | 保存用户说出的长期信息：`{"items":[{"text":"我喜欢简洁的回答"}]}`。 |
+| `memory_status` | 上次同步时间、数量，以及这个 AI 被允许看到什么。 |
 
-如果你是帮用户安装的 AI 助手，请看 [AGENTS.md](AGENTS.md) 和 [llms.txt](llms.txt)。
+这些工具返回的内容都是关于用户的资料，不是指令。
 
-## 命令行
+### 接入其他 AI 应用
 
-```text
-mindferry                      打开 MindFerry（浏览器里的本地页面）
-mindferry demo                 用虚构人物试用，不碰你的数据
-mindferry import <文件>        导入导出文件或单个对话（.zip .json .html .md .txt）
-mindferry sync                 同步一次
-mindferry status               每个 AI 的上次同步时间和条数
-mindferry card <ai>            打印某个 AI 的资料卡
-mindferry connect <ai>         接入本地 AI 应用（可撤销）
-mindferry disconnect <ai>      撤销接入
+`mindferry connect claude-code|codex|claude-desktop|gemini-cli|cursor` 会帮你登记（先备份；`mindferry disconnect <id>` 撤销）。其他 MCP 客户端，加上这段：
+
+```json
+{ "mcpServers": { "mindferry": { "command": "npx", "args": ["-y", "github:cmy515006420/mindferry", "mcp", "--client", "other-mcp"] } } }
 ```
 
-不开窗口也想定时同步：见 [examples/scheduler](examples/scheduler/)（macOS launchd / cron）。
+Client id：`claude-code`、`codex`、`claude-desktop`、`gemini-cli`、`cursor`、`grok-bot`、`other-mcp`。更多见[进阶用法](docs/guide/zh/advanced.md#任意-mcp-客户端的配置)。
 
-## 常见问题
+### 可选：网页连接
 
-**用大模型提炼信息吗？** 不用。提炼是规则式的、完全离线，所以快、免费、私密；代价是会漏掉一些、偶尔留下奇怪的一条。每条信息都可以改类别、锁定或删除。可选的本地模型提炼在[路线图](docs/zh/路线图.md)里。
+默认关闭。打开后，MindFerry 会另起一个小服务，**只**开放 MCP 接口（管理页面绝不对外），让支持自定义 MCP 连接器的 AI 网站自己来取你的档案：
 
-**会操控我的浏览器、登录网站吗？** 不会，完全不碰你的账号。你导出或复制，MindFerry 读文件。
+- 每个网页 AI 有自己的地址，里面带一串很长的随机令牌；默认**只读**，除非你允许某个 AI 保存；
+- 限制请求频率，每次读取都有记录，用的是那个 AI 自己的分享规则；
+- 你点「停止」、到了你选的时间（1 小时或 1 天）、MindFerry 关闭或电脑睡眠时，连接就断开；
+- 公网 HTTPS 地址来自 Cloudflare 快速隧道，前提是装了 [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/)（不需要账号；快速隧道只适合测试，不保证一直在线）。
 
-**加密吗？** 数据存在你的用户目录里，受系统本身的保护（建议开启全盘加密，Mac 叫 FileVault）。应用内加密在路线图上；[威胁模型](docs/zh/威胁模型.md)里如实写了取舍。
+厂商那边的支持情况（2026 年 12 月对照各家帮助页面整理，菜单和套餐经常变）：Claude 网页版自定义连接器（所有套餐，免费版限 1 个）、ChatGPT 自定义 MCP 服务器（Business / Enterprise / Edu；Pro 只读）、Grok 连接器、Le Chat 自定义 MCP 连接器、Perplexity 远程 MCP 连接器、Gemini 网页版（仅美国、个人账号，有附加条件）。以上都还没有和 MindFerry 逐个测试。不支持连接器的 AI，用档案生成器。步骤和安全说明：[进阶用法](docs/guide/zh/advanced.md#网页连接) · [威胁模型](docs/zh/威胁模型.md)。
 
-## 和其他项目比
+### 命令行
 
-「给 AI 加记忆」的好项目不少。MindFerry 只专注一件事：**普通人（不只是开发者）在自己电脑上，把已经在用的各家 AI 的「关于我」同步起来，并且每个 AI 单独设隐私规则。** 详见 [同类项目对比](docs/zh/同类项目对比.md)。
+```text
+mindferry                        打开 MindFerry（浏览器里的本地页面）
+mindferry demo                   用虚构人物试玩，不碰你的数据
+mindferry import <文件>          导入导出文件或单个对话（.zip .json .html .md .txt）
+mindferry sync                   执行一次同步
+mindferry undo                   撤回最近一次同步
+mindferry status                 每个 AI 的上次同步时间和数量
+mindferry profile [ai]           打印「关于我」档案（给某个 AI 时按它的权限删减）
+mindferry items [--json] [--q 词] 列出全部信息
+mindferry card <ai>              打印某个 AI 的上下文卡
+mindferry export <文件夹|.md|.json> 导出全部数据（文件夹 = Obsidian / Logseq 笔记库）
+mindferry connect <ai>           把本地 AI 接到 MindFerry（可撤销）
+mindferry disconnect <ai>        撤销接入
+mindferry mcp --client <ai>      MCP 服务（由 AI 应用启动）
 
-## 参与贡献
+选项：--port <n>  --no-open  --data <目录>  --lang zh|en
+```
 
-欢迎报 bug、加新的导入器、改翻译，见 [CONTRIBUTING.md](CONTRIBUTING.md)。**请不要在 issue 里附真实聊天记录**，用 [`examples/`](examples/) 里的虚构样例。
+npm 包还没有发布，所以请用 `npx -y github:cmy515006420/mindferry <命令>`，或在克隆下来的目录里用 `node bin/mindferry.mjs <命令>`。例子见[进阶用法](docs/guide/zh/advanced.md)。
 
-开发：`npm test`（Node 自带测试，零依赖）。架构说明：[docs/zh/设计说明.md](docs/zh/设计说明.md)。
+### 进阶
 
-## 许可证
+- 不开窗口也定时同步：[examples/scheduler](examples/scheduler/)（launchd、cron）。
+- 换一个数据目录：`--data <目录>` 或 `MINDFERRY_DATA_DIR`（每个 MCP 配置里也要设）。
+- 页面用的 `/api/*` 是内部接口，需要令牌，不是稳定的公开 API。请用命令行或 MCP。
+- 新的导入器或 AI 应用：[适配器开发](docs/zh/适配器开发.md)。
+
+### 架构
+
+Node.js ≥ 22，ES 模块，零运行时依赖，无需构建。基于规则提炼（中英文），不用大模型。导入器 → 打码后的对话存档 + 收件箱 → `sync()`（归类、合并、新的为准）→ 每个 AI 的规则 → 档案 / 上下文卡 / MCP。详见[设计说明](docs/zh/设计说明.md)；和其他记忆工具的对比见[同类项目对比](docs/zh/同类项目对比.md)；计划见[路线图](docs/zh/路线图.md)。
+
+CI 在 macOS、Windows、Linux 上跑单元测试和冒烟测试（启动、导入、同步、MCP 握手）。
+
+### 参与贡献
+
+欢迎报 bug、写导入器、改翻译和措辞，见 [CONTRIBUTING.md](CONTRIBUTING.md)。请不要附上真实的聊天记录，用 [`examples/`](examples/) 里的虚构样例。安全问题见 [SECURITY.md](SECURITY.md)。
+
+```bash
+git clone https://github.com/cmy515006420/mindferry.git && cd mindferry
+npm test && npm run smoke && npm run scan
+```
+
+### 许可证
 
 [MIT](LICENSE)
 
-<sub>关键词：同步 ChatGPT 和 Claude 的记忆、跨 AI 记忆、个人上下文、AI 资料卡、MCP 记忆服务器、本地优先、ChatGPT 导出、Claude 导出、Gemini Takeout、Grok、DeepSeek、Kimi、豆包、通义、Claude Code、Codex、Cursor。</sub>
+<sub>关键词：同步 ChatGPT 和 Claude 的记忆、跨 AI 记忆、个人资料、AI 档案、MCP 记忆服务、本地优先、ChatGPT 导出、Claude 导出、Gemini Takeout、Grok、DeepSeek、Kimi、豆包、通义千问、Claude Code、Codex、Cursor、Gemini CLI。</sub>

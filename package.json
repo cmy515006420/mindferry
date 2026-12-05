@@ -1,6 +1,6 @@
 {
   "name": "mindferry",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Sync what your AIs know about you — ChatGPT, Claude, Gemini, Grok, DeepSeek, Claude Code, Codex, Cursor — locally. Imports chat exports, per-AI privacy rules, MCP server. Zero dependencies.",
   "mcpName": "io.github.cmy515006420/mindferry",
   "type": "module",

@@ -7,8 +7,8 @@ const CATALOG = {
     en: (p) => `MindFerry needs Node.js 22 or newer; you have ${p.version}. Next step: install the "LTS" version from https://nodejs.org and run it again.`,
   },
   PORT_IN_USE: {
-    zh: (p) => `端口 ${p.port} 已被别的程序占用。下一步：如果 MindFerry 已经开着，直接打开 http://127.0.0.1:${p.port}/ ；否则换个端口：mindferry start --port ${p.port + 11}`,
-    en: (p) => `Port ${p.port} is already in use. Next step: if MindFerry is already running, just open http://127.0.0.1:${p.port}/ ; otherwise pick another port: mindferry start --port ${p.port + 11}`,
+    zh: (p) => `端口 ${p.port} 已被别的程序占用。下一步：如果 MindFerry 已经开着，直接打开 http://127.0.0.1:${p.port}/ ；否则换个端口：mindferry start --port ${p.port + 2}`,
+    en: (p) => `Port ${p.port} is already in use. Next step: if MindFerry is already running, just open http://127.0.0.1:${p.port}/ ; otherwise pick another port: mindferry start --port ${p.port + 2}`,
   },
   STORE_BUSY: {
     zh: () => '另一个 MindFerry 进程正在写入数据，等了 10 秒还没写完。下一步：稍等几秒再试一次。',

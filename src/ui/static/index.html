@@ -11,7 +11,7 @@
 </head>
 <body>
   <header class="top">
-    <div class="brand"><img src="logo.svg" alt="" width="26" height="26"> <span>MindFerry</span> <span class="brand-sub" data-i18n="brandSub"></span></div>
+    <div class="brand"><img src="logo.svg" alt="" width="30" height="30"> <span>MindFerry</span> <span class="brand-sub" data-i18n="brandSub"></span></div>
     <nav role="tablist" aria-label="sections">
       <button role="tab" data-tab="home" class="active" data-i18n="tabHome"></button>
       <button role="tab" data-tab="profile" data-i18n="tabProfile"></button>
@@ -31,6 +31,7 @@
     <section id="tab-home" class="tab active">
       <!-- First run -->
       <div id="welcome" class="welcome hidden">
+        <div class="welcome-ferry" aria-hidden="true"><img src="mascot-idle.svg" alt="" width="116" height="116"></div>
         <h1 data-i18n="welcomeTitle"></h1>
         <p class="lead" data-i18n="welcomeLead"></p>
         <ol class="three-steps">
@@ -41,7 +42,8 @@
       </div>
 
       <div id="syncBar" class="sync-bar hidden">
-        <div>
+        <div class="hero-ferry" aria-hidden="true"><img class="f-idle" src="mascot-idle.svg" alt="" width="84" height="84"><img class="f-busy" src="mascot-busy.svg" alt="" width="84" height="84"></div>
+        <div class="hero-text">
           <h1 data-i18n="heroTitle"></h1>
           <p class="muted" id="lastSync"></p>
           <p class="muted small" id="syncHint"></p>
@@ -58,6 +60,7 @@
             </select>
           </label>
         </div>
+        <div class="sync-progress" aria-hidden="true"><i></i></div>
       </div>
 
       <div id="done" class="done hidden" role="status" aria-live="polite"></div>
@@ -66,14 +69,14 @@
 
       <div class="add-row">
         <div id="drop" class="drop" tabindex="0" role="button">
-          <div class="drop-icon" aria-hidden="true">⬇</div>
+          <div class="drop-icon" aria-hidden="true"><img class="f-idle" src="mascot-idle.svg" alt="" width="72" height="72"><img class="f-over" src="mascot-happy.svg" alt="" width="72" height="72"><img class="f-busy" src="mascot-busy.svg" alt="" width="72" height="72"></div>
           <strong data-i18n="dropTitle"></strong>
           <span class="muted small" data-i18n="dropSub"></span>
           <input type="file" id="fileInput" accept=".zip,.json,.html,.htm,.md,.txt" hidden multiple>
         </div>
         <div class="side-actions">
-          <button id="pasteBtn" class="big-secondary"><span aria-hidden="true">📋</span> <span data-i18n="pasteChat"></span></button>
-          <button id="demoBtn" class="big-secondary hidden"><span aria-hidden="true">✨</span> <span data-i18n="tryDemo"></span></button>
+          <button id="pasteBtn" class="big-secondary"><span class="btn-ico ico-paste" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="3"/><path d="M9 4.5h6v-1a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1zM9.5 11h5M9.5 15h3"/></svg></span> <span data-i18n="pasteChat"></span></button>
+          <button id="demoBtn" class="big-secondary hidden"><span class="btn-ico ico-demo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M11 3l1.8 4.7L17.5 9.5l-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8zM18 14l.9 2.1 2.1.9-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z"/></svg></span> <span data-i18n="tryDemo"></span></button>
           <a href="#" id="howExport" class="small" data-i18n="howExport"></a>
         </div>
       </div>

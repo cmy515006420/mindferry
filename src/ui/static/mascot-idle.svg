@@ -1,21 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Ferry">
-  <!-- water -->
-  <path d="M8 96 Q22 88 36 96 T64 96 T92 96 T120 96" fill="none" stroke="#9cc9ff" stroke-width="4" stroke-linecap="round"/>
-  <!-- sticky-note sail -->
-  <g transform="rotate(-6 66 46)">
-    <rect x="50" y="22" width="34" height="34" rx="5" fill="#ffd66b"/>
-    <path d="M56 33h20M56 40h16M56 47h12" stroke="#d9a520" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Ferry: an original little paper boat whose sail is a sticky note full of memory notes -->
+  <path d="M10 100 Q24 93 38 100 T66 100 T94 100 T118 100" fill="none" stroke="#a7d2ff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M30 108 Q40 104 50 108 M72 108 Q82 104 92 108" fill="none" stroke="#cfe6ff" stroke-width="3" stroke-linecap="round"/>
+  <!-- mast + sticky-note sail -->
+  <path d="M36 65 L58 45 L80 65 Z" fill="#ffd0da" stroke="#ef8399" stroke-width="1.5" stroke-linejoin="round"/>
+  <line x1="58" y1="66" x2="58" y2="22" stroke="#a07c55" stroke-width="3.2" stroke-linecap="round"/>
+  <g transform="rotate(-4 76 36)">
+    <path d="M59 18 h33 a3 3 0 0 1 3 3 v22 l-9 9 h-24 a3 3 0 0 1 -3 -3 z" fill="#ffd56b"/>
+    <path d="M95 43 l-9 9 v-6 a3 3 0 0 1 3 -3 z" fill="#f0b43c"/>
+    <rect x="70" y="14" width="14" height="7" rx="1.5" fill="#ffffff" opacity=".7"/>
+    <path d="M65 29h22M65 36h17M65 43h11" stroke="#d9a332" stroke-width="2.6" stroke-linecap="round"/>
   </g>
-  <line x1="60" y1="56" x2="60" y2="70" stroke="#8a6a3a" stroke-width="3" stroke-linecap="round"/>
-  <!-- paper boat body -->
-  <path d="M18 68 H102 L88 90 Q60 98 32 90 Z" fill="#ff9fb2"/>
-  <path d="M18 68 H102 L96 77 H24 Z" fill="#ffb8c6"/>
+  <!-- paper boat hull -->
+  <path d="M12 64 H108 L92 91 Q60 100 28 91 Z" fill="#ffa3b6" stroke="#ef8399" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M12 64 H108 L101.5 75 H18.5 Z" fill="#ffc3cf"/>
+  <path d="M12 64 L22 69 M108 64 L98 69" stroke="#ef8399" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
   <!-- face -->
-  <ellipse cx="48" cy="80" rx="3.6" ry="4.2" fill="#3b2a3a"/>
-  <ellipse cx="72" cy="80" rx="3.6" ry="4.2" fill="#3b2a3a"/>
-  <circle cx="49.2" cy="78.6" r="1.2" fill="#fff"/>
-  <circle cx="73.2" cy="78.6" r="1.2" fill="#fff"/>
-  <path d="M56 86 Q60 89 64 86" fill="none" stroke="#3b2a3a" stroke-width="2.2" stroke-linecap="round"/>
-  <ellipse cx="40" cy="86" rx="4" ry="2.4" fill="#ff7f99" opacity=".55"/>
-  <ellipse cx="80" cy="86" rx="4" ry="2.4" fill="#ff7f99" opacity=".55"/>
+  <ellipse cx="47" cy="82" rx="3.6" ry="4.3" fill="#3d2b3b"/>
+  <ellipse cx="73" cy="82" rx="3.6" ry="4.3" fill="#3d2b3b"/>
+  <circle cx="48.3" cy="80.4" r="1.3" fill="#fff"/>
+  <circle cx="74.3" cy="80.4" r="1.3" fill="#fff"/>
+  <path d="M56 87.5 Q60 90.5 64 87.5" fill="none" stroke="#3d2b3b" stroke-width="2.2" stroke-linecap="round"/>
+  <ellipse cx="38.5" cy="88" rx="4.2" ry="2.5" fill="#ff7a96" opacity=".5"/>
+  <ellipse cx="81.5" cy="88" rx="4.2" ry="2.5" fill="#ff7a96" opacity=".5"/>
 </svg>

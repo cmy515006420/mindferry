@@ -2,7 +2,9 @@
 
 > 中文：[../zh/适配器开发.md](../zh/适配器开发.md)
 
-There are two kinds of adapters.
+There are two kinds of adapters. Many AIs need neither: pasted chats, the profile generator and the generic MCP config already cover them (see the support table in the [README](../../README.md#which-ais-work)).
+
+If you're an AI agent writing one for a user: ask them for the *structure* of their export (field names, nesting), build a made-up sample from it, and never copy their real data into the repository.
 
 ## 1. Importers (an AI whose chats can be exported)
 
@@ -28,23 +30,26 @@ function parseMyAI(json) {
 
 Then:
 
-1. Recognize the file in `detect(name, data)` by its shape (not only by file name).
+1. Recognize the file in `detect(name, data)` by its shape, not only by its file name.
 2. Add the AI to `src/core/clients.mjs` (`kind: 'web'`, names in both languages, an optional `detect` regex for pasted text).
-3. Add export steps to `exportSteps` in `src/ui/static/app.js` (both languages) and to the user guides.
-4. Add a **fake** sample to `examples/exports/` and a test in `test/importers.test.mjs`. Never commit a real export.
+3. Add its export steps to the UI (`exportSteps` in `src/ui/static/app.js`, both languages) and a row to [Export your chats](../guide/en/export-your-chats.md) and its [Chinese version](../guide/zh/export-your-chats.md), with the official help link.
+4. Add a **made-up** sample to `examples/exports/` and a test in `test/importers.test.mjs`. Never commit a real export.
 
-Many AIs need no importer at all: pasted text with `You said:` / `ChatGPT said:` / `我:` style labels, or Markdown `## User` headings, is handled by `parseTranscript`.
+Pasted text with `You said:` / `ChatGPT said:` / `我:` style labels, or Markdown `## User` headings, is already handled by `parseTranscript`, so many AIs need no importer at all.
 
-## 2. Live clients (an AI that can run an MCP server)
+## 2. Live clients (an AI app that can run an MCP server)
 
-If the AI supports MCP, it needs no code: point it at `mindferry mcp --client other-mcp`. To give it its own name, rules and one-click connect:
+If the app supports MCP, it needs no code: point it at `mindferry mcp --client other-mcp`. To give it its own name, rules and one-click connect:
 
-1. Add it to `src/core/clients.mjs` with `kind: 'mcp'`.
+1. Add it to `src/core/clients.mjs` with `kind: 'mcp'`. If it's a coding agent, add its id to `CODING_AGENTS` in `src/core/rules.mjs` so it gets the coding defaults.
 2. If it has a JSON config with `mcpServers`, add its path to `jsonConfigPath()` in `src/connect.mjs`; if it has a CLI with `mcp add`, add it to `CLI`.
-3. Add a test in `test/connect.test.mjs` that uses a temporary `HOME` — tests must never touch the real config.
+3. Add a test in `test/connect.test.mjs` that uses a temporary `HOME`. Tests must never touch a real config.
+
+For a web AI that accepts custom MCP connectors, nothing is needed: it can use the "Other MCP app" address of the [web connection](../guide/en/advanced.md#web-connection). To give it its own address and rule, add its id to `REMOTE_CLIENTS` in `src/remote.mjs`.
 
 ## Checklist for a pull request
 
-- `npm test` passes; `npm run scan` reports no personal data.
-- Both languages updated.
+- `npm test` and `npm run smoke` pass; `npm run scan` reports no personal data.
+- Both languages updated (UI strings and docs).
 - Only made-up data in samples and tests.
+- The support table in both READMEs moves the AI to **Dedicated** only once it's actually tested.

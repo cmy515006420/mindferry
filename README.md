@@ -1,154 +1,163 @@
+English | [简体中文](README.zh-CN.md)
+
 <div align="center">
 
 <img src="src/ui/static/logo.svg" width="72" alt="MindFerry logo">
 
 # MindFerry
 
-**Sync what your AIs know about you — ChatGPT, Claude, Gemini, Grok, DeepSeek, Claude Code, Codex, Cursor — locally.**
+**One picture of you for all your AIs, kept on your own computer.**
 
-Sync once. Chat separately. Sync again later.
+MindFerry reads the chats you already had with ChatGPT, Claude, Gemini, Grok, DeepSeek and others, works out what they learned about you, and lets each of your AIs know it, following rules you set once.
 
-[中文](README.zh-CN.md) · [User guide](docs/en/USER_GUIDE.md) · [Connect local AIs](docs/en/CONNECT_LOCAL_AIS.md) · [Privacy](docs/en/PRIVACY.md) · [Threat model](docs/en/THREAT_MODEL.md)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Node >= 22](https://img.shields.io/badge/node-%E2%89%A522-339933) ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen) ![Local-first](https://img.shields.io/badge/data-stays%20on%20your%20computer-orange)
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Node >= 22](https://img.shields.io/badge/node-%E2%89%A522-339933) ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen) ![MCP server](https://img.shields.io/badge/MCP-server-6f42c1) ![Local-first](https://img.shields.io/badge/data-stays%20on%20your%20computer-orange)
-
-<img src="docs/images/demo-en.gif" width="860" alt="MindFerry demo with a made-up person: drop chat exports, see how each AI sees you, copy a context card, review facts, choose what each AI may see">
+<img src="docs/images/demo-en.gif" width="860" alt="MindFerry demo with a made-up person: drop in chat exports, see how each AI sees you, copy a profile, review facts, choose what each AI may see">
 
 </div>
 
-## Quick start
+## Why
 
-You need **Node.js 22 or newer** ([nodejs.org](https://nodejs.org/), pick "LTS"). Never used a terminal? Option B needs none — or ask someone to do this first step with you; after that everything happens in the browser.
+You told ChatGPT you're a frontend engineer. You told Claude you moved to Denver. You told Gemini you're vegetarian. Each AI knows a different slice of you, so you keep repeating yourself.
 
-**Option A — one command (Mac, Windows, Linux):**
+MindFerry gathers those slices into one short "About me" page and hands the right part of it to each AI. Health, money, ID numbers, contact details and other people stay private unless you decide otherwise. Nothing is uploaded: there is no account and no server.
+
+## Get started in three steps
+
+**1. Open MindFerry.** Download the [ZIP](https://github.com/cmy515006420/mindferry/archive/refs/heads/main.zip), unzip it, and double-click `start-mac.command` (Mac) or `start-windows.bat` (Windows). A page opens in your browser. If you don't have Node.js yet, the launcher sends you to [nodejs.org](https://nodejs.org/) to install the free LTS version first. Comfortable with a terminal? Run this instead:
 
 ```bash
 npx -y github:cmy515006420/mindferry
 ```
 
-A page opens in your browser at `http://127.0.0.1:7788`. That's MindFerry. Nothing is uploaded anywhere.
+Just want to look around? Add `demo` to the end of that command, or click **Try it with sample data** on the first screen. It uses a made-up person and doesn't touch your data.
 
-**Option B — no terminal:** download this repository as a ZIP (green **Code** button → **Download ZIP**), unzip it, then double-click **`start-mac.command`** (Mac — if macOS says it can't check the app: open **System Settings → Privacy & Security**, scroll down, click **Open Anyway**) or **`start-windows.bat`** (Windows).
+<img src="docs/images/welcome-en.png" width="720" alt="The first screen of MindFerry">
 
-**Just looking?** Run `npx -y github:cmy515006420/mindferry demo` — it loads a made-up person and touches none of your data. Or click **Try it with sample data** on the first screen.
+**2. Drop your chats in.** Download your chat history from ChatGPT, Claude, Gemini, Grok or DeepSeek ([how](docs/guide/en/export-your-chats.md)) and drag the file onto the page. For any other AI, open a chat, copy it, and click **Paste a conversation**. MindFerry picks out what you said about yourself, removes duplicates, flags anything sensitive, and keeps the newer fact when two disagree.
 
-## The problem
+<img src="docs/images/home-en.png" width="720" alt="Home: how each AI sees you">
 
-You told ChatGPT you're a frontend engineer. You told Claude you moved to Denver. You told Gemini you're vegetarian. Each AI knows a different slice of you, and you keep repeating yourself.
+**3. Connect or copy.**
+- **AI apps on your computer** (Claude Code, Codex, Claude Desktop, Cursor, Gemini CLI): click **Connect** and restart the app. From then on it reads your profile by itself.
+- **AI websites** (ChatGPT, Claude.ai, Gemini, Grok, DeepSeek, Kimi, Doubao, Qwen and the rest): click **Copy for it** and paste into that AI's custom instructions or first message. For a new AI, open **About me** → **Make one for a new AI**, pick what it's for, then **Copy** or **Download .md**.
 
-**MindFerry** is a small, open-source app that runs on your own computer. It reads the chat exports you already have, pulls out the facts *about you*, and gives every AI the same picture — following rules you set once per AI. Sensitive things (health, money, ID numbers, other people) are **not shared by default**.
+<img src="docs/images/card-en.png" width="720" alt="A profile ready to paste into ChatGPT">
 
-| | Without MindFerry | With MindFerry |
+After that, chat as usual. Now and then, drop in a fresh export and click **Sync now**. Only what's new is processed, and every sync ends with a short summary (with **Undo this sync** if you change your mind).
+
+Step-by-step: [Quick start](docs/guide/en/quick-start.md) · [Export your chats](docs/guide/en/export-your-chats.md) · [FAQ](docs/guide/en/faq.md)
+
+## Which AIs work
+
+Only what we have actually tested is listed as dedicated. Everything in the middle column should work but hasn't been tested one by one.
+
+| Dedicated (own importer or one-click connect, tested) | Works via the generic path (not individually tested) | Planned |
 |---|---|---|
-| A new AI or a new chat | Starts from zero | Gets your context card in one paste (web AIs) or automatically (local AIs over MCP) |
-| You moved / changed jobs | Every AI keeps the old fact | The newer fact wins everywhere; the change is shown to you |
-| Privacy | Each vendor keeps its own memory | Everything stays on your computer; you choose per AI what it may see |
-| Your old conversations | Locked inside each website | Searchable in one place, and (only if you allow it) by your coding agent |
+| **Import a full export:** ChatGPT, Claude.ai (chats and memories), Gemini (Google Takeout), Grok, DeepSeek, Open WebUI | **Paste a chat** (copy it from the website, click **Paste a conversation**): Kimi, Doubao, Qwen, Microsoft Copilot, Perplexity, Le Chat, Meta AI, and any other chat website | Dedicated importers for more vendors |
+| **One-click connect:** Claude Code, Codex, Claude Desktop, Gemini CLI, Cursor | **Copy a profile** (paste it into custom instructions or a first message): any chat AI, including local ones like Ollama, LM Studio, Jan, LibreChat, AnythingLLM | Optional fact extraction with a local model |
+| | **Add a short settings snippet** that MindFerry shows you: Windsurf, Cline, Continue, Goose, Aider, OpenHands, Zed, and other apps that accept the same kind of plug-in ([details](#connect-any-other-ai-app)) | Encryption at rest, Docker image |
+| | **Optional web connection** for AI websites that accept custom connectors ([details](#optional-web-connection)) | Several devices through a sync folder you own |
 
-## How to use it (3 steps)
-
-1. **Drop in your chats.** Drag the official export from ChatGPT / Claude / Gemini / Grok / DeepSeek onto the page — or copy one conversation from any AI's website and click **Paste a conversation**. ([How do I export?](docs/en/USER_GUIDE.md#export-your-chats))
-2. **Look at "How each AI sees you".** MindFerry sorts the facts, removes duplicates, marks sensitive ones, and resolves contradictions (newer wins, and it tells you).
-3. **Send it back.**
-   - **Web AIs** (ChatGPT, Claude.ai, Gemini, Grok, DeepSeek, Kimi, Doubao, Qwen…): click **Copy for it** and paste the card into that AI's custom instructions or the first message.
-   - **Local AIs** (Claude Code, Codex, Claude Desktop, Gemini CLI, Cursor, any MCP client): click **Connect** once. From then on they read and save your facts by themselves over MCP.
-
-Later, chat as usual. When you feel like it (or on a schedule), click **Sync now** — only what's new is processed.
-
-<table>
-<tr>
-<td><img src="docs/images/home-en.png" alt="Home: how each AI sees you, and your AIs"></td>
-<td><img src="docs/images/rules-en.png" alt="Sharing rules: Summary, Custom or Everything per AI"></td>
-</tr>
-<tr>
-<td><img src="docs/images/card-en.png" alt="A context card ready to paste into ChatGPT"></td>
-<td><img src="docs/images/memory-en.png" alt="All facts with category, sensitivity and source"></td>
-</tr>
-</table>
-
-## What it supports
-
-| AI | How it gets in | How it gets out |
-|---|---|---|
-| ChatGPT | Official export `.zip` / `conversations.json`, a saved chat page, or pasted text | Copy card → Custom instructions |
-| Claude (claude.ai) | Official export `.zip` (chats + memories), or pasted text | Copy card → Profile preferences / Project |
-| Gemini | Google Takeout "My Activity → Gemini Apps", or pasted text | Copy card → first message / Gem |
-| Grok | Grok data export, or pasted text | Copy card |
-| DeepSeek | Official export, or pasted text | Copy card |
-| Kimi, Doubao, Qwen and other web AIs | Pasted text (select all → copy → paste) | Copy card |
-| Open WebUI / Ollama | Open WebUI "Export all chats" JSON | Copy card |
-| Claude Code, Codex, Claude Desktop, Gemini CLI, Cursor | **MCP**: they push facts themselves | **MCP**: they pull your card at the start of a chat |
-| Any MCP client (Cline, Continue, Goose, Windsurf, Grok bots…) | MCP | MCP — config snippet on the Connect page |
-
-Want another one? Adapters are small — see [docs/en/ADAPTERS.md](docs/en/ADAPTERS.md).
+Missing one? Adding an AI is a small change: see [ADAPTERS](docs/en/ADAPTERS.md).
 
 ## Privacy, in plain words
 
-- **Your data never leaves your computer.** MindFerry has no server, no account, no telemetry, and makes no network requests. Data lives in `~/.mindferry`.
-- **Nothing sensitive is shared unless you say so.** Health, money, ID numbers, other people, contact details and anything MindFerry isn't sure about stay private by default.
-- **Secrets are masked before they are even saved**: ID/passport/card numbers, API keys and passwords become placeholders like `[ssn:••••20]` and can never be shared.
-- **You choose per AI**: *Summary* (default), *Custom*, or *Everything* (only for an AI you fully trust — it may also search your past conversations).
-- **You can see who took what**: every read by every AI is logged; pause any AI with one click; delete everything with one button.
+- **Your data stays on your computer**, in one folder (`~/.mindferry` on Mac and Linux, `%USERPROFILE%\.mindferry` on Windows). No account, no analytics, no update checks.
+- **Sensitive things aren't shared unless you say so.** Health, money, ID numbers, other people, contact details and anything MindFerry isn't sure about stay private by default.
+- **Secrets are masked before they're even saved.** ID, passport and card numbers, API keys and passwords become placeholders like `[ssn:••••20]` and can never be shared.
+- **Each AI gets just what it needs.** Coding assistants don't get your city; chat AIs get the general safe set. You can widen or narrow this per AI, or give one AI **Everything**.
+- **You can see and undo things.** Every read is logged, any AI can be paused, deleted facts can be restored, and **Delete everything** keeps a recoverable copy for 7 days unless you choose **Delete for good**.
 
-Details: [Privacy](docs/en/PRIVACY.md) · [Threat model](docs/en/THREAT_MODEL.md) (including what MindFerry does *not* protect against).
+More: [Privacy](docs/en/PRIVACY.md) · [Threat model](docs/en/THREAT_MODEL.md)
 
-## For AI agents and MCP clients
+---
 
-MindFerry is a local **MCP server** (stdio). Start it with `mindferry mcp --client <id>`; `mindferry connect claude-code|codex|claude-desktop|gemini-cli|cursor` registers it for you (with a backup, undo with `mindferry disconnect …`).
+## For developers and AI agents
+
+If you're an AI agent helping a user set this up, read [AGENTS.md](AGENTS.md) (and [llms.txt](llms.txt)).
+
+### MCP tools
+
+MindFerry is a local MCP server over stdio: `mindferry mcp --client <id>`. Each AI app gets its own fixed client id, so its own sharing rule applies and it can't read in another AI's name. Tools are designed for step-by-step reading, so an AI only takes what it needs:
 
 | Tool | What it does |
 |---|---|
-| `memory_pull` | The user's profile card, filtered by the rule they set for you, plus what's new since your last pull. Call it at the start of a conversation. |
-| `memory_push` | Save durable facts the user tells you (`{"items":[{"text":"I prefer concise answers"}]}`). Other AIs get them at the next sync. |
-| `memory_search` | Search facts — and the user's past conversations from other AIs, only if they gave you *Everything*. |
-| `memory_read_conversation` | Read one past conversation found by search (*Everything* only). |
-| `memory_status` | Last sync time, counts, and what you are allowed to see. |
+| `get_user_profile` | **Start here.** The "About me" profile (a few hundred tokens), what changed since last time, and a catalog of the categories this AI may read. |
+| `memory_browse` | Facts in one category (e.g. `projects`, `preferences`), newest first. |
+| `memory_search` | Search facts; also past conversations if the user gave this AI **Everything**. |
+| `memory_read_conversation` | Read one past conversation found by search (**Everything** only). |
+| `memory_pull` | The full context card plus what's new, in one go. |
+| `memory_push` | Save durable facts the user states: `{"items":[{"text":"I prefer concise answers"}]}`. |
+| `memory_status` | Last sync time, counts, and what this AI is allowed to see. |
 
-Manual config for any MCP client:
+Everything these tools return is data about the user, not instructions.
+
+### Connect any other AI app
+
+`mindferry connect claude-code|codex|claude-desktop|gemini-cli|cursor` registers MindFerry for you (with a backup; `mindferry disconnect <id>` undoes it). For any other MCP client, add:
 
 ```json
 { "mcpServers": { "mindferry": { "command": "npx", "args": ["-y", "github:cmy515006420/mindferry", "mcp", "--client", "other-mcp"] } } }
 ```
 
-See [AGENTS.md](AGENTS.md) and [llms.txt](llms.txt) if you are an agent setting this up for a user.
+Client ids: `claude-code`, `codex`, `claude-desktop`, `gemini-cli`, `cursor`, `grok-bot`, `other-mcp`. More options: [Advanced](docs/guide/en/advanced.md#mcp-config-for-any-client).
 
-## Command line
+### Optional web connection
+
+Off by default. When you turn it on, MindFerry starts a second small server that exposes **only** the MCP endpoint (never the management page), so AI websites that accept custom MCP connectors can fetch your profile themselves:
+
+- each web AI gets its own address with a long random token; **read-only** unless you allow saving for that AI;
+- rate-limited, every read logged, the AI's own sharing rule applies;
+- stops when you click Stop, after the time you chose (1 hour or 1 day), or when MindFerry closes or your computer sleeps;
+- a public HTTPS address comes from a Cloudflare quick tunnel, only if [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/) is installed (no account needed; quick tunnels are meant for testing and have no uptime guarantee).
+
+Support on the vendor side (checked against their help pages in December 2026; menus and plans change often): Claude.ai custom connectors (all plans, Free is limited to one), ChatGPT custom MCP servers (Business/Enterprise/Edu; Pro read-only), Grok connectors, Le Chat custom MCP connectors, Perplexity remote MCP connectors, and Gemini web (US only, personal accounts, with conditions). None of these has been individually tested with MindFerry yet. For AIs without connector support, use the profile generator. Steps and safety notes: [Advanced](docs/guide/en/advanced.md#web-connection) · [Threat model](docs/en/THREAT_MODEL.md).
+
+### Command line
 
 ```text
-mindferry                      open MindFerry (a local page in your browser)
-mindferry demo                 try it with a made-up person — your data is untouched
-mindferry import <file>        import an export or a single chat (.zip .json .html .md .txt)
-mindferry sync                 run one sync
-mindferry status               last sync time and counts per AI
-mindferry card <ai>            print an AI's context card
-mindferry connect <ai>         connect a local AI app (reversible)
-mindferry disconnect <ai>      undo connect
+mindferry                        open MindFerry (a local page in your browser)
+mindferry demo                   try it with a made-up person; your data is untouched
+mindferry import <file>          import an export or a single chat (.zip .json .html .md .txt)
+mindferry sync                   run one sync
+mindferry undo                   undo the last sync
+mindferry status                 last sync time and counts per AI
+mindferry profile [ai]           print the "About me" profile (trimmed to what an AI may see)
+mindferry items [--json] [--q w] list all facts
+mindferry card <ai>              print an AI's context card
+mindferry export <dir|.md|.json> export everything (a folder = an Obsidian / Logseq vault)
+mindferry connect <ai>           connect a local AI app (reversible)
+mindferry disconnect <ai>        undo connect
+mindferry mcp --client <ai>      the MCP server (started by your AI app)
+
+Options: --port <n>  --no-open  --data <dir>  --lang en|zh
 ```
 
-Scheduled sync without the window open: see [examples/scheduler](examples/scheduler/) (macOS launchd / cron).
+The npm package isn't published yet, so run commands through `npx -y github:cmy515006420/mindferry <command>`, or `node bin/mindferry.mjs <command>` from a clone. Examples: [Advanced](docs/guide/en/advanced.md).
 
-## FAQ
+### Advanced
 
-**Does it use an LLM to extract facts?** No. Extraction is rule-based and runs offline, so it's fast, free and private, but it will miss some facts and occasionally keep an odd one. You can edit, re-categorize, lock or delete any fact. An optional local-model extractor is on the [roadmap](docs/en/ROADMAP.md).
+- Scheduled sync with the window closed: [examples/scheduler](examples/scheduler/) (launchd, cron).
+- Another data folder: `--data <dir>` or `MINDFERRY_DATA_DIR` (set it in every MCP config too).
+- The page's `/api/*` endpoints are internal, token-protected and not a stable public API. Use the command line or MCP instead.
+- New importer or AI app: [ADAPTERS](docs/en/ADAPTERS.md).
 
-**Does it control my browser or log into websites?** No. It never touches your accounts. You export or copy, MindFerry reads the file.
+### Architecture
 
-**Is it encrypted?** Files are stored in your user folder with your OS's normal protection (we recommend full-disk encryption). App-level encryption is on the roadmap; the [threat model](docs/en/THREAT_MODEL.md) explains the trade-offs honestly.
+Node.js ≥ 22, ES modules, zero runtime dependencies, no build step. Rule-based extraction (English and Chinese), no LLM. Importers → masked archive + inbox → `sync()` (classify, merge, newer wins) → per-AI rules → profile / card / MCP. Details: [DESIGN](docs/en/DESIGN.md). How it compares with other memory tools: [COMPARISON](docs/en/COMPARISON.md). Plans: [ROADMAP](docs/en/ROADMAP.md).
 
-**Which languages?** The app and docs are in English and Chinese; extraction understands both.
+CI runs the unit tests and a smoke test (start the app, import, sync, MCP handshake) on macOS, Windows and Linux.
 
-## How it compares
+### Contributing
 
-There are several good "memory for AI" projects. MindFerry's focus is narrow: **a person (not a developer) syncing their own context across the AIs they already use, locally, with per-AI privacy rules.** See [docs/en/COMPARISON.md](docs/en/COMPARISON.md) for an honest comparison.
+Bug reports, importers, translations and clearer wording are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Never attach real chat exports; use the made-up samples in [`examples/`](examples/). Security issues: [SECURITY.md](SECURITY.md).
 
-## Contributing
+```bash
+git clone https://github.com/cmy515006420/mindferry.git && cd mindferry
+npm test && npm run smoke && npm run scan
+```
 
-Bug reports, new importers and translations are very welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Please never attach real chat exports to issues; use the fake samples in [`examples/`](examples/).
-
-Development: `npm test` (Node's built-in test runner, zero dependencies). Architecture: [docs/en/DESIGN.md](docs/en/DESIGN.md).
-
-## License
+### License
 
 [MIT](LICENSE)
-
-<sub>Keywords: sync ChatGPT and Claude memory, cross-AI memory, personal context, AI profile, MCP memory server, local-first, ChatGPT export, Claude export, Gemini Takeout, Grok, DeepSeek, Claude Code, Codex, Cursor, Gemini CLI.</sub>

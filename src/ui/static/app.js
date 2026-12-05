@@ -192,6 +192,15 @@ const t = (k, ...a) => { const v = I18N[lang][k]; return typeof v === 'function'
 const $ = (s) => document.querySelector(s);
 const clientInfoOk = (id) => !!META?.clients.some((c) => c.id === id);
 const clientName = (id) => META?.clients.find((c) => c.id === id)?.name[lang] || id;
+// Neutral initial-letter chip for each AI (never a vendor logo). Color picked from a soft palette by id.
+function aiChip(id) {
+  const name = clientName(id);
+  const words = name.split(/\s+/).filter(Boolean);
+  let letters = [...(words[0] || '?')][0];
+  if (/^[A-Za-z]/.test(letters) && words[1] && /^[A-Za-z]/.test(words[1])) letters += words[1][0];
+  let n = 0; for (const ch of id) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
+  return h('span', { class: 'ai-chip ai-c' + (n % 8), 'aria-hidden': 'true' }, letters.toUpperCase());
+}
 const fmtTime = (iso) => (iso ? new Date(iso).toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : t('never'));
 
 function h(tag, attrs = {}, ...children) {
@@ -271,7 +280,7 @@ async function renderViews() {
     const hidden = all.length - open.length;
     const shown = open.slice(0, 6);
     return h('div', { class: 'view' },
-      h('h3', {}, lang === 'zh' ? [h('b', {}, clientName(src)), ' 眼中的你'] : ['How ', h('b', {}, clientName(src)), ' sees you']),
+      h('h3', {}, aiChip(src), h('span', {}, ...(lang === 'zh' ? [h('b', {}, clientName(src)), ' 眼中的你'] : ['How ', h('b', {}, clientName(src)), ' sees you']))),
       h('ul', {},
         shown.map((i) => h('li', {}, i.text)),
         open.length > shown.length ? h('li', { class: 'private' }, t('viewsMore', open.length - shown.length)) : null,
@@ -298,7 +307,7 @@ function clientCard(c) {
     actions.push(h('button', { class: 'ghost', onclick: guard(() => openLog(c.id)) }, t('logBtn')));
   }
   return h('div', { class: 'client' },
-    h('h3', {}, info.name[lang], status),
+    h('h3', {}, h('span', { class: 'ai-name' }, aiChip(c.id), h('span', {}, info.name[lang])), status),
     info.note ? h('div', { class: 'muted small' }, info.note[lang]) : null,
     c.enabled ? h('div', { class: 'muted small' }, isMcp && c.lastSeenAt ? t('lastSeen', fmtTime(c.lastSeenAt)) : t('lastSync', fmtTime(c.lastSyncAt))) : null,
     c.enabled ? h('div', { class: 'stats' },
@@ -332,11 +341,16 @@ async function renderConflicts() {
 const doSync = guard(async () => {
   const b = $('#syncBtn');
   b.disabled = true; b.textContent = t('syncing');
+  b.classList.add('busy'); $('#syncBar').classList.add('busy');
   try { const r = await api('/api/sync', { method: 'POST' }); await refresh(); showDone(r); }
-  finally { b.disabled = false; b.textContent = t('syncNow'); }
+  finally { b.disabled = false; b.textContent = t('syncNow'); b.classList.remove('busy'); $('#syncBar').classList.remove('busy'); }
 });
 
 async function importFiles(files, client) {
+  $('#drop').classList.add('busy');
+  try { await importFilesInner(files, client); } finally { $('#drop').classList.remove('busy'); }
+}
+async function importFilesInner(files, client) {
   for (const f of files) {
     toast(t('importing', f.name));
     try {
@@ -452,7 +466,7 @@ async function renderChats() {
   const q = $('#q').value.trim();
   const { results } = await api('/api/archive?q=' + encodeURIComponent(q));
   $('#counts').textContent = q ? t('counts', results.length) : '';
-  $('#chatResults').replaceChildren(...(q && !results.length ? [h('li', { class: 'muted' }, t('noChats'))] : results.map((r) => h('li', {},
+  $('#chatResults').replaceChildren(...(q && !results.length ? [h('li', { class: 'muted empty-li' }, t('noChats'))] : results.map((r) => h('li', {},
     h('div', { class: 'meta' }, `${clientName(r.client)} · ${r.title || ''} · ${r.role === 'user' ? (lang === 'zh' ? '你' : 'you') : 'AI'} · ${fmtTime(r.at)} `,
       r.conv ? h('button', { class: 'link', onclick: guard(() => openConversation(r.client, r.conv, r.title)) }, t('open')) : null),
     h('div', {}, r.snippet)))));
@@ -469,7 +483,7 @@ async function openConversation(client, conv, title) {
 function renderRules() {
   $('#ruleClients').replaceChildren(...STATUS.clients.map((c) => h('li', {},
     h('button', { class: c.id === ruleClient ? 'active' : '', onclick: () => { ruleClient = c.id; renderRules(); } },
-      h('span', {}, clientName(c.id)), h('span', { class: 'badge' + (c.rule.preset === 'everything' ? ' all' : '') }, t('presetLabel')[c.rule.preset])))));
+      h('span', { class: 'ai-name' }, aiChip(c.id), h('span', {}, clientName(c.id))), h('span', { class: 'badge' + (c.rule.preset === 'everything' ? ' all' : '') }, t('presetLabel')[c.rule.preset])))));
   const c = STATUS.clients.find((x) => x.id === ruleClient);
   const r = c.rule;
   const setPreset = guard(async (preset) => {
@@ -501,7 +515,7 @@ function renderRules() {
       h('label', {}, h('input', { type: 'checkbox', name: 'oth', checked: r.acceptFromOthers }), ' ', t('ruleOthers')),
       h('label', {}, h('input', { type: 'checkbox', name: 'arc', checked: r.archiveAccess }), ' ', t('ruleArchive'))),
     h('div', { class: 'row' }, h('button', { class: 'primary', type: 'submit' }, t('save'))));
-  $('#ruleEditor').replaceChildren(h('h3', {}, clientName(ruleClient)), presets, custom,
+  $('#ruleEditor').replaceChildren(h('h3', {}, h('span', { class: 'ai-name' }, aiChip(ruleClient), h('span', {}, clientName(ruleClient)))), presets, custom,
     h('div', { class: 'row' }, h('button', { type: 'button', class: 'ghost', onclick: guard(() => openCard(ruleClient, true)) }, t('preview'))));
 }
 
@@ -513,7 +527,7 @@ function renderConnect() {
     const can = META.autoConnect[c.id];
     return h('div', { class: 'connect-item' },
       h('header', {},
-        h('div', {}, h('h3', {}, info.name[lang]),
+        h('div', {}, h('h3', {}, h('span', { class: 'ai-name' }, aiChip(c.id), h('span', {}, info.name[lang]))),
           h('div', { class: 'muted small' }, c.lastSeenAt ? `${t('connected')} · ${t('lastSeen', fmtTime(c.lastSeenAt))}` : c.connectedAt ? `${t('waiting')} — ${t('restartHow')[c.id] || t('restartHow').default}` : (info.note?.[lang] || t('notConnected')))),
         h('div', { class: 'row' },
           can && !STATUS.demo && !STATUS.sample ? h('button', { class: c.lastSeenAt || c.connectedAt ? '' : 'primary', onclick: guard(() => doConnect(c.id)) }, c.lastSeenAt || c.connectedAt ? t('reconnect') : t('connectBtn')) : null,
@@ -540,7 +554,9 @@ function showDone(r, notes = []) {
   const box = $('#done');
   if (!r) return;
   const nothing = !r.added && !r.updated;
+  box.classList.toggle('nothing', nothing);
   box.replaceChildren(
+    ...(nothing ? [] : [h('span', { class: 'confetti', 'aria-hidden': 'true' }, ...Array.from({ length: 14 }, () => h('i')))]),
     h('div', { class: 'done-mascot', 'aria-hidden': 'true' }, mascot(nothing ? 'idle' : 'happy')),
     h('div', { class: 'done-body' },
       h('h2', {}, t('doneTitle')),
