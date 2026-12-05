@@ -187,6 +187,72 @@ Object.assign(I18N.en, {
 });
 
 let lang = localStorage.getItem('mindferry-lang') || (navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en');
+// v0.2 extras: web connection, smarter tidy-up, Downloads watcher, advanced, next step.
+Object.assign(I18N.zh, {
+  webConnTitle: '网页 AI 自己来取（可选）',
+  webConnIntro: '支持「自定义连接器」的网页 AI（ChatGPT、Claude.ai、Grok 等）可以直接来 MindFerry 读你的档案，不用每次复制粘贴。默认关闭；打开后每个 AI 有自己的专属地址，默认只能读。',
+  wcOff: '现在是关着的。', wcOnLocal: '已打开，但只有这台电脑能访问（网页 AI 连不上）。', wcOnPublic: '已打开，网页 AI 可以用下面的地址连接。',
+  wcUntil: (x) => `会在 ${x} 自动关闭。`, wcForever: '会一直开着，直到你关闭 MindFerry。',
+  wcHours: '开多久', wcH1: '1 小时', wcH4: '4 小时', wcH24: '1 天', wcH0: '一直开着', wcStart: '打开', wcStop: '关闭',
+  wcNoTunnel: '要让网页 AI 连得上，需要先装一个免费的小工具 cloudflared（Cloudflare 官方，不用注册），装好后重新点「打开」。', wcGet: '去官方页面下载',
+  wcAddrNote: '每次重新打开，地址都会变；记得到 AI 的设置里更新。',
+  wcCopy: '复制地址', wcCopied: '地址已复制', wcWrite: '允许它保存新的事实', wcRotate: '换一个新地址', wcRotated: '旧地址已作废',
+  wcHow: (n) => `怎么在 ${n} 里添加`, wcMayChange: '（菜单名称可能已经变了）',
+  wcDemo: '演示模式下不能打开网页连接。',
+  wcSteps: {
+    chatgpt: ['设置 → 应用与连接器 → 高级 → 打开「开发者模式」', '点「创建」，名字填 MindFerry，粘贴上面的地址，认证选「无」', '新对话里打开 MindFerry，说一句「先读我的档案」'],
+    'claude-web': ['设置 → 连接器 → 添加自定义连接器', '名字填 MindFerry，粘贴上面的地址', '在对话的工具菜单里打开它'],
+    default: ['在这个 AI 的设置里找「连接器」「MCP」或「应用」', '添加一个新的，粘贴上面的地址，不需要登录', '在对话里打开它，说一句「先读我的档案」'],
+  },
+  smartTitle: '更聪明的整理（可选）',
+  smartSub: '默认只用内置规则，所有东西都不离开这台电脑。下面两种更聪明的方式都要你自己打开。',
+  smartLocal: (k, m) => `找到了这台电脑上的 ${k} 模型「${m}」。`, smartTidy: '用我电脑上的模型整理一遍', smartTidying: '正在整理，可能要几分钟……',
+  smartTidied: (r) => `整理完了：看了 ${r.messages} 条消息，找到 ${r.facts} 条新事实。`,
+  smartEmbedOnly: '找到了本地模型程序，但里面只有「向量模型」，不能用来整理。装一个聊天模型后再来。',
+  smartNone: '如果你装了 Ollama 或 LM Studio，MindFerry 可以用它更好地读懂聊天记录，内容同样不离开这台电脑。',
+  smartOrg: '让一个已连接的 AI 帮忙整理', smartOrgOff: '不用（推荐）',
+  smartOrgWarn: '注意：被选中的 AI 会读到你的原始聊天记录（不只是档案），每次读取都会记在「谁拿了什么」里。',
+  watchTitle: '自动导入下载的聊天记录', watchSub: '打开后，你从 AI 网站下载的聊天导出文件一到「下载」文件夹，就会自动导入并同步。',
+  advCli: '命令行（在终端里用）', advApi: '本地接口和适配器',
+  advApiSub: '网页连接用的是标准 MCP（HTTP）。想给新的 AI 写导入器，看 docs/en/ADAPTERS.md。',
+  nsProfile: '下一步：把「关于我」交给一个 AI，它马上就认识你。', nsProfileBtn: '去复制',
+  nsConnect: '下一步：连接一个电脑上的 AI 应用，它就能自己读你的档案。', nsConnectBtn: '去连接',
+  nsSync: '有一阵子没同步了，同步一下吧。', nsSyncBtn: '同步',
+  nsDone: '都好了。换到新的 AI 时，把「关于我」给它就行。',
+});
+Object.assign(I18N.en, {
+  webConnTitle: 'Let web AIs fetch it themselves (optional)',
+  webConnIntro: 'Web AIs that support custom connectors (ChatGPT, Claude.ai, Grok and others) can read your profile straight from MindFerry, with no copy-paste each time. Off by default. When on, each AI gets its own address and can only read.',
+  wcOff: 'It is off.', wcOnLocal: 'On, but only this computer can reach it (web AIs cannot yet).', wcOnPublic: 'On. Web AIs can connect with the addresses below.',
+  wcUntil: (x) => `It turns off by itself at ${x}.`, wcForever: 'It stays on until you close MindFerry.',
+  wcHours: 'For how long', wcH1: '1 hour', wcH4: '4 hours', wcH24: '1 day', wcH0: 'Until I close MindFerry', wcStart: 'Turn on', wcStop: 'Turn off',
+  wcNoTunnel: 'For web AIs to reach it, first install a small free tool, cloudflared (from Cloudflare, no account needed), then click Turn on again.', wcGet: 'Get it from the official page',
+  wcAddrNote: 'The address changes every time you turn it on again; update it in the AI’s settings.',
+  wcCopy: 'Copy address', wcCopied: 'Address copied', wcWrite: 'Allow it to save new facts', wcRotate: 'New address', wcRotated: 'The old address no longer works',
+  wcHow: (n) => `How to add it in ${n}`, wcMayChange: '(menu names may have changed)',
+  wcDemo: 'The web connection is not available in demo mode.',
+  wcSteps: {
+    chatgpt: ['Settings → Apps & Connectors → Advanced → turn on Developer mode', 'Click Create, name it MindFerry, paste the address above, choose no authentication', 'In a new chat, turn on MindFerry and say "Read my profile first"'],
+    'claude-web': ['Settings → Connectors → Add custom connector', 'Name it MindFerry and paste the address above', 'Turn it on from the tools menu in a chat'],
+    default: ['In the AI’s settings, look for Connectors, MCP or Apps', 'Add a new one and paste the address above; no sign-in needed', 'Turn it on in a chat and say "Read my profile first"'],
+  },
+  smartTitle: 'Smarter tidy-up (optional)',
+  smartSub: 'By default MindFerry uses its built-in rules and nothing leaves this computer. Both smarter options below are off until you turn them on.',
+  smartLocal: (k, m) => `Found the ${k} model "${m}" on this computer.`, smartTidy: 'Tidy up with my local model', smartTidying: 'Tidying up, this can take a few minutes…',
+  smartTidied: (r) => `Done: read ${r.messages} messages and found ${r.facts} new facts.`,
+  smartEmbedOnly: 'Found a local model app, but it only has an embedding model, which cannot tidy up. Install a chat model and come back.',
+  smartNone: 'If you install Ollama or LM Studio, MindFerry can use it to understand your chats better. Everything still stays on this computer.',
+  smartOrg: 'Let a connected AI help tidy up', smartOrgOff: 'No (recommended)',
+  smartOrgWarn: 'Note: the AI you pick reads your raw chats (not just the profile). Every read is listed in "Who took what".',
+  watchTitle: 'Auto-import chats you download', watchSub: 'When on, chat exports you download from AI websites are imported and synced as soon as they land in your Downloads folder.',
+  advCli: 'Command line (in a terminal)', advApi: 'Local API and adapters',
+  advApiSub: 'The web connection is standard MCP over HTTP. To add an importer for another AI, see docs/en/ADAPTERS.md.',
+  nsProfile: 'Next: give your "About me" to an AI and it knows you right away.', nsProfileBtn: 'Copy it',
+  nsConnect: 'Next: connect an AI app on this computer so it can read your profile by itself.', nsConnectBtn: 'Connect',
+  nsSync: 'It has been a while since the last sync.', nsSyncBtn: 'Sync',
+  nsDone: 'All set. When you try a new AI, just give it your "About me".',
+});
+
 let META = null, STATUS = null, ruleClient = 'claude-code', memMode = 'facts';
 const t = (k, ...a) => { const v = I18N[lang][k]; return typeof v === 'function' ? v(...a) : v ?? k; };
 const $ = (s) => document.querySelector(s);
@@ -267,6 +333,7 @@ async function refresh() {
   $('#syncBtn').title = t('syncHint');
   $('#syncHint').textContent = t('syncHint');
   renderClients();
+  renderNextStep();
   await Promise.all([renderViews(), renderConflicts()]);
 }
 
@@ -678,6 +745,85 @@ async function renderSafety() {
   $('#wipedRow').classList.toggle('hidden', !has);
 }
 
+// ---------------- v0.2 extras: next step, web connection, smarter tidy-up, advanced ----------------
+function renderNextStep() {
+  const box = $('#nextStep');
+  const empty = STATUS.items === 0 && STATUS.archive.messages === 0;
+  if (empty) { box.classList.add('hidden'); return; }
+  // Has any AI actually received the profile? (A web AI's lastSeenAt only means its chats were imported.)
+  const given = STATUS.clients.some((c) => c.lastDeliveredAt || (c.kind === 'mcp' && c.lastSeenAt));
+  const stale = STATUS.lastSyncAt && Date.now() - Date.parse(STATUS.lastSyncAt) > 7 * 864e5;
+  const [text, btn, go] = !given ? [t('nsProfile'), t('nsProfileBtn'), () => openGenerator('new-ai')]
+    : stale ? [t('nsSync'), t('nsSyncBtn'), () => $('#syncBtn').click()]
+    : [t('nsDone'), null, null];
+  box.replaceChildren(h('span', {}, text), ...(btn ? [h('button', { class: 'primary small-btn', onclick: guard(go) }, btn)] : []));
+  box.classList.remove('hidden');
+}
+
+const CLOUDFLARED_URL = 'https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/';
+async function renderWebConn() {
+  const box = $('#webConn');
+  if (STATUS.demo) { box.replaceChildren(h('p', { class: 'muted' }, t('wcDemo'))); return; }
+  const r = await api('/api/remote');
+  const state = !r.on ? t('wcOff') : r.tunnel ? t('wcOnPublic') : t('wcOnLocal');
+  const hours = h('select', { id: 'wcHours' }, [['1', 'wcH1'], ['4', 'wcH4'], ['24', 'wcH24'], ['0', 'wcH0']].map(([v, k]) => h('option', { value: v }, t(k))));
+  const top = h('div', { class: 'row' },
+    h('p', {}, h('b', {}, state), ' ', r.on ? (r.until ? t('wcUntil', fmtTime(r.until)) : t('wcForever')) : ''),
+    r.on ? h('button', { class: 'ghost', onclick: guard(async () => { await api('/api/remote/stop', { method: 'POST' }); renderWebConn(); }) }, t('wcStop'))
+      : h('label', { class: 'muted small' }, t('wcHours'), ' ', hours),
+    r.on ? null : h('button', { class: 'primary', onclick: guard(async (e) => { e.target.disabled = true; await api('/api/remote/start', { method: 'POST', json: { hours: Number(hours.value) } }).finally(() => { e.target.disabled = false; }); renderWebConn(); }) }, t('wcStart')));
+  const parts = [top];
+  if (r.error) parts.push(h('p', { class: 'conflicts small' }, r.error));
+  if (!r.cloudflared) parts.push(h('p', { class: 'muted small' }, t('wcNoTunnel'), ' ', h('a', { href: CLOUDFLARED_URL, target: '_blank', rel: 'noopener' }, t('wcGet'))));
+  if (r.on) {
+    if (r.tunnel) parts.push(h('p', { class: 'muted small' }, t('wcAddrNote')));
+    // Without a public address only local MCP apps can use it, so don't offer web AIs a link that cannot work.
+    for (const c of r.clients.filter((x) => r.tunnel || x.id === 'other-mcp')) {
+      const steps = t('wcSteps')[c.id] || t('wcSteps').default;
+      parts.push(h('div', { class: 'wc-item' },
+        h('div', { class: 'ai-name' }, aiChip(c.id), h('b', {}, clientName(c.id))),
+        h('div', { class: 'row' },
+          h('input', { class: 'wc-url', readonly: 'readonly', value: c.url, 'aria-label': clientName(c.id), onfocus: (e) => e.target.select() }),
+          h('button', { onclick: guard(async () => { await navigator.clipboard.writeText(c.url); toast(t('wcCopied')); }) }, t('wcCopy'))),
+        h('div', { class: 'row small' },
+          h('label', {}, h('input', { type: 'checkbox', checked: c.write, onchange: guard(async (e) => { await api('/api/remote/write/' + c.id, { method: 'PUT', json: { write: e.target.checked } }); }) }), ' ', t('wcWrite')),
+          h('button', { class: 'ghost tiny', onclick: guard(async () => { await api('/api/remote/rotate/' + c.id, { method: 'POST' }); toast(t('wcRotated')); renderWebConn(); }) }, t('wcRotate'))),
+        h('details', {}, h('summary', { class: 'small muted' }, t('wcHow', clientName(c.id))),
+          h('ol', { class: 'small' }, steps.map((s) => h('li', {}, s))), h('p', { class: 'muted small' }, t('wcMayChange')))));
+    }
+  }
+  box.replaceChildren(...parts);
+}
+
+async function renderSmart() {
+  const box = $('#smartCard');
+  const s = await api('/api/smart');
+  const parts = [h('h3', {}, t('smartTitle')), h('p', { class: 'muted small' }, t('smartSub'))];
+  if (s.local?.model) {
+    parts.push(h('p', {}, t('smartLocal', s.local.kind === 'ollama' ? 'Ollama' : 'LM Studio', s.local.model)),
+      h('button', { onclick: guard(async (e) => {
+        e.target.disabled = true; e.target.textContent = t('smartTidying');
+        try { const r = await api('/api/smart/tidy', { method: 'POST' }); toast(t('smartTidied', r)); await refresh(); }
+        finally { e.target.disabled = false; e.target.textContent = t('smartTidy'); }
+      }) }, t('smartTidy')));
+  } else parts.push(h('p', { class: 'muted small' }, s.local?.onlyEmbedding ? t('smartEmbedOnly') : t('smartNone')));
+  const mcp = STATUS.clients.filter((c) => c.kind === 'mcp' && (c.connectedAt || c.lastSeenAt));
+  const sel = h('select', { onchange: guard(async (e) => { await api('/api/settings', { method: 'PUT', json: { organizer: e.target.value || null } }); warn.classList.toggle('hidden', !e.target.value); }) },
+    h('option', { value: '' }, t('smartOrgOff')), mcp.map((c) => h('option', { value: c.id, selected: s.organizer === c.id }, clientName(c.id))));
+  const warn = h('p', { class: 'conflicts small' + (s.organizer ? '' : ' hidden') }, t('smartOrgWarn'));
+  if (mcp.length || s.organizer) parts.push(h('label', { class: 'small' }, t('smartOrg'), ' ', sel), warn);
+  parts.push(h('h3', {}, t('watchTitle')), h('p', { class: 'muted small' }, t('watchSub')),
+    h('label', {}, h('input', { type: 'checkbox', checked: !!STATUS.settings.watchDownloads, disabled: !!STATUS.demo,
+      onchange: guard(async (e) => { await api('/api/settings', { method: 'PUT', json: { watchDownloads: e.target.checked } }); STATUS.settings.watchDownloads = e.target.checked; }) }), ' ', t('watchTitle')));
+  box.replaceChildren(...parts);
+}
+
+function renderAdvanced() {
+  const cli = ['mindferry                       # open the app', 'mindferry demo                  # a made-up person', 'mindferry status', 'mindferry import <file> [--client chatgpt]', 'mindferry sync', 'mindferry profile [ai]', 'mindferry items --json --q "keyword"', 'mindferry card <ai>', 'mindferry connect <ai>   /   disconnect <ai>', 'mindferry undo', 'mindferry export <folder | file.md | file.json>', 'mindferry mcp --client <ai>     # MCP over stdio', 'mindferry --help'];
+  $('#advBody').replaceChildren(h('h3', {}, t('advCli')), h('pre', { class: 'snip' }, cli.join('\n')),
+    h('h3', {}, t('advApi')), h('p', { class: 'muted small' }, t('advApiSub')));
+}
+
 // ---------------- wiring ----------------
 function switchTab(name) {
   if (location.hash.slice(1).split('&')[0] !== name) history.replaceState(null, '', name === 'home' ? location.pathname : '#' + name);
@@ -686,8 +832,8 @@ function switchTab(name) {
   const run = guard(async () => {
     if (name === 'memory') await renderMemory();
     if (name === 'rules') renderRules();
-    if (name === 'connect') renderConnect();
-    if (name === 'settings') { await renderSettings(); await renderSafety(); }
+    if (name === 'connect') { renderConnect(); await renderWebConn(); }
+    if (name === 'settings') { await renderSettings(); await renderSafety(); renderAdvanced(); await renderSmart(); }
     if (name === 'profile') await renderProfile();
   });
   run();

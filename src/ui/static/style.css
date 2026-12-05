@@ -359,3 +359,12 @@ dialog.wide { width: min(980px, 94vw); }
   .sync-bar.busy .sync-progress i { width: 100%; transform: none; background: repeating-linear-gradient(90deg, var(--pink) 0 12px, var(--sky) 12px 24px); }
   .drop.over { transform: none; }
 }
+
+/* ---- v0.2 extras: next step, web connection, smarter tidy-up ---- */
+.next-step { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding: 12px 18px; border-radius: var(--radius); background: var(--accent-soft); color: var(--text); }
+.next-step span { flex: 1; min-width: 220px; }
+.web-conn .row { align-items: center; gap: 10px; flex-wrap: wrap; }
+.wc-item { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.wc-item .ai-name { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.wc-url { flex: 1; min-width: 240px; font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel-2); color: var(--text); }
+#smartCard select, #webConn select { margin-left: 4px; }

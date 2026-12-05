@@ -65,6 +65,8 @@
 
       <div id="done" class="done hidden" role="status" aria-live="polite"></div>
 
+      <div id="nextStep" class="next-step hidden"></div>
+
       <div id="conflicts" class="conflicts hidden"></div>
 
       <div class="add-row">
@@ -72,7 +74,7 @@
           <div class="drop-icon" aria-hidden="true"><img class="f-idle" src="mascot-idle.svg" alt="" width="72" height="72"><img class="f-over" src="mascot-happy.svg" alt="" width="72" height="72"><img class="f-busy" src="mascot-busy.svg" alt="" width="72" height="72"></div>
           <strong data-i18n="dropTitle"></strong>
           <span class="muted small" data-i18n="dropSub"></span>
-          <input type="file" id="fileInput" accept=".zip,.json,.html,.htm,.md,.txt" hidden multiple>
+          <input type="file" id="fileInput" accept=".zip,.json,.jsonl,.ndjson,.csv,.tsv,.html,.htm,.md,.txt" hidden multiple>
         </div>
         <div class="side-actions">
           <button id="pasteBtn" class="big-secondary"><span class="btn-ico ico-paste" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="3"/><path d="M9 4.5h6v-1a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1zM9.5 11h5M9.5 15h3"/></svg></span> <span data-i18n="pasteChat"></span></button>
@@ -155,12 +157,16 @@
       <h2 data-i18n="localTitle"></h2>
       <p class="muted" data-i18n="connectIntro"></p>
       <div id="connectList"></div>
+      <h2 data-i18n="webConnTitle"></h2>
+      <p class="muted" data-i18n="webConnIntro"></p>
+      <div id="webConn" class="card web-conn"></div>
       <h2 id="exportGuide" data-i18n="webTitle"></h2>
       <div id="exportSteps" class="export-steps"></div>
     </section>
 
     <!-- SETTINGS -->
     <section id="tab-settings" class="tab">
+      <div class="card" id="smartCard"></div>
       <div class="card">
         <h3 data-i18n="setLang"></h3>
         <div class="row"><button data-setlang="zh">中文</button><button data-setlang="en">English</button></div>
