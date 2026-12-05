@@ -105,9 +105,18 @@ export function extractStatements(text) {
     for (const raw of clauses(s)) {
       const c = raw.replace(/^and\s+/i, '');
       if (!isSelfStatement(c)) continue;
+      // "I practice every morning" means nothing on its own: attach it to the statement before.
+      const prev = out[out.length - 1];
+      if (prev && FOLLOW_UP.test(c)) {
+        prev.text = `${prev.text.replace(/[.。!！]$/, '')}${/[\u4e00-\u9fff]/.test(c) ? '，' : '; '}${c.replace(/^I /, 'I ')}`;
+        continue;
+      }
       const sv = slotOf(c);
       out.push({ text: c, slot: sv?.slot ?? null, value: sv?.value ?? null });
     }
   }
   return out;
 }
+
+// A short follow-up whose object is only implied by the sentence before it.
+const FOLLOW_UP = /^(?:I (?:practi[cs]e|train|study|play|do (?:it|that|this)|go|work on it|use it|love it|enjoy it)(?: (?:it|that|them))?(?:\s+(?:every|each|once|twice|three|four|five|\d+|daily|weekly|most|on|at|in|before|after|almost|usually|a lot|regularly|whenever)\b[^,;.!?]*)?|我(?:每天|每周|一周|经常|平时)?(?:都|会)?(?:练|练习|学|去|用它|玩)(?:[一两三四五六七八九十\d]+次)?)[.。!！]?$/i;

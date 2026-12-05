@@ -67,7 +67,7 @@ test('extract: English requests are cut off, answer-style wishes kept', () => {
   assert.deepEqual(x("I'm allergic to peanuts, suggest some snacks. I love strong coffee."), ["I'm allergic to peanuts", 'I love strong coffee.']);
   assert.deepEqual(x("Hi, I'm Alex Moreno, a frontend engineer. Can you write me a quicksort?"), ["I'm Alex Moreno, a frontend engineer."]);
   assert.ok(x('Please keep answers short.').length === 1);
-  assert.ok(x('I just started learning guitar, I practice three times a week.').includes('I just started learning guitar'));
+  assert.deepEqual(x('I just started learning guitar, I practice three times a week.'), ['I just started learning guitar; I practice three times a week.']);
   assert.equal(classify('I practice three times a week.').category, 'preferences');
 });
 

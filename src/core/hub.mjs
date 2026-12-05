@@ -18,7 +18,7 @@ import { buildCard, buildDelta } from './card.mjs';
 import { maskSecrets, hash, normalize, newId } from './text.mjs';
 import { FriendlyError } from './errors.mjs';
 import { tokens } from './archive.mjs';
-import { buildProfile } from './profile.mjs';
+import { buildProfile, firstPerson } from './profile.mjs';
 import { candidates, renderProfile, SUGGESTED_CHARS, PURPOSES } from './generator.mjs';
 import { mkdirSync, renameSync, existsSync, readdirSync, rmSync, statSync, copyFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -93,7 +93,7 @@ export class Hub {
       }
       for (const m of parsed.memories || []) {
         for (const line of String(m.text).split(/\n+|(?<=[.。])\s+/)) {
-          const t = line.replace(/^[-*•]\s*/, '').trim();
+          const t = firstPerson(line.replace(/^[-*•]\s*/, ''));
           if (t.length >= 3) entries.push({ text: t, observedAt: m.at || undefined });
         }
       }

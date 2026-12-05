@@ -23,7 +23,9 @@ const RE = {
   how: /回答|回复|解释|语气|中文|英文|英语|简洁|简短|详细|直接|举例|代码示例|\banswers?\b|\brespon[sd]|\breply|\bexplain|\btone\b|\bconcise|\bdetailed|\bbullet|\bformat|\bexamples?\b|\bin (?:english|chinese)|\bstep[- ]by[- ]step/i,
   goals: /目标|梦想|打算|计划|希望|想要|想成为|准备考|备考|考研|雅思|托福|\bgoals?\b|\bplan(?:ning)? to\b|\bwant to\b|\bhope to\b|\baim(?:ing)? to\b|\bdream\b|\bsomeday\b|\bpreparing for\b/i,
   now: /正在|最近在|这段时间|目前在|开始学|在做|在写|在开发|在准备|\bcurrently\b|\bworking on\b|\bbuilding\b|\bright now\b|\bthese days\b|\bjust started\b|\blearning\b/i,
-  tools: /我用|常用|工具|编辑器|软件|\bI use\b|\busing\b|\beditor\b|\bIDE\b|\bapp\b|\btools?\b|VS ?Code|Vim|Neovim|Cursor|Notion|Obsidian|Figma|Excel|Python|TypeScript|JavaScript|React|Rust|Go\b|Java\b|Swift|Kotlin|SQL|Docker|Linux|Mac|Windows|iPad/i,
+  tools: /我用|常用|工具|编辑器|软件|\bI use\b|\busing\b|\beditor\b|\bIDE\b|\bapp\b|\btools?\b|VS ?Code|Vim|Neovim|Cursor|Notion|Obsidian|Figma|Excel|Python|TypeScript|JavaScript|React|Rust|Swift|Kotlin|SQL|Docker|Linux|iPad/i,
+  // Case-sensitive: "Go", "Java", "Mac" are also everyday words ("go to the hills").
+  toolsExact: /\b(?:Go|Java|Mac|Windows)\b/,
 };
 const BY_CATEGORY = { identity: 'who', location: 'who', work: 'who', communication: 'how', projects: 'now', goals: 'goals', skills: 'tools', preferences: 'who', other: 'who' };
 const ORDER_IN = { who: ['identity', 'work', 'location', 'preferences', 'other'] };
@@ -34,11 +36,48 @@ export function sectionOf(item) {
   if (item.category === 'communication' || RE.how.test(t)) return 'how';
   if (item.category === 'goals' || RE.goals.test(t)) return 'goals';
   if (item.category === 'projects' || RE.now.test(t)) return 'now';
-  if (item.category === 'skills' || (item.category !== 'identity' && RE.tools.test(t))) return 'tools';
+  if (item.category === 'skills' || (item.category !== 'identity' && (RE.tools.test(t) || RE.toolsExact.test(t)))) return 'tools';
   return BY_CATEGORY[item.category] || 'who';
 }
 
 /** Can this item ever be in the profile (before any per-AI rule)? */
+/** Memory lines some AIs keep in the third person ("The user prefers X") read as first person. */
+export function firstPerson(text) {
+  let t = String(text).trim();
+  const third = (v) => v === 'is' ? "'m" : v === 'has' ? ' have' : v === 'does' ? ' do' : v === 'was' ? ' was'
+    : ' ' + (/(?:ss|sh|ch|x|o)es$/.test(v) ? v.slice(0, -2) : /[^aeiou]ies$/.test(v) ? v.slice(0, -3) + 'y' : v.replace(/s$/, ''));
+  t = t.replace(/^(?:the )?user's\b/i, 'My');
+  t = t.replace(/^(?:the )?user (is|has|does|was|[a-z]+s)\b/i, (_, v) => 'I' + third(v.toLowerCase()));
+  t = t.replace(/^(?:the )?user (?=(?:also |often |usually |really |never |always )?[a-z])/i, 'I ');
+  t = t.replace(/^(?:该)?用户(?=的|是|在|喜欢|偏好|不喜欢|正在|想|会|有|住|用|希望|习惯|讨厌|觉得|通常|经常|目前|最近)/, '我');
+  return t;
+}
+
+const WORD_STOP = new Set('i im am a an the and or to of in on for with my me is are was at by it this that called just very also really so'.split(' '));
+const words = (t) => new Set(String(t).toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, ' ').split(' ')
+  .flatMap((w) => /[\u4e00-\u9fff]/.test(w) ? [...w].slice(0, -1).map((c, k) => c + w[k + 1]) : [w.replace(/(?:ing|es|s)$/, '')])
+  .filter((w) => w.length > 1 && !WORD_STOP.has(w)));
+
+/** Two lines say much the same thing (word overlap). */
+export function nearDuplicate(a, b, threshold = 0.5) {
+  const x = words(a), y = words(b);
+  if (!x.size || !y.size) return false;
+  let both = 0;
+  for (const w of x) if (y.has(w)) both++;
+  return both / (x.size + y.size - both) >= threshold;
+}
+
+/** Drop near-duplicates, keeping the longer (more informative) line. Input order is kept. */
+export function dedupeLines(list, textOf = (x) => x.text) {
+  const keep = [];
+  for (const x of list) {
+    const k = keep.findIndex((y) => nearDuplicate(textOf(x), textOf(y)));
+    if (k < 0) keep.push(x);
+    else if (textOf(x).length > textOf(keep[k]).length) keep[k] = x;
+  }
+  return keep;
+}
+
 export function profileEligible(item) {
   return item.status === 'active' && !item.locked && !item.profileHidden &&
     !PROFILE_EXCLUDED.includes(item.category) &&
@@ -63,9 +102,9 @@ export function pickProfileLang(state, items) {
  */
 export function buildProfile(state, { clientId = null, lang = null, perSection = 6, maxChars = 2200, opener = true } = {}) {
   const rule = clientId ? ruleFor(state.clients[clientId], clientId) : null;
-  const items = state.items
+  const items = dedupeLines(state.items
     .filter((i) => profileEligible(i) && (!clientId || allowed(i, clientId, rule)))
-    .sort((a, b) => (b.observedAt > a.observedAt ? 1 : -1)); // newest first
+    .sort((a, b) => (b.observedAt > a.observedAt ? 1 : -1))); // newest first, near-duplicates merged
   const L = lang || pickProfileLang(state, items);
   const buckets = Object.fromEntries(PROFILE_SECTIONS.map((k) => [k, []]));
   for (const i of items) buckets[sectionOf(i)].push(i);
@@ -83,7 +122,7 @@ export function buildProfile(state, { clientId = null, lang = null, perSection =
     let block = '';
     const kept = [];
     for (const i of list) {
-      const line = `- ${i.text.replace(/\s+/g, ' ').trim()}\n`;
+      const line = `- ${firstPerson(i.text.replace(/\s+/g, ' '))}\n`;
       if (text.length + head.length + block.length + line.length > maxChars) break;
       block += line;
       kept.push({ id: i.id, text: i.text });

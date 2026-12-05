@@ -148,7 +148,7 @@ export function createMcpHandler(hub, clientId, { remote = false, readOnly = fal
       let out = p.text;
       if (r.newItems.length && r.delta && !/First pull|第一次/.test(r.delta)) out += `\n---\n${r.delta}`;
       out += `\n---\nCatalog (call memory_browse with a category for more): ${cat.map((c) => `${c.category} (${c.count})`).join(', ') || 'empty'}`;
-      out += `\nYou can ${mine.rule.archiveAccess ? '' : 'not '}search the user's past conversations. Last sync: ${s.lastSyncAt || 'never'}.`;
+      out += `\nYou ${mine.rule.archiveAccess ? 'can' : 'cannot'} search the user's past conversations. Last sync: ${s.lastSyncAt || 'never'}.`;
       if (s.items === 0) out += '\n(MindFerry is empty so far: the user can drop their ChatGPT/Claude/Gemini export into the MindFerry window to fill it.)';
       return text(out);
     }

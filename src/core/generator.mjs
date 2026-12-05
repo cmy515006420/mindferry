@@ -1,7 +1,7 @@
 // The profile generator for web AIs: pick a target AI and a purpose, MindFerry pre-ticks
 // what that AI needs (sensitive things stay unticked, with the reason), the user can tick or
 // untick anything, and gets one text to paste or download. The choice is remembered per AI.
-import { sectionOf, SECTION_TITLES, PROFILE_SECTIONS, PROFILE_OPENER } from './profile.mjs';
+import { sectionOf, SECTION_TITLES, PROFILE_SECTIONS, PROFILE_OPENER, firstPerson, dedupeLines } from './profile.mjs';
 import { CATEGORY_LABELS } from './card.mjs';
 
 export const PURPOSES = ['all', 'work', 'coding', 'study', 'life'];
@@ -60,7 +60,7 @@ export function candidates(state, purpose, saved = null) {
 
 /** Render the ticked items into one text. Auto-condenses to fit maxChars. */
 export function renderProfile(list, { lang = 'en', maxChars = 2500, opener = true } = {}) {
-  const ticked = list.filter((x) => x.ticked && x.canTick);
+  const ticked = dedupeLines(list.filter((x) => x.ticked && x.canTick));
   const build = (perSection, trim) => {
     let text = `# ${lang === 'zh' ? '关于我' : 'About me'}\n${opener ? PROFILE_OPENER[lang] + '\n' : ''}`;
     const used = [];
@@ -79,7 +79,7 @@ export function renderProfile(list, { lang = 'en', maxChars = 2500, opener = tru
       const title = k.startsWith('sec:') ? SECTION_TITLES[k.slice(4)][lang] : CATEGORY_LABELS[k.slice(4)][lang];
       text += `\n## ${title}\n`;
       for (const x of g) {
-        const t = x.text.replace(/\s+/g, ' ').trim();
+        const t = firstPerson(x.text.replace(/\s+/g, ' '));
         text += `- ${trim && t.length > trim ? t.slice(0, trim - 1) + '…' : t}\n`;
         used.push(x.id);
       }

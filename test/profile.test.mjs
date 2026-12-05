@@ -65,7 +65,7 @@ test('generator: purpose pre-ticks, sensitive stays unticked with a reason, choi
 
 test('generator condenses to fit a short field', async () => {
   const hub = await filled();
-  const lines = Array.from({ length: 60 }, (_, k) => `I am working on side project number ${k} which is a fairly long description of something.`);
+  const lines = Array.from({ length: 60 }, (_, k) => `I am working on project${k} with tool${k}a, tool${k}b and tool${k}c for client${k} in sector${k}.`);
   await hub.submit('chatgpt', lines, { now: T2 });
   await hub.sync({ now: T2 });
   const g = hub.generator('chatgpt', 'all', 'en');
@@ -116,4 +116,21 @@ test('browse and catalog only show what the AI may see', async () => {
   const exp = hub.exportAll();
   assert.ok(exp.facts.length && exp.conversations.length === 0);
   assert.ok(existsSync(hub.dir));
+});
+
+test('profile reads naturally: first person, no near-duplicates, follow-ups keep their context', async () => {
+  const { firstPerson, nearDuplicate } = await import('../src/core/profile.mjs');
+  const { extractStatements } = await import('../src/core/extract.mjs');
+  assert.equal(firstPerson('The user prefers TypeScript over JavaScript.'), 'I prefer TypeScript over JavaScript.');
+  assert.equal(firstPerson('The user is a nurse.'), "I'm a nurse.");
+  assert.equal(firstPerson("User's dog is called Mo."), 'My dog is called Mo.');
+  assert.equal(firstPerson('The user watches films on Fridays.'), 'I watch films on Fridays.');
+  assert.equal(firstPerson('用户喜欢简短的回答。'), '我喜欢简短的回答。');
+  assert.equal(firstPerson('I like tea.'), 'I like tea.');
+  assert.ok(nearDuplicate('Working on Pebble, an open-source notes app (React + SQLite).', "I'm building an open-source notes app called Pebble."));
+  assert.ok(!nearDuplicate('I prefer folk music.', "I'm vegetarian."));
+  const s = extractStatements("I'm learning Spanish for a trip to Mexico in June. I practice every morning.");
+  assert.equal(s.length, 1);
+  assert.match(s[0].text, /Spanish.*practice every morning/);
+  assert.equal(extractStatements('I practice every morning.').length, 1, 'alone it is still kept');
 });
