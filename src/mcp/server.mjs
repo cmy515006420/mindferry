@@ -10,15 +10,37 @@ import { VERSION } from '../version.mjs';
 const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
 const INSTRUCTIONS = `MindFerry keeps the user's own cross-AI memory on their computer: facts they told ChatGPT, Claude, Gemini, Grok, DeepSeek and others, filtered by the privacy rule the user set for you.
-- At the start of a conversation (or whenever personal context would help), call memory_pull and use the card as background. Don't recite it back.
-- To look something up ("what did I tell ChatGPT about my trip?"), call memory_search. If the user allowed it, results include their past conversations; open one with memory_read_conversation.
+Take only what you need, in three steps:
+1. At the start of a new conversation, call get_user_profile once (a few hundred tokens: who the user is, how they like answers, what they're working on, plus a short catalog of what else you may read). Use it quietly; don't recite it back.
+2. When the task needs more about one area, call memory_browse with that category, or memory_search with a few words.
+3. Only if the user allowed it and you need the exact words, open a past conversation with memory_read_conversation.
 - When the user states a durable fact about themselves (role, projects, preferences, how they like answers, city, skills), call memory_push with short, self-contained statements written as the user would say them.
 - Never push passwords, keys or ID/card numbers. Sensitive details are filtered automatically.`;
 
 export const TOOLS = [
   {
+    name: 'get_user_profile',
+    description: "START HERE: call once at the start of every new conversation. Returns a short 'About me' profile of the user (who they are, how they like answers, what they're working on, goals, tools, dislikes), what changed since you last asked, and a catalog of the other categories you may read with memory_browse. Small (a few hundred tokens) and filtered by the privacy rule the user set for you.",
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: { title: 'Who is the user? (start here)', readOnlyHint: false, idempotentHint: true },
+  },
+  {
+    name: 'memory_browse',
+    description: "List the user's facts in one category, newest first (only what the user lets you see). Use after get_user_profile when the task needs more detail about one area, e.g. 'projects' before planning work, 'preferences' before recommending something.",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        category: { type: 'string', enum: ['all', ...CATEGORIES.filter((c) => c !== 'ids')], description: "A category from the profile's catalog, or 'all'" },
+        limit: { type: 'number', description: 'Max facts (default 30)' },
+      },
+      required: ['category'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Read one category of my memory', readOnlyHint: false },
+  },
+  {
     name: 'memory_pull',
-    description: "Get the user's synced profile card (what they've told their other AIs, filtered by the privacy rule they set for you) plus what is new since you last pulled. Call at the start of a conversation.",
+    description: "The user's full context card (longer than get_user_profile) plus what is new since you last pulled. Prefer get_user_profile at the start of a conversation; use this when you want everything you're allowed to see in one go.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { title: 'Get my cross-AI profile', readOnlyHint: false, idempotentHint: true },
   },
@@ -98,13 +120,37 @@ async function maybeAutoSync(hub) {
   return true;
 }
 
-export function createMcpHandler(hub, clientId) {
-  if (!clientInfo(clientId) || clientInfo(clientId).kind !== 'mcp') {
+/**
+ * @param {object} [opts] remote=true: a web AI over the optional web connection (web ids allowed);
+ *   readOnly=true: memory_push is not offered.
+ */
+export function createMcpHandler(hub, clientId, { remote = false, readOnly = false } = {}) {
+  if (!clientInfo(clientId) || (!remote && clientInfo(clientId).kind !== 'mcp')) {
     throw new FriendlyError('UNKNOWN_CLIENT', { id: String(clientId) + ' (use one of: ' + CLIENTS.filter((c) => c.kind === 'mcp').map((c) => c.id).join(', ') + ')' });
   }
   const me = clientName(clientId);
 
   async function callTool(name, args = {}) {
+    if (name === 'get_user_profile') {
+      await maybeAutoSync(hub);
+      const r = await hub.pull(clientId, { action: 'profile' });
+      if (r.paused) return text(bilingual('PAUSED', { client: me }));
+      const p = hub.profile(clientId);
+      const cat = hub.catalog(clientId);
+      const s = hub.status();
+      const mine = s.clients.find((c) => c.id === clientId);
+      let out = p.text;
+      if (r.newItems.length && r.delta && !/First pull|第一次/.test(r.delta)) out += `\n---\n${r.delta}`;
+      out += `\n---\nCatalog (call memory_browse with a category for more): ${cat.map((c) => `${c.category} (${c.count})`).join(', ') || 'empty'}`;
+      out += `\nYou can ${mine.rule.archiveAccess ? '' : 'not '}search the user's past conversations. Last sync: ${s.lastSyncAt || 'never'}.`;
+      if (s.items === 0) out += '\n(MindFerry is empty so far: the user can drop their ChatGPT/Claude/Gemini export into the MindFerry window to fill it.)';
+      return text(out);
+    }
+    if (name === 'memory_browse') {
+      const list = await hub.browse(clientId, String(args.category || 'all'), { limit: Math.min(100, Number(args.limit) || 30) });
+      if (!list.length) return text(`Nothing in "${args.category}" that you may see.`);
+      return text(list.map((x) => `- ${x.text} (${x.category}, ${x.date})`).join('\n'));
+    }
     if (name === 'memory_pull') {
       await maybeAutoSync(hub);
       const r = await hub.pull(clientId);
@@ -130,6 +176,7 @@ export function createMcpHandler(hub, clientId) {
       return text(msgs.map((m) => `${m.role === 'user' ? 'User' : clientName(args.source)}: ${m.text}`).join('\n\n'));
     }
     if (name === 'memory_push') {
+      if (readOnly) return { ...text('Saving is turned off for this connection. The user can allow it in MindFerry.'), isError: true };
       // Be forgiving about shape: models sometimes send `facts`, plain strings, or a single `text`.
       let items = args.items ?? args.facts ?? args.memories ?? (args.text ? [args.text] : []);
       if (!Array.isArray(items)) items = [items];
@@ -173,7 +220,7 @@ export function createMcpHandler(hub, clientId) {
           });
         }
         case 'ping': return ok({});
-        case 'tools/list': return ok({ tools: TOOLS });
+        case 'tools/list': return ok({ tools: readOnly ? TOOLS.filter((t) => t.name !== 'memory_push') : TOOLS });
         case 'tools/call': {
           try {
             return ok(await callTool(params?.name, params?.arguments));

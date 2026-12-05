@@ -35,7 +35,7 @@ test('mcp: handshake, tools, push from one AI → sync → pull in another', asy
   assert.equal(init.result.serverInfo.name, 'mindferry');
   a.notify('notifications/initialized');
   const tools = (await a.req('tools/list')).result.tools.map((t) => t.name).sort();
-  assert.deepEqual(tools, ['memory_pull', 'memory_push', 'memory_read_conversation', 'memory_search', 'memory_status']);
+  assert.deepEqual(tools, ['get_user_profile', 'memory_browse', 'memory_pull', 'memory_push', 'memory_read_conversation', 'memory_search', 'memory_status']);
 
   const pushed = await a.call('memory_push', { items: [
     { text: 'I prefer concise answers.' },
@@ -57,6 +57,14 @@ test('mcp: handshake, tools, push from one AI → sync → pull in another', asy
   assert.match(pulled, /new for you: 2/);
   const again = (await b.call('memory_pull')).content[0].text;
   assert.match(again, /new for you: 0/);
+  const prof = (await b.call('get_user_profile')).content[0].text;
+  assert.match(prof, /About me|关于我/);
+  assert.match(prof, /Pebble/);
+  assert.match(prof, /Catalog .*projects \(1\)/);
+  assert.doesNotMatch(prof, /therapist/);
+  const browsed = (await b.call('memory_browse', { category: 'projects' })).content[0].text;
+  assert.match(browsed, /Pebble/);
+  assert.doesNotMatch((await b.call('memory_browse', { category: 'all' })).content[0].text, /therapist/);
   const st = JSON.parse((await b.call('memory_status')).content[0].text);
   assert.equal(st.you.id, 'codex');
   assert.equal(st.you.access, 'summary');
