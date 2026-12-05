@@ -1,6 +1,6 @@
 // Local JSON store with a cross-process lock and atomic writes.
 // Multiple MCP server processes and the UI may touch the store at once.
-import { mkdirSync, readFileSync, writeFileSync, renameSync, rmSync, statSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, renameSync, rmSync, statSync, existsSync, copyFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { FriendlyError } from './errors.mjs';
@@ -41,10 +41,15 @@ export class Store {
       const s = JSON.parse(readFileSync(this.file, 'utf8'));
       return { ...emptyState(), ...s };
     } catch {
-      // Never crash on a damaged file: keep a backup and start fresh.
+      // Never crash on a damaged file: set it aside, then use the last good copy if there is one.
       const backup = this.file + '.broken-' + Date.now();
       try { renameSync(this.file, backup); } catch {}
       this.lastRecovery = backup;
+      try {
+        const prev = JSON.parse(readFileSync(this.file + '.prev', 'utf8'));
+        this.recoveredFromPrev = true;
+        return { ...emptyState(), ...prev };
+      } catch {}
       return emptyState();
     }
   }
@@ -52,6 +57,8 @@ export class Store {
   write(state) {
     const tmp = this.file + '.' + process.pid + '.tmp';
     writeFileSync(tmp, JSON.stringify(state, null, 2), { mode: 0o600 });
+    // Keep the previous good version so a damaged file (disk fault) loses at most one change.
+    try { if (existsSync(this.file)) { JSON.parse(readFileSync(this.file, 'utf8')); copyFileSync(this.file, this.file + '.prev'); } } catch {}
     renameSync(tmp, this.file);
   }
 
@@ -71,6 +78,12 @@ export class Store {
         await sleep(20 + Math.random() * 30);
       }
     }
+  }
+
+  /** Forget the last-good copy (after "delete everything", nothing old may stay behind). */
+  dropPrev() {
+    rmSync(this.file + '.prev', { force: true });
+    try { for (const f of readdirSync(this.dir)) if (f.startsWith('store.json.broken-')) rmSync(join(this.dir, f), { force: true }); } catch {}
   }
 
   unlock() {

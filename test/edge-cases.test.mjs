@@ -1,0 +1,107 @@
+// Edge cases from docs/测试/边界情况.md: wrong files, duplicates, odd paths, other languages,
+// interrupted writes and big exports. Each test uses a throwaway data folder.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { Hub } from '../src/core/hub.mjs';
+import { importFile, importText } from '../src/importers/index.mjs';
+import { tmpDir } from './helpers.mjs';
+
+const friendly = (code) => (e) => e.code === code || (code === '*' && !!e.code);
+
+test('wrong files get a plain-language error, never a crash', async () => {
+  const hub = new Hub(tmpDir());
+  const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+  await assert.rejects(importFile(hub, { name: 'photo.png', buffer: png }), friendly('*'));
+  await assert.rejects(importFile(hub, { name: 'empty.json', buffer: Buffer.alloc(0) }), friendly('*'));
+  await assert.rejects(importFile(hub, { name: 'broken.zip', buffer: Buffer.from('PK\x03\x04garbage-not-a-zip') }), friendly('*'));
+  await assert.rejects(importFile(hub, { name: 'other.json', buffer: Buffer.from('{"invoice":42,"total":"9.99"}') }), friendly('*'));
+  assert.equal(hub.read().items.length, 0);
+});
+
+test('importing the same export twice adds nothing the second time', async () => {
+  const hub = new Hub(tmpDir());
+  const conv = [{ id: 'c1', title: 't', mapping: { a: { message: { author: { role: 'user' }, content: { parts: ['I am a beekeeper in Kyoto.'] }, create_time: 1700000000 } } } }];
+  const file = { name: 'conversations.json', buffer: Buffer.from(JSON.stringify(conv)) };
+  const a = await importFile(hub, file, { sync: true });
+  const b = await importFile(hub, file, { sync: true });
+  const n = (r) => Object.values(r.imported).reduce((s, x) => s + x.new, 0);
+  assert.ok(n(a) >= 1);
+  assert.equal(n(b), 0);
+});
+
+test('an older export imported after a newer one does not overwrite the newer fact', async () => {
+  const hub = new Hub(tmpDir());
+  const exp = (city, t) => ({ name: 'conversations.json', buffer: Buffer.from(JSON.stringify([{ id: 'c-' + city, title: 'x', mapping: { a: { message: { author: { role: 'user' }, content: { parts: [`I live in ${city}.`] }, create_time: t } } } }])) });
+  await importFile(hub, exp('Berlin', Date.parse('2026-06-01') / 1000), { sync: true });
+  await importFile(hub, exp('Paris', Date.parse('2025-01-01') / 1000), { sync: true });
+  const active = hub.read().items.filter((i) => i.category === 'location' && i.status === 'active').map((i) => i.text);
+  assert.ok(active.some((t) => /Berlin/.test(t)), 'newer city stays');
+  assert.ok(!active.some((t) => /Paris/.test(t)), 'older city kept only as history');
+});
+
+test('data folder with spaces and Chinese characters works', async () => {
+  const dir = join(tmpDir(), '我的 资料 folder');
+  mkdirSync(dir, { recursive: true });
+  const hub = new Hub(dir);
+  await importText(hub, 'I am a violin teacher.', { client: 'chatgpt', sync: true });
+  assert.ok(hub.read().items.length >= 1);
+  assert.ok(new Hub(dir).read().items.length >= 1, 're-opens fine');
+});
+
+test('Japanese, Korean and mixed text do not crash and Chinese/English facts are found', async () => {
+  const hub = new Hub(tmpDir());
+  await importText(hub, '私はエンジニアです。東京に住んでいます。\n저는 서울에 살아요.\n我是一名设计师。I prefer short answers.', { client: 'chatgpt', sync: true });
+  const texts = hub.read().items.map((i) => i.text).join('\n');
+  assert.match(texts, /设计师/);
+  assert.match(texts, /short answers/);
+});
+
+test('a half-written state file (power loss) falls back instead of losing everything', async () => {
+  const dir = tmpDir();
+  const hub = new Hub(dir);
+  await importText(hub, 'I am a carpenter.', { client: 'chatgpt', sync: true });
+  await importText(hub, 'I prefer short answers.', { client: 'chatgpt', sync: true });
+  const file = readdirState(dir);
+  const good = readFileSync(file, 'utf8');
+  writeFileSync(file, good.slice(0, Math.floor(good.length / 2)));
+  let state;
+  assert.doesNotThrow(() => { state = new Hub(dir).read(); });
+  assert.ok(state.items.some((i) => /carpenter/.test(i.text)), 'recovered from the last good copy');
+});
+
+test('10,000 conversations import in reasonable time', async () => {
+  const hub = new Hub(tmpDir());
+  const convs = Array.from({ length: 10000 }, (_, k) => ({
+    id: 'c' + k, title: 'chat ' + k,
+    mapping: { a: { message: { author: { role: 'user' }, content: { parts: [k % 500 === 0 ? `I am learning instrument number ${k}.` : `What is ${k} plus ${k}?`] }, create_time: 1700000000 + k } } },
+  }));
+  const t0 = Date.now();
+  let r;
+  try {
+    r = await importFile(hub, { name: 'conversations.json', buffer: Buffer.from(JSON.stringify(convs)) }, { sync: true });
+  } catch (e) { console.log(e); throw e; }
+  console.log(JSON.stringify(r.imported));
+  const ms = Date.now() - t0;
+  assert.equal(r.imported.chatgpt.archived, 10000);
+  assert.equal(r.imported.chatgpt.new, 20);
+  assert.ok(ms < 30000, `took ${ms} ms`);
+  console.log(`# 10k conversations: ${ms} ms`);
+});
+
+function readdirState(dir) {
+  for (const f of ['store.json']) if (existsSync(join(dir, f))) return join(dir, f);
+  throw new Error('state file not found in ' + dir);
+}
+
+test('delete everything leaves no last-good copy behind', async () => {
+  const dir = tmpDir();
+  const hub = new Hub(dir);
+  await importText(hub, 'I am a carpenter.', { client: 'chatgpt', sync: true });
+  await importText(hub, 'I prefer short answers.', { client: 'chatgpt', sync: true });
+  assert.ok(existsSync(join(dir, 'store.json.prev')));
+  await hub.wipe({ keepCopy: false });
+  assert.ok(!existsSync(join(dir, 'store.json.prev')));
+  assert.doesNotMatch(readFileSync(join(dir, 'store.json'), 'utf8'), /carpenter/);
+});

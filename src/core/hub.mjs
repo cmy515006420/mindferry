@@ -353,7 +353,7 @@ export class Hub {
 
   /** Delete everything MindFerry stored (facts, archive, logs). Rules/settings reset too. */
   async wipe({ keepCopy = true } = {}) {
-    return this.store.update((state) => {
+    const r = await this.store.update((state) => {
       let copy = null;
       if (keepCopy && (state.items.length || this.archive.stats().messages)) {
         copy = join(this.dir, 'deleted-' + new Date().toISOString().replace(/[:.]/g, '-'));
@@ -369,6 +369,8 @@ export class Hub {
       this.archive.clear();
       return { wiped: true, recoverable: !!copy, keepDays: DELETED_KEEP_DAYS };
     });
+    this.store.dropPrev();
+    return r;
   }
 
   /** Copies kept by wipe(), newest first. */
