@@ -88,3 +88,10 @@ test('grandchildren and other family are kept as private "others" facts', async 
     assert.equal(c.sensitivity, 'sensitive');
   }
 });
+
+test('text the user asks to translate or proofread is not about them', () => {
+  assert.equal(extractStatements('帮我翻译：我是学生。').length, 0);
+  assert.equal(extractStatements('Translate this into French: I am a doctor.').length, 0);
+  assert.ok(extractStatements('I work as a translator.').length > 0);
+  assert.ok(extractStatements('我是一名翻译。').length > 0);
+});
