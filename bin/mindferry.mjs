@@ -45,7 +45,12 @@ const { toFriendly, SYSTEM_LANG } = await import('../src/core/errors.mjs');
 const { VERSION } = await import('../src/version.mjs');
 // Language: --lang, else the language last chosen in the window, else the system's.
 let storedLang = null;
-try { storedLang = new Hub().read().settings?.uiLang || null; } catch {}
+// Only read a store that already exists: "mindferry --help" must not create a data folder.
+try {
+  const { defaultDataDir } = await import('../src/core/store.mjs');
+  const { existsSync } = await import('node:fs');
+  if (existsSync(join(defaultDataDir(), 'store.json'))) storedLang = new Hub().read().settings?.uiLang || null;
+} catch {}
 const lang = flag('lang') === 'en' || flag('lang') === 'zh' ? flag('lang') : storedLang || SYSTEM_LANG;
 const t = (z, e) => (lang === 'zh' ? z : e);
 

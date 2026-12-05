@@ -105,7 +105,8 @@ export class Archive {
       .sort((a, b) => b.length - a.length);
     if (!list.length || !existsSync(this.file)) return 0;
     const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const re = new RegExp(list.map(esc).join('|'), 'gi');
+    // Case, spaces and line breaks don't matter: "I TAKE PROZAC  EVERY\nMORNING" is the same words.
+    const re = new RegExp(list.map((x) => esc(x).replace(/\s+/g, '\\s+')).join('|'), 'gi');
     let changed = 0;
     const out = [];
     for (const m of this.iter()) {

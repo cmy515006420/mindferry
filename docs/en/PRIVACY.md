@@ -23,6 +23,8 @@ Before anything is written, these are replaced by placeholders like `[cn-id:•�
 
 The real number is never kept. A sentence that had one is marked secret and is never shared with any AI.
 
+**Also not masked:** bank account numbers written as IBANs, PINs, and abbreviated passwords ("pw is …"; "password is …" and 「密码是 …」 are masked). Don't paste those into chats you import.
+
 **Phone numbers and email addresses are not masked.** They're kept as you wrote them, marked as contact details (sensitive), not shared by default, and left out of the default **About me** profile and cards. An AI you set to **Everything** can see them, including in your saved chats.
 
 ## What MindFerry does not do

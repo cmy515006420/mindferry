@@ -108,9 +108,27 @@ export function pickProfileLang(state, items) {
   return items.filter((i) => i.lang === 'zh').length * 2 >= items.length ? 'zh' : 'en';
 }
 
+// Within "who", food and diet lines come before hobbies: they matter more for everyday answers.
+const FOOD = /素食|吃素|不吃|不喝|忌口|饮食|过敏|吃辣|vegetarian|vegan|pescatarian|\bdiet\b|\b(?:don't |do not |never )?(?:eat|drink)\b|gluten|lactose|dairy|allerg/i;
+const MORE = { en: (n) => `- (+${n} more)\n`, zh: (n) => `- （另有 ${n} 条）\n` };
+
+/** Share `total` lines across sections: each gets up to `per`, and room a short section leaves goes to longer ones. */
+function shareBudget(counts, per, total) {
+  const alloc = counts.map((n) => Math.min(n, per));
+  let left = total - alloc.reduce((a, b) => a + b, 0);
+  while (left > 0) {
+    let gave = false;
+    for (let k = 0; k < counts.length && left > 0; k++) if (alloc[k] < counts[k]) { alloc[k]++; left--; gave = true; }
+    if (!gave) break;
+  }
+  return alloc;
+}
+
 /**
  * Build the profile. With clientId, only items that AI is allowed to see are used.
- * @returns {{sections: {key, title, items: {id, text}[]}[], text: string, lang: string, itemIds: string[]}}
+ * Sections share one line budget (perSection × number of sections); a section that still has
+ * lines left out ends with "(+N more)", so nothing is dropped silently.
+ * @returns {{sections: {key, title, items: {id, text}[], more: number}[], text: string, lang: string, itemIds: string[]}}
  */
 export function buildProfile(state, { clientId = null, lang = null, perSection = 6, maxChars = 2200, opener = true } = {}) {
   const rule = clientId ? ruleFor(state.clients[clientId], clientId) : null;
@@ -122,28 +140,34 @@ export function buildProfile(state, { clientId = null, lang = null, perSection =
   for (const i of items) buckets[sectionOf(i)].push(i);
   for (const k of Object.keys(ORDER_IN)) {
     const o = ORDER_IN[k];
-    buckets[k].sort((a, b) => o.indexOf(a.category) - o.indexOf(b.category));
+    const rank = (i) => o.indexOf(i.category) * 2 + (i.category === 'preferences' && !FOOD.test(i.text) ? 1 : 0);
+    buckets[k].sort((a, b) => rank(a) - rank(b)); // stable: newest first within a rank
   }
+  const alloc = shareBudget(PROFILE_SECTIONS.map((k) => buckets[k].length), perSection, perSection * PROFILE_SECTIONS.length);
   const sections = [];
   const itemIds = [];
   let text = `# ${L === 'zh' ? '关于我' : 'About me'}\n${opener ? OPENER[L] + '\n' : ''}`;
-  for (const key of PROFILE_SECTIONS) {
-    const list = buckets[key].slice(0, perSection);
-    if (!list.length) continue;
+  PROFILE_SECTIONS.forEach((key, k) => {
+    const all = buckets[key];
+    if (!all.length) return;
     const head = `\n## ${SECTION_TITLES[key][L]}\n`;
     let block = '';
     const kept = [];
-    for (const i of list) {
+    for (const i of all.slice(0, alloc[k])) {
       const line = `- ${dated(firstPerson(i.text.replace(/\s+/g, ' ')), i.observedAt)}\n`;
-      if (text.length + head.length + block.length + line.length > maxChars) break;
+      // Keep room for the "(+N more)" line in case later lines do not fit.
+      const reserve = kept.length + 1 < all.length ? MORE[L](all.length).length : 0;
+      if (text.length + head.length + block.length + line.length + reserve > maxChars) break;
       block += line;
       kept.push({ id: i.id, text: i.text });
     }
-    if (!kept.length) continue;
+    if (!kept.length) return;
+    const more = all.length - kept.length;
+    if (more > 0) block += MORE[L](more);
     text += head + block;
-    sections.push({ key, title: SECTION_TITLES[key][L], items: kept });
-    itemIds.push(...kept.map((k) => k.id));
-  }
+    sections.push({ key, title: SECTION_TITLES[key][L], items: kept, more });
+    itemIds.push(...kept.map((x) => x.id));
+  });
   if (!itemIds.length) text += L === 'zh' ? '\n（还没有内容：先在 MindFerry 里导入聊天记录。）\n' : "\n(Nothing yet: import some chats into MindFerry first.)\n";
   return { sections, text, lang: L, itemIds };
 }

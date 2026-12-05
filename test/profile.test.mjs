@@ -143,3 +143,29 @@ test('relative times get a date; mostly-contained lines count as duplicates', as
   assert.ok(nearDuplicate('I prefer TypeScript over JavaScript.', 'I prefer TypeScript and small, well-tested pull requests.'));
   assert.ok(!nearDuplicate("I'm vegetarian.", "I'm good at TypeScript and React."));
 });
+
+test('profile: sections share one budget, food comes before hobbies, left-out lines are counted', async () => {
+  const { buildProfile } = await import('../src/core/profile.mjs');
+  const mk = (k, text, category, sensitivity = 'public') => ({ id: 'i' + k, text, category, sensitivity, status: 'active', observedAt: `2026-01-${String(10 + (k % 20)).padStart(2, '0')}T00:00:00Z`, lang: 'en' });
+  const hobbies = ['I play chess with neighbours.', 'Jazz records fill my shelves.', 'Hiking trails near lakes relax me.', 'Pottery classes happen weekly.', 'Sailing small dinghies is fun.',
+    'Origami cranes decorate desks.', 'Karaoke nights with cousins.', 'Birdwatching at dawn.', 'Climbing indoor walls.', 'Knitting scarves for winter.'];
+  const items = [
+    mk(0, 'My name is Robin.', 'identity', 'personal'),
+    ...hobbies.map((h, k) => mk(k + 1, h, 'preferences')),
+    mk(20, "I'm vegetarian.", 'preferences'),
+  ];
+  const p = buildProfile({ items, clients: {}, settings: {} }, { lang: 'en' });
+  const who = p.sections.find((s) => s.key === 'who');
+  assert.equal(who.items.length, items.length, 'short sections lend their room to "who"');
+  assert.equal(who.items[0].text, 'My name is Robin.');
+  assert.equal(who.items[1].text, "I'm vegetarian.");
+  const tight = buildProfile({ items, clients: {}, settings: {} }, { lang: 'en', maxChars: 600 });
+  const w2 = tight.sections.find((s) => s.key === 'who');
+  assert.ok(w2.more > 0);
+  assert.match(tight.text, new RegExp(`\\(\\+${w2.more} more\\)`));
+  assert.ok(tight.text.length <= 600);
+  const zh = buildProfile({ items, clients: {}, settings: {} }, { lang: 'zh', maxChars: 400 });
+  assert.match(zh.text, /（另有 \d+ 条）/);
+  const capped = buildProfile({ items, clients: {}, settings: {} }, { lang: 'en', perSection: 1 });
+  assert.match(capped.text, /\(\+\d+ more\)/); // 6 lines shared, the rest counted
+});

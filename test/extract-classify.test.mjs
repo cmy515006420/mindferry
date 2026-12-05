@@ -233,3 +233,39 @@ test('sensitive topics: gender identity, reproductive health, recovery, religion
   for (const t of ['I translate documents for work.', 'I transferred to the Berlin office.', 'I work in transport logistics.', 'I review transactions.', 'I do meal prep on Sundays.', '我相信佛系生活。'])
     assert.notEqual(classify(t).sensitivity, 'sensitive', t);
 });
+
+test('reply-order rules, format dislikes and quitting habits are stored', () => {
+  assert.deepEqual(texts('回答的时候请先给结论，再解释原因。'), ['回答的时候请先给结论，再解释原因。']);
+  assert.equal(cat('以后回答请先给结论。'), 'communication');
+  assert.equal(cat('请先给结论，再解释原因。'), 'communication');
+  assert.equal(cat('Give me the answer first, then the details.'), 'communication');
+  const bp = extractStatements('Please don\'t give me bullet points; I prefer prose.');
+  assert.deepEqual(bp.map((s) => s.text), ["Please don't give me bullet points — I prefer prose."]);
+  assert.equal(classify(bp[0].text).category, 'communication');
+  assert.deepEqual(slots('I gave up drinking alcohol in January.'), [['habit:drink:alcohol', 'no']]);
+  assert.deepEqual(slots('I quit drinking alcohol.'), [['habit:drink:alcohol', 'no']]);
+  assert.deepEqual(slots("I don't drink alcohol."), [['habit:drink:alcohol', 'no']]);
+  assert.deepEqual(slots('我戒了烟。'), [['habit:抽:烟', 'no']]);
+  assert.equal(classify("I'm thinking about quitting my job.").category, classify('我在考虑辞职。').category);
+  assert.deepEqual(slots('我已经不在深圳了，上周搬回了老家长沙。'), [['location.home', '长沙']]);
+  assert.equal(extractStatements('我同事小李说他想转行做设计，你怎么看？').length, 0);
+});
+
+test('classify: businesses are work, named tools are skills', () => {
+  assert.equal(cat('我是在深圳做跨境电商的，主要卖宠物用品。'), 'work');
+  assert.equal(cat('I run an online shop selling pet supplies.'), 'work');
+  assert.equal(classify('I own a small bakery business.').category, 'work');
+  assert.equal(classify('我开了一家网店。').category, 'work');
+  assert.equal(cat('我平时用 Excel 和飞书多维表格做报表。'), 'skills');
+  assert.equal(cat('I use Neovim and tmux for everything.'), 'skills');
+  assert.equal(classify('I use VS Code and Figma.').category, 'skills');
+  assert.equal(classify('别用表格。').category, 'communication');
+});
+
+test('sensitive: self-harm, sex work, medication, fertility, religious diet, drugs', () => {
+  for (const t of ['I cut myself sometimes.', 'I struggle with self-harm.', '我有自残的习惯。', '我割腕过。', 'I do sex work.', 'I take methadone.', 'I take lithium.', "I'm on testosterone.", "I'm on HRT.", 'I take estrogen.', 'I take Ozempic.', 'I use insulin every day.', "I'm transitioning.", 'I go to NA meetings.', 'I go to Narcotics Anonymous.', 'We are doing IVF.', 'I had a miscarriage.', '我们在做试管。', '我流产过。', 'I keep kosher.', 'I only eat halal.', 'I fast during Ramadan.', '我在斋月期间封斋。', 'I fast for religious reasons.', 'I do coke on weekends.', 'I tried cocaine once.', 'I take MDMA at festivals.', 'I did molly at a party.', 'I use ketamine.', 'I took LSD once.', 'I like shrooms.', 'I used meth.', 'I used heroin.', '我吸毒。', '我嗑药。', '我抽大麻。'])
+    assert.equal(classify(t).sensitivity, 'sensitive', t);
+  assert.equal(classify('I do coke on weekends.').category, 'health');
+  for (const t of ['I drink Coke Zero.', 'I love Diet Coke.', "I'm transitioning to a new role.", 'My phone has a lithium-ion battery.', 'I escort visitors around the office.', 'I use a methodical approach.'])
+    assert.notEqual(classify(t).sensitivity, 'sensitive', t);
+});

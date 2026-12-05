@@ -32,8 +32,10 @@ export class Store {
     this.dir = dir;
     this.file = join(dir, 'store.json');
     this.lockDir = join(dir, '.lock');
-    mkdirSync(dir, { recursive: true, mode: 0o700 });
+    // The folder is made on the first write, so reading (or "mindferry --help") leaves no trace.
   }
+
+  ensureDir() { mkdirSync(this.dir, { recursive: true, mode: 0o700 }); }
 
   read() {
     if (!existsSync(this.file)) return emptyState();
@@ -55,6 +57,7 @@ export class Store {
   }
 
   write(state) {
+    this.ensureDir();
     const tmp = this.file + '.' + process.pid + '.tmp';
     writeFileSync(tmp, JSON.stringify(state, null, 2), { mode: 0o600 });
     // Keep the previous good version so a damaged file (disk fault) loses at most one change.
@@ -63,6 +66,7 @@ export class Store {
   }
 
   async lock(timeoutMs = 10000) {
+    this.ensureDir();
     const start = Date.now();
     for (;;) {
       try {

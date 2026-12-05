@@ -220,6 +220,7 @@ Object.assign(I18N.zh, {
   smartTidied: (r) => `整理完了：看了 ${r.messages} 条消息，找到 ${r.facts} 条新信息。`,
   smartEmbedOnly: '找到了本地模型程序，但里面的模型只能做搜索、不能聊天，所以没法整理。装一个能聊天的模型后再来。',
   smartNone: '如果你装了 Ollama 或 LM Studio，MindFerry 可以用它更好地读懂聊天记录，内容同样不离开这台电脑。',
+  smartOrgConfirm: (n) => `确定让 ${n} 来读你写过的原话吗？随时可以改回「不用」。`,
   smartOrg: '让一个已连接的 AI 帮忙整理', smartOrgOff: '不用（推荐）',
   smartOrgWarn: '注意：被选中的 AI 会读到你自己写过的原话（不只是档案）。它的分享规则不允许的句子（默认是健康、财务、证件、他人、联系方式，以及宗教、政治、性取向等话题）会先遮掉；MindFerry 判断不了的句子会照原样给它看——这正是要它帮忙整理的部分。遮挡靠关键词，可能有漏网的。每次读取都记在「谁拿走了什么」里。',
   watchTitle: '自动导入下载的聊天记录', watchSub: '打开后，你从 AI 网站下载的聊天导出文件一到「下载」文件夹，就会自动导入并同步。',
@@ -260,6 +261,7 @@ Object.assign(I18N.en, {
   smartTidied: (r) => `Done: read ${r.messages} messages and found ${r.facts} new facts.`,
   smartEmbedOnly: 'Found a local model app, but it only has an embedding model, which cannot tidy up. Install a chat model and come back.',
   smartNone: 'If you install Ollama or LM Studio, MindFerry can use it to understand your chats better. Everything still stays on this computer.',
+  smartOrgConfirm: (n) => `Let ${n} read your own words? You can switch back to No at any time.`,
   smartOrg: 'Let a connected AI help tidy up', smartOrgOff: 'No (recommended)',
   smartOrgWarn: 'Note: the AI you pick reads your own words, not just the profile. Sentences its sharing rule doesn\'t allow (by default health, money, IDs, other people, contact details, and topics like religion, politics or sexuality) are blanked first; sentences MindFerry can\'t place are shown as they are, since that is what it is there to sort out. Blanking uses keyword lists and can miss things. Every read is listed in "Who took what".',
   watchTitle: 'Auto-import chats you download', watchSub: 'When on, chat exports you download from AI websites are imported and synced as soon as they land in your Downloads folder.',
@@ -898,7 +900,12 @@ async function renderSmart() {
       }) }, t('smartTidy')));
   } else parts.push(h('p', { class: 'muted small' }, s.local?.onlyEmbedding ? t('smartEmbedOnly') : t('smartNone')));
   const mcp = STATUS.clients.filter((c) => c.kind === 'mcp' && (c.connectedAt || c.lastSeenAt));
-  const sel = h('select', { onchange: guard(async (e) => { await api('/api/settings', { method: 'PUT', json: { organizer: e.target.value || null } }); warn.classList.toggle('hidden', !e.target.value); }) },
+  // Picking an organizer gives it your own words, so the warning comes first and needs a yes.
+  const sel = h('select', { onchange: guard(async (e) => {
+    const v = e.target.value || null;
+    if (v && !confirm(t('smartOrgWarn') + '\n\n' + t('smartOrgConfirm', clientName(v)))) { e.target.value = s.organizer || ''; return; }
+    await api('/api/settings', { method: 'PUT', json: { organizer: v } }); s.organizer = v; warn.classList.toggle('hidden', !v);
+  }) },
     h('option', { value: '' }, t('smartOrgOff')), mcp.map((c) => h('option', { value: c.id, selected: s.organizer === c.id }, clientName(c.id))));
   const warn = h('p', { class: 'conflicts small' + (s.organizer ? '' : ' hidden') }, t('smartOrgWarn'));
   if (mcp.length || s.organizer) parts.push(h('label', { class: 'small' }, t('smartOrg'), ' ', sel), warn);
